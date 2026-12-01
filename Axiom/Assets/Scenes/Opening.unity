@@ -15925,8 +15925,8 @@ MonoBehaviour:
   - {fileID: 942172532}
   - {fileID: 211781356}
   voice: {fileID: 463723344}
-  shieldReport: {fileID: 0}
-  controlReport: {fileID: 0}
+  shieldReport: {fileID: 8300000, guid: 83f0c7bf57e99b841bef3a8b79f14872, type: 3}
+  controlReport: {fileID: 8300000, guid: 65fccac430e435340a66c967d8bee5e8, type: 3}
   passage: {fileID: 856377858}
   music: {fileID: 463723348}
   buildTheme: {fileID: 0}

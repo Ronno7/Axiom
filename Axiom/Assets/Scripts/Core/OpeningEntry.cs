@@ -55,6 +55,10 @@ namespace GeometricFlight.Core
         private Vector3 cameraStart, admission;
         private Quaternion cameraRotation;
         private float cameraFov, clock, captionUntil;
+        /// <summary>When "Flight control online." plays: at control, or as soon as the shields report has finished.</summary>
+        private float controlReportAt = -1f;
+        /// <summary>How far past control the shields report may run, delaying flight control's report by as much.</summary>
+        private const float ReportOverrun = 0.5f;
         private float markingsFrom = float.NaN, ribsFrom = float.NaN, surfacesFrom = float.NaN, edgesFrom = float.NaN;
         private bool started, transferred, admitted, reduced, shieldReported, audioPaused, tailComplete, backdropRetired;
         private EntryTerminal terminal;
@@ -250,7 +254,7 @@ namespace GeometricFlight.Core
                     hull.enabled = true;
                     shield.TakesHits = true;
                     if (presentation.ShieldReady && shield.State.Current > 0 &&
-                        clock + (shieldReport == null ? 0.8f : shieldReport.length) + 0.25f < Duration)
+                        clock + (shieldReport == null ? 0.8f : shieldReport.length) < Duration + ReportOverrun)
                         Report(shieldReport, "Shields online.");
                 }
                 if (clock >= Duration && transferred) Admit();
@@ -260,6 +264,11 @@ namespace GeometricFlight.Core
                 presentation.Sample(clock, Duration);
                 SampleBuild();
                 tailComplete = clock >= Duration + presentation.TraceSeconds && passage.IsComplete;
+            }
+            if (controlReportAt >= 0f && clock >= controlReportAt)
+            {
+                controlReportAt = -1f;
+                Report(controlReport, "Flight control online.");
             }
             if (clock >= captionUntil) presentation.SetCaption(null);
         }
@@ -439,7 +448,9 @@ namespace GeometricFlight.Core
             foreach (GameObject detail in flightDetails) detail.SetActive(true);
             cover.style.opacity = 0f;
             titlePanel.style.display = DisplayStyle.None;
-            Report(controlReport, "Flight control online.");
+            // Flight control follows the shields report instead of cutting it off.
+            controlReportAt = voice != null && voice.isPlaying && voice.clip != null
+                ? clock + voice.clip.length - voice.time : clock;
             levelUi.Announce("WELCOME, USER.", 3.5f);
         }
 
