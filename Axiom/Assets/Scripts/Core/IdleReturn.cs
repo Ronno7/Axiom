@@ -77,7 +77,7 @@ namespace GeometricFlight.Core
             ControllerState s = cockpit.State;
             if (s.Connected && ((s.Stick - lastCockpit.Stick).sqrMagnitude > 0.0025f || Mathf.Abs(s.Throttle - lastCockpit.Throttle) > 0.02f
                     || s.Fire != lastCockpit.Fire || s.LockHeld != lastCockpit.LockHeld || s.EmpHeld != lastCockpit.EmpHeld
-                    || s.Armed != lastCockpit.Armed || s.MenuPressed))
+                    || s.Armed != lastCockpit.Armed || s.RibbonHeld != lastCockpit.RibbonHeld || s.MenuPressed))
                 Touched();
             lastCockpit = s;
         }

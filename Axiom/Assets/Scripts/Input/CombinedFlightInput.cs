@@ -57,8 +57,8 @@ namespace GeometricFlight.Input
 
         /// <summary>Without a controller, keyboard input passes through. With one: its stick (and twist)
         /// steers unless a steering (or twist) key is held. The selected throttle source supplies its
-        /// setpoint, and weapons/pause come from either device. The cockpit has no free look, so the local
-        /// look passes through. Hardware throttle retains its filtered ease to cruise on sensor loss; it never
+        /// setpoint, and weapons, the ribbon and pause come from either device. The cockpit has no free look or
+        /// target view button, so the local look and target view pass through. Hardware throttle retains its filtered ease to cruise on sensor loss; it never
         /// silently switches to a stale keyboard setpoint.</summary>
         public static FlightInput Merge(FlightInput keyboard, ControllerState controller,
             bool keyboardThrottleWithController = false)
@@ -75,8 +75,7 @@ namespace GeometricFlight.Input
                 keyboard.FireHeld || controller.Fire, keyboard.PausePressed || controller.MenuPressed,
                 twist, keyboard.LockHeld || controller.LockHeld,
                 keyboard.LockCancelled || controller.LockCancelled, keyboard.EmpHeld || controller.EmpHeld,
-                keyboard.Look, keyboard.RibbonHeld, keyboard.TargetViewHeld); // RIBBON isn't sent by the cockpit yet; it has
-                                                                              // no target view button (pad and keyboard only)
+                keyboard.Look, keyboard.RibbonHeld || controller.RibbonHeld, keyboard.TargetViewHeld);
         }
     }
 }

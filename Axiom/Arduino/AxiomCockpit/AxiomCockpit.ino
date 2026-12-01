@@ -1,5 +1,5 @@
 // Axiom cockpit controller firmware for Arduino Uno on a Gravity IO shield. Wiring and protocol: ../README.md.
-// Sends one packet every 20 ms:   AX,<x>,<y>,<throttle>,<fire>,<menu>,<twist>,<emp>,<arm>,<lock>*HH
+// Sends one packet every 20 ms:   AX,<x>,<y>,<throttle>,<fire>,<menu>,<twist>,<emp>,<arm>,<lock>,<ribbon>*HH
 // Accepts buzzer commands:        BZ,<hz>,<ms>*HH
 // Accepts LCD rows:               LT,<row>,<text>*HH
 // Accepts rumble:                 RM,<level 0-255>,<ms>*HH   ms = 0 sets the steady level; ms > 0 is a pulse
@@ -25,7 +25,7 @@ const uint8_t PIN_RUMBLE = 5;   // DFR0440 vibration module (PWM; Timer0, so bee
 const uint8_t PIN_ARM    = 7;    // MASTER ARM: +5 V when armed, 10 kOhm pull-down when safe
 const uint8_t PIN_BUZZER = 8;    // DFR0032 passive buzzer (PB0: beep()'s interrupts switch it directly)
 const uint8_t PIN_LOCK   = 11;   // missile button, COM to GND and NO to D11
-const uint8_t PIN_RIBBON = 9;    // light ribbon button, COM to GND and NO to D9 (standby test only: not sent yet)
+const uint8_t PIN_RIBBON = 9;    // light ribbon button, COM to GND and NO to D9
 const uint8_t PIN_LAMP   = 12;   // EMP dome's lamp (12 V part with its own resistor: a few mA at 5 V)
 
 // ---- Timing ----
@@ -163,11 +163,11 @@ uint8_t checksum(const char *body) {
 
 void sendPacket() {
   char body[48];
-  snprintf(body, sizeof(body), "AX,%d,%d,%d,%d,%d,%d,%d,%d,%d",
+  snprintf(body, sizeof(body), "AX,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",
            analogRead(PIN_JOY_X), analogRead(PIN_JOY_Y), analogRead(PIN_THROTTLE),
            fireButton.stable ? 1 : 0, menuButton.stable ? 1 : 0,
            analogRead(PIN_TWIST), empButton.stable ? 1 : 0, armSwitch.stable ? 1 : 0,
-           lockButton.stable ? 1 : 0);
+           lockButton.stable ? 1 : 0, ribbonButton.stable ? 1 : 0);
   char frame[56];
   snprintf(frame, sizeof(frame), "%s*%02X", body, checksum(body));
   Serial.println(frame);

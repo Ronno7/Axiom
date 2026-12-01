@@ -33,6 +33,8 @@ namespace GeometricFlight.Presentation
         private sealed class Line
         {
             public string Text;
+            /// <summary>The panel control it asks for, for the cockpit's LCD (<see cref="TutorialCaptions.PanelPrompt"/>).</summary>
+            public string Prompt;
             public bool Emphasis, Arrival;
             /// <summary>From the HUD's announcement slot: it ends exactly when withdrawn (SIGNAL LOST clears at the
             /// rebuild's cut), with no reading hold.</summary>
@@ -61,12 +63,20 @@ namespace GeometricFlight.Presentation
 
         public void ClearObjective() => objective = null;
 
-        /// <summary>The standing instruction. Brackets mark controls, drawn as chips.</summary>
+        /// <summary>The standing instruction. Its controls ({lock}) are named for the device in use
+        /// (<see cref="TutorialCaptions"/>) and drawn as chips.</summary>
         /// <param name="arrival">A hostile arrival: Orange instead of Cyan, which the words must also say.</param>
-        public void SetCard(string text, bool emphasis = false, bool arrival = false) =>
-            card = new Line { Text = text, Emphasis = emphasis, Arrival = arrival };
+        public void SetCard(string line, bool emphasis = false, bool arrival = false) =>
+            card = new Line
+            {
+                Text = TutorialCaptions.Resolve(line), Prompt = TutorialCaptions.PanelPrompt(line),
+                Emphasis = emphasis, Arrival = arrival
+            };
 
         public void ClearCard() => card = null;
+
+        /// <summary>The panel control the standing card asks for, in the cockpit's own words; null when it asks for none.</summary>
+        public string CardPrompt => card?.Prompt;
 
         private void SetAnnouncement(string text) =>
             announcement = text == null ? null : new Line { Text = text, Announced = true };

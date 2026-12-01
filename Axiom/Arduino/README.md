@@ -19,7 +19,7 @@ The electronics work on the bench. The throttle is a 100 mm fader, and the laser
 | LOCK | Hold to paint up to four targets, release to fire missiles |
 | EMP | The big red button. One pulse per life |
 | MENU | Pause. Back in menus |
-| RIBBON | Light ribbons, once they're in the game |
+| RIBBON | Hold to lay a light ribbon |
 
 Plus a 16×2 LCD the game draws on, a buzzer and rumble.
 
@@ -45,7 +45,7 @@ USB serial at 115200 baud. ASCII lines, each ending in an XOR checksum (`*HH`).
 
 | Direction | Message | Fields |
 | --- | --- | --- |
-| To PC, every 20 ms | `AX,x,y,throttle,fire,menu,twist,emp,arm,lock*HH` | x, y, throttle, twist 0–1023. The rest 0 or 1 |
+| To PC, every 20 ms | `AX,x,y,throttle,fire,menu,twist,emp,arm,lock,ribbon*HH` | x, y, throttle, twist 0–1023. The rest 0 or 1 |
 | To cockpit | `BZ,hz,ms*HH` | Buzzer |
 | To cockpit | `LT,row,text*HH` | One LCD row |
 | To cockpit | `RM,level,ms*HH` | Rumble, 0–255 |

@@ -14,7 +14,7 @@ namespace GeometricFlight.Tests
         [Test]
         public void ParsesValidPacketIncludingCarriageReturn()
         {
-            string line = ControllerProtocol.Frame("AX,1023,0,245,1,0,512,0,0,0") + "\r";
+            string line = ControllerProtocol.Frame("AX,1023,0,245,1,0,512,0,0,0,0") + "\r";
             Assert.That(ControllerProtocol.TryParse(line, out ControllerPacket p), Is.True);
             Assert.That(p.StickX, Is.EqualTo(1023));
             Assert.That(p.StickY, Is.EqualTo(0));
@@ -27,7 +27,7 @@ namespace GeometricFlight.Tests
         [TestCase(1023)]
         public void ParsesTheFadersWholeRange(int raw)
         {
-            Assert.That(ControllerProtocol.TryParse(ControllerProtocol.Frame($"AX,512,512,{raw},0,0,512,0,0,0"),
+            Assert.That(ControllerProtocol.TryParse(ControllerProtocol.Frame($"AX,512,512,{raw},0,0,512,0,0,0,0"),
                 out ControllerPacket p), Is.True);
             Assert.That(p.ThrottleRaw, Is.EqualTo(raw));
         }
@@ -36,7 +36,7 @@ namespace GeometricFlight.Tests
         [TestCase(1)]
         public void ParsesEveryFieldOfThePacket(int held)
         {
-            Assert.That(ControllerProtocol.TryParse(ControllerProtocol.Frame($"AX,700,300,180,1,1,1023,1,0,{held}"),
+            Assert.That(ControllerProtocol.TryParse(ControllerProtocol.Frame($"AX,700,300,180,1,1,1023,1,0,{held},{1 - held}"),
                 out ControllerPacket p), Is.True);
             Assert.That(p.StickX, Is.EqualTo(700));
             Assert.That(p.StickY, Is.EqualTo(300));
@@ -45,6 +45,7 @@ namespace GeometricFlight.Tests
             Assert.That(p.Twist, Is.EqualTo(1023));
             Assert.That(p.Armed, Is.False);
             Assert.That(p.LockHeld, Is.EqualTo(held == 1));
+            Assert.That(p.RibbonHeld, Is.EqualTo(held == 0));
         }
 
         [TestCase("")]
@@ -57,19 +58,21 @@ namespace GeometricFlight.Tests
             Assert.That(ControllerProtocol.TryParse(line, out _), Is.False);
         }
 
-        [TestCase("AX,2000,512,200,0,0,512,0,0,0")] // axis out of range
-        [TestCase("AX,512,512,-1,0,0,512,0,0,0")]   // the sonar's "no echo": the fader always reads
-        [TestCase("AX,512,512,1024,0,0,512,0,0,0")] // throttle out of range
-        [TestCase("AX,512,512,200,2,0,512,0,0,0")]  // button not 0/1
-        [TestCase("AX,512,512,200,0")]              // missing field
-        [TestCase("AX,512,512,200,0,0")]            // the retired kit packet
-        [TestCase("AX,512,512,200,0,0,512,0,0")]    // the older cockpit packet, without LOCK
-        [TestCase("AX,512,512,200,0,0,1024,0,0,0")] // twist out of range
-        [TestCase("AX,512,512,200,0,0,512,0,2,0")]  // arm not 0/1
-        [TestCase("AX,512,512,200,0,0,512,0,0,2")]  // LOCK not 0/1
-        [TestCase("AX,512,512,200,0,0,512,0,0,-1")]
-        [TestCase("AX,512,512,200,0,0,512,0,0,")]   // truncated LOCK
-        [TestCase("AX,512,512,200,0,0,512,0,0,1,0")] // unexpected extra field
+        [TestCase("AX,2000,512,200,0,0,512,0,0,0,0")] // axis out of range
+        [TestCase("AX,512,512,-1,0,0,512,0,0,0,0")]   // the sonar's "no echo": the fader always reads
+        [TestCase("AX,512,512,1024,0,0,512,0,0,0,0")] // throttle out of range
+        [TestCase("AX,512,512,200,2,0,512,0,0,0,0")]  // button not 0/1
+        [TestCase("AX,512,512,200,0")]                // missing field
+        [TestCase("AX,512,512,200,0,0")]              // the retired kit packet
+        [TestCase("AX,512,512,200,0,0,512,0,0")]      // the cockpit packet before LOCK
+        [TestCase("AX,512,512,200,0,0,512,0,0,0")]    // the cockpit packet before RIBBON
+        [TestCase("AX,512,512,200,0,0,1024,0,0,0,0")] // twist out of range
+        [TestCase("AX,512,512,200,0,0,512,0,2,0,0")]  // arm not 0/1
+        [TestCase("AX,512,512,200,0,0,512,0,0,2,0")]  // LOCK not 0/1
+        [TestCase("AX,512,512,200,0,0,512,0,0,-1,0")]
+        [TestCase("AX,512,512,200,0,0,512,0,0,0,2")]  // RIBBON not 0/1
+        [TestCase("AX,512,512,200,0,0,512,0,0,0,")]   // truncated RIBBON
+        [TestCase("AX,512,512,200,0,0,512,0,0,1,0,0")] // unexpected extra field
         [TestCase("BZ,440,100")]                    // wrong message type
         public void RejectsValidlyFramedButInvalidContent(string body)
         {
@@ -292,6 +295,28 @@ namespace GeometricFlight.Tests
             Assert.That(result.LockHeld && result.FireHeld, Is.True);
             Assert.That(result.Steering, Is.EqualTo(Vector2.right));
             Assert.That(result.Throttle, Is.EqualTo(0.5f));
+        }
+
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(false, false)]
+        public void TheCockpitsRibbonButtonLaysARibbonLikeTheKeys(bool keyboardHeld, bool controllerHeld)
+        {
+            var keys = new FlightInput(Vector2.zero, 0f, false, false, ribbonHeld: keyboardHeld);
+            var controller = new ControllerState(true, Vector2.zero, 0f, true, false, false, ribbonHeld: controllerHeld);
+            Assert.That(FlightInputMerge.Merge(keys, controller).RibbonHeld, Is.EqualTo(keyboardHeld || controllerHeld));
+        }
+
+        [Test]
+        public void SimulatorEmitsCockpitRibbonPressAndRelease()
+        {
+            var simulator = new SimulatedLineTransport();
+            simulator.SetRibbon(true);
+            Assert.That(ControllerProtocol.TryParse(simulator.ReadLine(), out ControllerPacket held), Is.True);
+            Assert.That(held.RibbonHeld && !held.LockHeld, Is.True);
+            simulator.SetRibbon(false);
+            Assert.That(ControllerProtocol.TryParse(simulator.ReadLine(), out ControllerPacket released), Is.True);
+            Assert.That(released.RibbonHeld, Is.False);
         }
 
         [Test]

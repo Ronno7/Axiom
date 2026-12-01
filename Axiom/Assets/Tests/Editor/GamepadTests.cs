@@ -135,5 +135,27 @@ namespace GeometricFlight.Tests
             Assert.That(TutorialCaptions.Resolve("{raise}", TutorialCaptions.Controls.Cockpit, true), Is.EqualTo("[E]"),
                 "the cockpit with keyboard throttle names the keys for the throttle only");
         }
+
+        // Every card line in the opening that names a panel control, and what the cockpit's LCD says for it.
+        [TestCase("HOLD {fire} TO SHOOT", "HOLD FIRE")]
+        [TestCase("ARM WITH {arm} TO FIRE", "FLIP MASTER ARM")]
+        [TestCase("HOLD {lock} TO PAINT", "HOLD LOCK")]
+        [TestCase("PAINT BOTH · HOLD {lock}", "HOLD LOCK")]
+        [TestCase("RELEASE {lock} TO FIRE", "RELEASE LOCK")]
+        [TestCase("PRESS {emp}", "PRESS EMP")]
+        [TestCase("PRESS {emp} TO RETRY", "PRESS EMP")]
+        [TestCase("RIBBON · HOLD {ribbon}", "HOLD RIBBON")]
+        [TestCase("PROGRAM ON YOUR TAIL · HOLD {ribbon} AND TURN", "HOLD RIBBON")]
+        [TestCase("TIGHT TURNS · SLOW DOWN {lower}", null)]
+        [TestCase("SPEED UP {raise}", null)]
+        [TestCase("BOOST · {boost}", null)]
+        [TestCase("WEAPONS ARMED", null)]
+        [TestCase(null, null)]
+        public void TheCockpitScreenNamesTheControlACardAsksFor(string line, string prompt)
+        {
+            string shown = TutorialCaptions.PanelPrompt(line);
+            Assert.That(shown, Is.EqualTo(prompt));
+            if (shown != null) Assert.That(shown.Length, Is.LessThanOrEqualTo(LcdGlyph.Columns), "fits one LCD row");
+        }
     }
 }

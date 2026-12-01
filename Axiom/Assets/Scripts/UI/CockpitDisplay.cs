@@ -10,8 +10,9 @@ namespace GeometricFlight.UI
     /// <summary>
     /// The controller LCD during a level: an instrument panel on the player's hands that complements
     /// the HUD. Top row: speed bar and speed, with the recommended band inside a throttle zone. Bottom
-    /// row: shield, targets and time, replaced by zone guidance, a hit, a proximity warning or a lost throttle when
-    /// those matter. Pause mirrors the selected menu item; results page through the run's stats.
+    /// row: shield, targets and time, replaced by zone guidance, the control a lesson asks for (HOLD LOCK), a hit, a
+    /// proximity warning or a lost throttle when those matter. Pause mirrors the selected menu item; results page
+    /// through the run's stats.
     /// </summary>
     public sealed class CockpitDisplay
     {
@@ -34,7 +35,9 @@ namespace GeometricFlight.UI
         /// <param name="band">Recommended band as fractions of the speed bar; ignored outside a zone.</param>
         /// <param name="guidance">+1 raise, -1 lower, 0 hold (inside a zone).</param>
         /// <param name="focused">The selected menu item, mirrored while paused.</param>
-        public void Show(ThrottleZone zone, Vector2 band, int guidance, ProximityAlarm proximity, string focused)
+        /// <param name="prompt">The panel control the lesson's card asks for, in the panel's words, or null.</param>
+        public void Show(ThrottleZone zone, Vector2 band, int guidance, ProximityAlarm proximity, string focused,
+            string prompt)
         {
             float now = Time.unscaledTime;
             if (flow.ShieldRemaining < lastShield) hitUntil = now + 1.2f;
@@ -68,13 +71,14 @@ namespace GeometricFlight.UI
                     int speed = Mathf.RoundToInt(flight.CurrentSpeed);
                     top = (zone == null ? LcdGlyph.Bar(speedFraction, BarCells) : LcdGlyph.Bar(speedFraction, BarCells, band.x, band.y))
                         + $" {speed,2}M/S";
-                    bottom = Status(zone, guidance, proximity, blink, now);
+                    bottom = Status(zone, guidance, proximity, prompt, blink, now);
                     break;
             }
             ControllerService.Instance.Display.Show(top, bottom);
         }
 
-        private string Status(ThrottleZone zone, int guidance, ProximityAlarm proximity, bool blink, float now)
+        private string Status(ThrottleZone zone, int guidance, ProximityAlarm proximity, string prompt, bool blink,
+            float now)
         {
             ControllerState controller = ControllerService.Instance.State;
             if (controller.Connected && !GameSettings.KeyboardThrottleWithController && !controller.ThrottleValid)
@@ -83,6 +87,7 @@ namespace GeometricFlight.UI
                 return LcdGlyph.Center(proximity.Pulse ? "! PROXIMITY !" : "");
             if (now < hitUntil && blink)
                 return LcdGlyph.Center($"SHIELD HIT {flow.ShieldRemaining}/{flow.ShieldMax}");
+            if (prompt != null) return LcdGlyph.Center(prompt);
             if (zone == null)
                 return LcdGlyph.Spread($"{Shields()} {LcdGlyph.Target}{flow.TargetsDestroyed}/{flow.TargetsTotal}",
                     UiScreens.FormatTime(flow.ElapsedTime));

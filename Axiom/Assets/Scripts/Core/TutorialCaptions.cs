@@ -3,7 +3,7 @@ using GeometricFlight.Input;
 namespace GeometricFlight.Core
 {
     /// <summary>Names the right control in a guidance line for the keyboard, a gamepad or the cockpit: {fire}, {arm},
-    /// {lower}, {raise}, {boost}, {lock}, {emp}. Each control comes out in brackets ("[LEFT SHIFT]"), which the guidance
+    /// {lower}, {raise}, {boost}, {lock}, {emp}, {ribbon}. Each control comes out in brackets ("[LEFT SHIFT]"), which the guidance
     /// panel draws as a key chip.</summary>
     public static class TutorialCaptions
     {
@@ -29,6 +29,20 @@ namespace GeometricFlight.Core
                 .Replace("{lock}", pad ? "[B]" : keys ? "[LEFT SHIFT]" : "[LOCK]")
                 .Replace("{emp}", pad ? "[Y]" : keys ? "[R]" : "[EMP]")
                 .Replace("{ribbon}", pad ? "[X]" : keys ? "[F]" : "[RIBBON]");
+        }
+
+        /// <summary>The panel control a guidance line asks for, in the words printed on the cockpit, for its LCD:
+        /// FLIP MASTER ARM, HOLD LOCK, RELEASE LOCK, PRESS EMP, HOLD RIBBON or HOLD FIRE. Null for a line without
+        /// one; the throttle's lines are left to the LCD's own zone guidance and speed bar.</summary>
+        public static string PanelPrompt(string line)
+        {
+            if (string.IsNullOrEmpty(line)) return null;
+            if (line.Contains("{arm}")) return "FLIP MASTER ARM";
+            if (line.Contains("{lock}")) return line.Contains("RELEASE {lock}") ? "RELEASE LOCK" : "HOLD LOCK";
+            if (line.Contains("{emp}")) return "PRESS EMP";
+            if (line.Contains("{ribbon}")) return "HOLD RIBBON";
+            if (line.Contains("{fire}")) return "HOLD FIRE";
+            return null;
         }
     }
 }

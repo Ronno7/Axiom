@@ -11,10 +11,10 @@ namespace GeometricFlight.Input
         public readonly int StickX, StickY, Twist;
         /// <summary>The throttle fader's position, raw 0–1023.</summary>
         public readonly int ThrottleRaw;
-        public readonly bool Fire, Menu, Emp, Armed, LockHeld;
+        public readonly bool Fire, Menu, Emp, Armed, LockHeld, RibbonHeld;
 
         public ControllerPacket(int stickX, int stickY, int throttleRaw, bool fire = false, bool menu = false,
-            int twist = 512, bool emp = false, bool armed = false, bool lockHeld = false)
+            int twist = 512, bool emp = false, bool armed = false, bool lockHeld = false, bool ribbonHeld = false)
         {
             StickX = stickX;
             StickY = stickY;
@@ -25,6 +25,7 @@ namespace GeometricFlight.Input
             Emp = emp;
             Armed = armed;
             LockHeld = lockHeld;
+            RibbonHeld = ribbonHeld;
         }
     }
 
@@ -32,7 +33,7 @@ namespace GeometricFlight.Input
     /// Serial protocol (Arduino/README.md). ASCII lines ending in newline, 115200 baud, with an
     /// NMEA-style checksum: XOR of every character before '*', written as two hex digits.
     ///   cockpit → PC, ~50 Hz:  AX,&lt;x 0-1023&gt;,&lt;y 0-1023&gt;,&lt;throttle 0-1023&gt;,&lt;fire 0/1&gt;,&lt;menu 0/1&gt;,
-    ///                          &lt;twist 0-1023&gt;,&lt;emp 0/1&gt;,&lt;arm 0/1&gt;,&lt;lock 0/1&gt;*HH
+    ///                          &lt;twist 0-1023&gt;,&lt;emp 0/1&gt;,&lt;arm 0/1&gt;,&lt;lock 0/1&gt;,&lt;ribbon 0/1&gt;*HH
     ///   PC → cockpit:          BZ,&lt;hz&gt;,&lt;ms&gt;*HH   (buzzer tone)
     ///   PC → cockpit:          LT,&lt;row 0/1&gt;,&lt;text&gt;*HH   (one LCD row, see FormatLcdRow)
     ///   PC → cockpit:          RM,&lt;level 0-255&gt;,&lt;ms&gt;*HH   (rumble, see FormatRumble)
@@ -57,14 +58,16 @@ namespace GeometricFlight.Input
                 return false;
 
             string[] f = body.Split(',');
-            if (f.Length != 10 || f[0] != "AX") return false;
+            if (f.Length != 11 || f[0] != "AX") return false;
             if (!TryInt(f[1], 0, 1023, out int x) || !TryInt(f[2], 0, 1023, out int y)
                 || !TryInt(f[3], 0, 1023, out int throttle)
                 || !TryInt(f[4], 0, 1, out int fire) || !TryInt(f[5], 0, 1, out int menu)
                 || !TryInt(f[6], 0, 1023, out int twist) || !TryInt(f[7], 0, 1, out int emp)
-                || !TryInt(f[8], 0, 1, out int arm) || !TryInt(f[9], 0, 1, out int missileLock))
+                || !TryInt(f[8], 0, 1, out int arm) || !TryInt(f[9], 0, 1, out int missileLock)
+                || !TryInt(f[10], 0, 1, out int ribbon))
                 return false;
-            packet = new ControllerPacket(x, y, throttle, fire == 1, menu == 1, twist, emp == 1, arm == 1, missileLock == 1);
+            packet = new ControllerPacket(x, y, throttle, fire == 1, menu == 1, twist, emp == 1, arm == 1, missileLock == 1,
+                ribbon == 1);
             return true;
         }
 

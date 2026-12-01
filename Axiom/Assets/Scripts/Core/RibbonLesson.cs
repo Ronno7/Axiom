@@ -21,6 +21,7 @@ namespace GeometricFlight.Core
     {
         private const float LaySeconds = 2.5f, SkimSeconds = 2.5f, WallMissedSeconds = 20f, DuelSeconds = 60f;
         private const float WallFrom = 40f, WallTo = 260f, WallBeside = 14f, ProgramBehind = 75f, ProgramGain = 6f;
+        private const float LaunchClearance = 12f, LaunchStep = 40f;
 
         private readonly ShipFlight ship;
         private readonly PlayerRibbon gear;
@@ -119,17 +120,33 @@ namespace GeometricFlight.Core
         {
             if (program != null) UnityEngine.Object.Destroy(program.gameObject);
             programs ??= new ProgramBuilder(arena.transform);
-            Flat(out Vector3 ahead, out _);
+            Flat(out Vector3 ahead, out Vector3 right);
             ribbonKill = false;
-            program = programs.Build(parent, ship.transform.position - ahead * ProgramBehind, // at your height, on your line
-                Quaternion.LookRotation(ahead, Vector3.up), ship.Tuning, arena.Limits, ship.transform,
-                Array.Empty<Post>(), Array.Empty<DrawFireTurret>(), ship.CruiseSpeed + ProgramGain, false, // a little faster: it closes
+            Vector3 behind = ship.transform.position - ahead * ProgramBehind; // at your height, on your line
+            program = programs.Build(parent, ClearOfRibbons(behind, right), Quaternion.LookRotation(ahead, Vector3.up),
+                ship.Tuning, arena.Limits, ship.transform, Array.Empty<Post>(), Array.Empty<DrawFireTurret>(), ship.CruiseSpeed + ProgramGain, false, // a little faster: it closes
                 strike => ribbonKill = strike.Ribbon == gear.Ribbon);
             program.HoldFire = true;
             program.AvoidsRibbons = false;
             program.KeepDistance = 6f; // it closes on your tail...
             program.AimBelow = 4.5f; // ...low, where your ribbon hangs...
             program.GetComponent<RibbonContact>().Radius = 3f; // ...and skimming over the glass counts as flying into it
+        }
+
+        /// <summary>The launch point, or the nearest spot beside or above it that no ribbon fills. A ribbon still standing
+        /// from the earlier steps would derez the Program the moment it appeared, before the player ever saw it.</summary>
+        private static Vector3 ClearOfRibbons(Vector3 point, Vector3 right)
+        {
+            Vector3[] offsets = { Vector3.zero, right, -right, Vector3.up, right * 2f, -right * 2f };
+            foreach (Vector3 offset in offsets)
+            {
+                Vector3 candidate = point + offset * LaunchStep;
+                bool clear = true;
+                foreach (Ribbon ribbon in Ribbon.All)
+                    if (ribbon.Nearest(candidate, null, out _) < LaunchClearance) clear = false;
+                if (clear) return candidate;
+            }
+            return point;
         }
 
         private void Flat(out Vector3 ahead, out Vector3 right)

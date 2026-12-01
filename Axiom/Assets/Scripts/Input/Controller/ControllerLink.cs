@@ -73,7 +73,7 @@ namespace GeometricFlight.Input
         private readonly List<string> sent = new List<string>();
         private int stickX = 512, stickY = 512, throttleRaw = 512;
         private bool fire, menu, unplugged;
-        private bool lockHeld, empHeld, armed;
+        private bool lockHeld, empHeld, armed, ribbonHeld;
         private string injected;
 
         public string Name => "Simulator";
@@ -87,6 +87,7 @@ namespace GeometricFlight.Input
         public void SetLock(bool held) { lock (gate) lockHeld = held; }
         public void SetEmp(bool held) { lock (gate) empHeld = held; }
         public void SetArmed(bool value) { lock (gate) armed = value; }
+        public void SetRibbon(bool held) { lock (gate) ribbonHeld = held; }
 
         public void SetUnplugged(bool value) { lock (gate) unplugged = value; }
 
@@ -117,7 +118,7 @@ namespace GeometricFlight.Input
                     return line;
                 }
                 return ControllerProtocol.Frame($"AX,{stickX},{stickY},{throttleRaw},{(fire ? 1 : 0)},{(menu ? 1 : 0)},"
-                    + $"512,{(empHeld ? 1 : 0)},{(armed ? 1 : 0)},{(lockHeld ? 1 : 0)}");
+                    + $"512,{(empHeld ? 1 : 0)},{(armed ? 1 : 0)},{(lockHeld ? 1 : 0)},{(ribbonHeld ? 1 : 0)}");
             }
         }
 

@@ -243,7 +243,7 @@ namespace GeometricFlight.Core
                 return;
             }
             showingLesson = true;
-            guidance.SetCard(TutorialCaptions.Resolve(line), confirming);
+            guidance.SetCard(line, confirming);
             guidance.ChipsLit = authority != null && line.Contains("{fire}") && authority.RawInput.FireHeld;
         }
 

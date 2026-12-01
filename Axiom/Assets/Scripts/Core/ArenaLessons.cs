@@ -372,7 +372,7 @@ namespace GeometricFlight.Core
                 guidance.ClearCard();
                 return;
             }
-            guidance.SetCard(TutorialCaptions.Resolve(line), emphasis, arrival);
+            guidance.SetCard(line, emphasis, arrival);
             guidance.ChipsLit = held;
         }
 

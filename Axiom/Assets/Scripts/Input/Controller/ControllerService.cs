@@ -17,7 +17,7 @@ namespace GeometricFlight.Input
         public readonly bool MenuPressed;
         /// <summary>Stick twist, -1 to +1.</summary>
         public readonly float Twist;
-        public readonly bool LockHeld, EmpHeld;
+        public readonly bool LockHeld, EmpHeld, RibbonHeld;
         /// <summary>The MASTER ARM switch's physical position.</summary>
         public readonly bool Armed;
         /// <summary>One frame when a held hardware LOCK is lost with the link or packet capability.</summary>
@@ -25,8 +25,9 @@ namespace GeometricFlight.Input
 
         public ControllerState(bool connected, Vector2 stick, float throttle, bool throttleValid, bool fire,
             bool menuPressed, float twist = 0f, bool lockHeld = false, bool lockCancelled = false,
-            bool empHeld = false, bool armed = false)
+            bool empHeld = false, bool armed = false, bool ribbonHeld = false)
         {
+            RibbonHeld = ribbonHeld;
             Twist = twist;
             Connected = connected;
             Stick = stick;
@@ -180,7 +181,8 @@ namespace GeometricFlight.Input
                 connected ? Calibration.NormalizeTwist(p.Twist) : 0f,
                 connected && p.LockHeld, lockCancelled,
                 connected && p.Emp && !empNeedsRelease,
-                connected && p.Armed);
+                connected && p.Armed,
+                connected && p.RibbonHeld);
             previousMenu = menu;
 
             if (connected != wasConnected)

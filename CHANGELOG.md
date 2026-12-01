@@ -17,7 +17,7 @@
 - A hexagon gun sight, its wings level with the horizon, closes on a target when your shots will hit, with a click and a cockpit tick.
 - The arena has a radar under the jet, with height shown as stalks and ribbons as traces.
 - Enemies off screen get an edge mark with their distance, and V or R3 turns the camera to your target.
-- The cockpit's display names the button that starts the flight, and asks for MASTER ARM on SAFE first.
+- The cockpit's display names the control each lesson asks for, and on the title asks for MASTER ARM on SAFE, then FIRE to fly.
 - The results show your best time and thank you for flying.
 - A run left alone returns to the title, ready for the next pilot.
 - Light ribbons: hold RIBBON to lay a wall of light that derezzes any jet touching it, and skim beside one to charge boost.

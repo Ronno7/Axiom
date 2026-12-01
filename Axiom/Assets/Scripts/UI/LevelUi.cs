@@ -1,6 +1,7 @@
 using GeometricFlight.Core;
 using GeometricFlight.Input;
 using GeometricFlight.Player;
+using GeometricFlight.Presentation;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -25,6 +26,7 @@ namespace GeometricFlight.UI
         private ThrottleInstrument throttle;
         private RunMenus menus;
         private CockpitDisplay cockpit;
+        private GuidanceDisplay guidance;
         private CockpitFeel feel;
         private ShieldGauge shieldGauge;
         private DamageFeedback damageFeedback;
@@ -151,6 +153,7 @@ namespace GeometricFlight.UI
 
             throttle = new ThrottleInstrument(root, flight);
             cockpit = new CockpitDisplay(flow, flight);
+            guidance = GetComponent<GuidanceDisplay>();
             feel = new CockpitFeel(flight);
             hull = flight.GetComponent<ShipHull>();
             ApplyEntryPresentation(1f);
@@ -212,7 +215,8 @@ namespace GeometricFlight.UI
             UpdateProximity();
             if (CockpitEnabled)
             {
-                cockpit.Show(throttle.Zone, throttle.Band, throttle.Guidance, proximity, UiScreens.FocusedLabel(screen));
+                cockpit.Show(throttle.Zone, throttle.Band, throttle.Guidance, proximity, UiScreens.FocusedLabel(screen),
+                    guidance != null ? guidance.CardPrompt : null);
                 feel.Tick(flow.State == RunState.Playing && flight.isActiveAndEnabled && !flight.InputLocked
                     && !flight.EntryHeld);
                 menus.TickCalibration();
