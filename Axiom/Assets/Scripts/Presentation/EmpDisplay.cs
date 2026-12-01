@@ -111,8 +111,8 @@ namespace GeometricFlight.Presentation
             {
                 impactPlayed = true;
                 sound.PlayOneShot(impact);
-                ControllerService.Current?.PlayTone(85, 900);
-                ControllerService.Current?.PulseRumble(230, 900);
+                ControllerService.Current?.PlayTone(200, 900);
+                Rumble.Play(Rumble.Event.Emp);
             }
             float radius = weapon.Radius * weapon.Progress;
             float fade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.8f, 1f, weapon.Progress));

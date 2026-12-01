@@ -27,7 +27,6 @@ namespace GeometricFlight.Core
     public sealed class ShipRebuild : IShipRecovery
     {
         public const float CutSeconds = 0.75f, ControlSeconds = 2.5f;
-        private const int ImpactRumble = 255, ImpactRumbleMilliseconds = 300;
 
         private readonly LevelFlow flow;
         private readonly ShipFlight flight;
@@ -81,7 +80,7 @@ namespace GeometricFlight.Core
             flight.InputLocked = true;
             weapon?.ClearProjectiles();
             if (chase != null) chase.Held = true;
-            ControllerService.Current?.PulseRumble(ImpactRumble, ImpactRumbleMilliseconds);
+            Rumble.Play(Rumble.Event.Crash);
             Play(PlaceholderSounds.ShipImpact);
         }
 

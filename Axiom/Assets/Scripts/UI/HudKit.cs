@@ -29,7 +29,6 @@ namespace GeometricFlight.UI
         /// three flashes a second).</summary>
         private const float GlitchSeconds = 0.22f, GlitchStep = 0.075f;
         /// <summary>The cockpit's tick as the sight closes: level of 255 and milliseconds.</summary>
-        private const int CloseRumble = 80, CloseRumbleMs = 40;
         private const float EdgeGlide = 0.08f, EdgeFadeIn = 0.15f;
         /// <summary>Seconds for the sight to fly onto a target and close, and for an arming pop to settle.</summary>
         private const float LockTime = 0.12f, ArmPop = 0.3f;
@@ -156,6 +155,7 @@ namespace GeometricFlight.UI
             ribbonStruck = strike.Struck;
             ribbonStruckAt = Time.time;
             sound.PlayOneShot(PlaceholderSounds.RibbonDerez, 0.8f);
+            if (yours) Rumble.Play(Rumble.Event.Kill);
         }
 
         /// <summary>Anything else destroyed: a light derez mark where it was (a ribbon kill is already marked).</summary>
@@ -163,6 +163,7 @@ namespace GeometricFlight.UI
         {
             if (target.transform == ribbonStruck && Time.time - ribbonStruckAt < 0.2f) return;
             kills.Add(new KillMark { Point = target.transform.position, Time = Time.time, Colour = Light });
+            Rumble.Play(Rumble.Event.Kill);
         }
 
         private void LateUpdate()
@@ -343,7 +344,7 @@ namespace GeometricFlight.UI
                 lockTarget = assist;
                 lockShare = 0f;
                 sound.PlayOneShot(PlaceholderSounds.SightClose, 0.45f); // the close, heard and felt as it's seen
-                ControllerService.Current?.PulseRumble(CloseRumble, CloseRumbleMs);
+                Rumble.Play(Rumble.Event.SightClose);
             }
             lockShare = Mathf.MoveTowards(lockShare, assist != null ? 1f : 0f, Time.unscaledDeltaTime / LockTime);
             if (lockShare <= 0f) lockTarget = null;

@@ -5,13 +5,11 @@ using UnityEngine;
 namespace GeometricFlight.UI
 {
     /// <summary>
-    /// The cockpit's rumble standing in for the notches a fader doesn't have: a short tick when the lever settles
-    /// into cruise, and a buzz when a burst fires. Without a cockpit connected the pulses go nowhere.
+    /// Rumble standing in for the notches a fader doesn't have: a short tick when the lever settles into cruise, and a
+    /// buzz when a burst fires (<see cref="Rumble"/>), on the cockpit and a pad in use.
     /// </summary>
     public sealed class CockpitFeel
     {
-        public const int TickLevel = 200, TickMilliseconds = 40;
-        public const int BurstLevel = 255, BurstMilliseconds = 220;
         /// <summary>How far past the cruise notch the lever must go before the next tick, so a lever resting on the
         /// notch's edge doesn't chatter.</summary>
         public const float Rearm = 0.03f;
@@ -29,8 +27,8 @@ namespace GeometricFlight.UI
             if (flying)
             {
                 if (CruiseClick(ref cruiseArmed, flight.CurrentInput.Throttle, flight.Tuning.cruiseSnap))
-                    ControllerService.Current?.PulseRumble(TickLevel, TickMilliseconds);
-                if (bursting && !wasBursting) ControllerService.Current?.PulseRumble(BurstLevel, BurstMilliseconds);
+                    Rumble.Play(Rumble.Event.CruiseNotch);
+                if (bursting && !wasBursting) Rumble.Play(Rumble.Event.BoostStart);
             }
             else cruiseArmed = false;
             wasBursting = bursting;

@@ -1,0 +1,137 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GeometricFlight.Input
+{
+    /// <summary>
+    /// The game's rumble vocabulary: one pattern per event, felt the same on the cockpit's motor (0 to 255) and an Xbox
+    /// pad's two motors (low: heavy, high: light). Success is short and on the light motor, and only a kill is a double
+    /// pulse; a hit is heavier and longer, so "stop" never feels like "go". The pad rumbles only while it's the device in
+    /// use, never while the game is paused, and each event also has a sound or a mark, so nothing lives in rumble alone.
+    /// </summary>
+    public static class Rumble
+    {
+        public enum Event { SightClose, LockComplete, Kill, ShieldHit, LastShieldCell, Armed, CruiseNotch, BoostStart, Emp, Crash }
+
+        public readonly struct Pattern
+        {
+            public readonly int Cockpit, Milliseconds;
+            public readonly float Low, High;
+            /// <summary>Two pulses with a gap the length of one; the kill's alone.</summary>
+            public readonly bool Double;
+
+            public Pattern(int cockpit, int milliseconds, float low, float high, bool twice = false)
+            {
+                Cockpit = cockpit;
+                Milliseconds = milliseconds;
+                Low = low;
+                High = high;
+                Double = twice;
+            }
+
+            /// <summary>How long it runs, both pulses and the gap included.</summary>
+            public int Length => Double ? Milliseconds * 3 + Gap : Milliseconds;
+        }
+
+        /// <summary>The extra silence between a double pattern's pulses, on top of one pulse's length.</summary>
+        public const int Gap = 20;
+
+        // The pad's values follow the common split of a heavy low motor and a light high one; no published standard
+        // exists, so they and the cockpit's are starting points to tune on the hardware.
+        public static readonly IReadOnlyDictionary<Event, Pattern> Patterns = new Dictionary<Event, Pattern>
+        {
+            [Event.SightClose] = new Pattern(80, 40, 0f, 0.3f),
+            [Event.LockComplete] = new Pattern(100, 60, 0f, 0.4f),
+            [Event.Kill] = new Pattern(130, 40, 0f, 0.5f, twice: true),
+            [Event.ShieldHit] = new Pattern(150, 150, 0.55f, 0.3f),
+            [Event.LastShieldCell] = new Pattern(255, 250, 0.8f, 0.3f),
+            [Event.Armed] = new Pattern(200, 100, 0.5f, 0f),
+            [Event.CruiseNotch] = new Pattern(200, 40, 0f, 0.25f),
+            [Event.BoostStart] = new Pattern(255, 220, 0.4f, 0f),
+            [Event.Emp] = new Pattern(230, 900, 0.6f, 0.3f),
+            [Event.Crash] = new Pattern(255, 300, 1f, 0.6f),
+        };
+
+        private static Pattern running;
+        private static float runningUntil = float.NegativeInfinity;
+
+        /// <summary>Plays <paramref name="e"/> on the cockpit, if one is connected, and the pad, if it's in use. It
+        /// replaces a pattern still running unless that one is stronger: the kills an EMP causes can't cut its rumble.</summary>
+        public static void Play(Event e)
+        {
+            Pattern pattern = Patterns[e];
+            float now = Time.unscaledTime;
+            if (now < runningUntil && pattern.Cockpit < running.Cockpit) return;
+            running = pattern;
+            runningUntil = now + pattern.Length / 1000f;
+            ControllerService.Current?.PulseRumble(pattern.Cockpit, pattern.Milliseconds);
+            Gamepad pad = CombinedFlightInput.GamepadInUse ? Gamepad.current : null;
+            if (pad != null || pattern.Double) RumbleClock.Start(pattern, pad);
+        }
+
+        /// <summary>The pad's motors <paramref name="elapsed"/> ms into a pattern: on for each pulse, off between and after.</summary>
+        public static Vector2 PadMotors(Pattern pattern, float elapsed)
+        {
+            bool first = elapsed >= 0f && elapsed < pattern.Milliseconds;
+            float second = pattern.Milliseconds * 2 + Gap;
+            bool on = first || pattern.Double && elapsed >= second && elapsed < second + pattern.Milliseconds;
+            return on ? new Vector2(pattern.Low, pattern.High) : Vector2.zero;
+        }
+
+        /// <summary>Times the pad's pulses and the cockpit's second kill pulse. It lives with the scene, so leaving the
+        /// level always stops the pad.</summary>
+        private sealed class RumbleClock : MonoBehaviour
+        {
+            private static RumbleClock instance;
+            private Pattern pattern;
+            private Gamepad pad;
+            private float startedAt = -1f;
+            private bool secondSent;
+
+            public static void Start(Pattern pattern, Gamepad pad)
+            {
+                if (instance == null)
+                {
+                    // In the scene, not kept: unloading the level destroys it, and OnDisable stops the pad.
+                    var host = new GameObject("Rumble") { hideFlags = HideFlags.HideInHierarchy };
+                    instance = host.AddComponent<RumbleClock>();
+                }
+                if (instance.pad != null && instance.pad != pad) instance.pad.SetMotorSpeeds(0f, 0f);
+                instance.pattern = pattern;
+                instance.pad = pad;
+                instance.startedAt = Time.unscaledTime;
+                instance.secondSent = false;
+                instance.Update();
+            }
+
+            private void Update()
+            {
+                if (startedAt < 0f) return;
+                float elapsed = (Time.unscaledTime - startedAt) * 1000f;
+                if (pattern.Double && !secondSent && elapsed >= pattern.Milliseconds * 2 + Gap)
+                {
+                    secondSent = true;
+                    ControllerService.Current?.PulseRumble(pattern.Cockpit, pattern.Milliseconds);
+                }
+                Vector2 motors = Time.timeScale > 0f ? PadMotors(pattern, elapsed) : Vector2.zero;
+                pad?.SetMotorSpeeds(motors.x, motors.y);
+                if (elapsed >= pattern.Length || Time.timeScale <= 0f) Stop();
+            }
+
+            private void Stop()
+            {
+                pad?.SetMotorSpeeds(0f, 0f);
+                pad = null;
+                startedAt = -1f;
+            }
+
+            private void OnDisable() => Stop();
+
+            private void OnDestroy()
+            {
+                if (instance == this) instance = null;
+            }
+        }
+    }
+}

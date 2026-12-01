@@ -12,6 +12,7 @@
 - Auto aim holds a target a little past the edge of its cone instead of flickering on and off it.
 - The last shield cell keeps a bright core, so danger never looks like an enemy's orange.
 - The CRT display mode no longer flickers, and its scanlines are softer.
+- The cockpit's buzzer tones are all 200 Hz or higher, where every one is heard.
 
 ### Added
 - A hexagon gun sight, its wings level with the horizon, closes on a target when your shots will hit, with a click and a cockpit tick.
@@ -20,6 +21,7 @@
 - The cockpit's display names the control each lesson asks for, and on the title asks for MASTER ARM on SAFE, then FIRE to fly.
 - A calm British voice reports shields and flight control online as the entry ends.
 - The cockpit's lights follow the game: a throttle bar beside the lever, the LINK, SLOW, FAST, PROX and EMP warnings, and the shield.
+- Rumble on the cockpit and the Xbox controller gives a lock, a kill, a hit, the last shield cell and arming each their own feel.
 - The results show your best time and thank you for flying.
 - A run left alone returns to the title, ready for the next pilot.
 - Light ribbons: hold RIBBON to lay a wall of light that derezzes any jet touching it, and skim beside one to charge boost.
