@@ -13,6 +13,8 @@ namespace GeometricFlight.Presentation
         [Tooltip("One renderer per shield segment, lost from last to first.")]
         [SerializeField] private Renderer[] segments;
         [SerializeField] private Material litMaterial;
+        [Tooltip("The final charged cell, matching the cockpit's low-shield color.")]
+        [SerializeField] private Material lastCellMaterial;
         [SerializeField] private Material lostMaterial;
         [Tooltip("Renderers hidden and shown while protected. Usually the whole aircraft.")]
         [SerializeField] private Renderer[] blinkRenderers;
@@ -39,8 +41,9 @@ namespace GeometricFlight.Presentation
 
         private void ShowSegments(int remaining)
         {
+            Material charged = remaining == 1 && lastCellMaterial != null ? lastCellMaterial : litMaterial;
             for (int i = 0; i < segments.Length; i++)
-                segments[i].sharedMaterial = i < remaining ? litMaterial : lostMaterial;
+                segments[i].sharedMaterial = i < remaining ? charged : lostMaterial;
         }
 
         private void Update()

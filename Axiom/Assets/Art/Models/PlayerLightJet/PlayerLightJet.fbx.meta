@@ -12,6 +12,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Hull_Engine_Glazing
+    second: {fileID: 2100000, guid: 42484246ba738514eb2f54a726148dbf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hull_Flight_Glazing
+    second: {fileID: 2100000, guid: c981fa26eb9a1d542a383a006a839146, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Hull_Hull_Light
     second: {fileID: 2100000, guid: a0f0bf6646a90de4fa8bfd3f07a6e0a1, type: 2}
   - first:
@@ -22,6 +32,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Hull_Muted
+    second: {fileID: 2100000, guid: 9a54f4042c95f2349ba5e497c5b09195, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hull_Panel
+    second: {fileID: 2100000, guid: 1db139d43822a4c4b89d25aa876f358a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Hull_Secondary_facet_Text
     second: {fileID: 2100000, guid: 2ed884e31c9559841b6c3f12eb95d7e8, type: 2}
   - first:
@@ -29,6 +49,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Hull_Shield_carrier_Structure
     second: {fileID: 2100000, guid: 4f1eae7080f21e34c8c5a92a3d0f357e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hull_Titanium
+    second: {fileID: 2100000, guid: a4f32dd8f295bf54cb2e442756256ffd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Systems_Contour_Cyan
+    second: {fileID: 2100000, guid: 964d89bf283e8b6469863dc2eaa53749, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

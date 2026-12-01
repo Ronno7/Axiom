@@ -17,6 +17,8 @@ namespace GeometricFlight.Editor
     public static class AxiomPaletteTools
     {
         private const string MaterialFolder = "Assets/Art/Materials/";
+        /// <summary>The Player Light Jet's materials live beside its model.</summary>
+        private const string LightJetFolder = "Assets/Art/Models/PlayerLightJet/Materials/";
         private const float Tolerance = 0.0001f;
 
         private readonly struct Tint
@@ -72,8 +74,14 @@ namespace GeometricFlight.Editor
             { "PlayerLightJet_Hull_Inset_Void", LightJet(AxiomPalette.Void) },
             { "PlayerLightJet_Hull_Chamfer_Edge", LightJet(AxiomPalette.Edge) },
             { "PlayerLightJet_Hull_Shield_carrier_Structure", LightJet(AxiomPalette.Structure) },
+            { "PlayerLightJet_Hull_Muted", LightJet(AxiomPalette.Muted) },
+            { "PlayerLightJet_Hull_Panel", LightJet(AxiomPalette.Panel) },
+            { "PlayerLightJet_Hull_Titanium", LightJet(AxiomPalette.Muted) },
+            { "PlayerLightJet_Hull_Flight_Glazing", LightJet(AxiomPalette.Panel) },
+            { "PlayerLightJet_Hull_Engine_Glazing", LightJet(AxiomPalette.Panel) },
             { "PlayerLightJet_Systems_Permanent_light_placement_Cyan", LightJet(AxiomPalette.Cyan) },
             { "PlayerLightJet_Systems_Shield_and_drive_core_placement_Light", LightJet(AxiomPalette.Light) },
+            { "PlayerLightJet_Systems_Contour_Cyan", LightJet(AxiomPalette.Cyan) },
             { "PlayerLightJet_Interior_Interior_supports_Edge", LightJet(AxiomPalette.Edge) },
             { "PlayerLightJet_Interior_Interior_frame_Structure", LightJet(AxiomPalette.Structure) },
             { "PlayerLightJet_Interior_Interior_machinery_Text", LightJet(AxiomPalette.Text) },
@@ -82,6 +90,8 @@ namespace GeometricFlight.Editor
             { "PlayerLightJet_Interior_Interior_controls_Light", LightJet(AxiomPalette.Light) },
             { "PlayerLightJet_Construction_Cyan", Base(AxiomPalette.Cyan) },
             { "PlayerLightJet_Shield_Lost_Edge", LightJet(AxiomPalette.Edge) },
+            { "PlayerLightJet_Shield_Charged_Cyan", LightJet(AxiomPalette.Cyan) },
+            { "PlayerLightJet_Shield_Last_Ember", LightJet(AxiomPalette.Ember) },
         };
 
         /// <returns>Number of changed properties. Assets are marked dirty but are not saved.</returns>
@@ -154,6 +164,9 @@ namespace GeometricFlight.Editor
             else Debug.LogWarning("Palette audit:\n" + string.Join("\n", issues));
         }
 
+        private static string MaterialPath(string name) =>
+            (name.StartsWith("PlayerLightJet_") ? LightJetFolder : MaterialFolder) + name + ".mat";
+
         private static Tint[] Base(Color color, float intensity = 1f) => new[] { new Tint("_BaseColor", color, intensity) };
         private static Tint[] LightJet(Color color) =>
             new[] { new Tint("_BaseColor", color), new Tint("_EdgeColor", AxiomPalette.Cyan) };
@@ -163,7 +176,7 @@ namespace GeometricFlight.Editor
             var expectedPaths = new HashSet<string>();
             foreach (var entry in Materials)
             {
-                string path = MaterialFolder + entry.Key + ".mat";
+                string path = MaterialPath(entry.Key);
                 expectedPaths.Add(path);
                 Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
                 if (material == null) { pass.Issues.Add("Missing palette material: " + path); continue; }
@@ -192,9 +205,9 @@ namespace GeometricFlight.Editor
             foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { "Assets" }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                // UI Toolkit embeds a neutral rendering material in its theme stylesheet. It is
-                // engine data, not authored artwork; keep imported model materials visible to audit.
-                if (path.EndsWith(".tss", StringComparison.OrdinalIgnoreCase)) continue;
+                // Theme stylesheets and fonts contain generated UI materials. Model submaterials still need palette roles.
+                if (path.EndsWith(".tss", StringComparison.OrdinalIgnoreCase)
+                    || AssetDatabase.GetMainAssetTypeAtPath(path) == typeof(Font)) continue;
                 if (!expectedPaths.Contains(path)) pass.Issues.Add("Unmapped authored material needs a palette role: " + path);
             }
             foreach (string guid in AssetDatabase.FindAssets("t:ArcadeProfile", new[] { "Assets" }))

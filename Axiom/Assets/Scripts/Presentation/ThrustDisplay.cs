@@ -4,13 +4,16 @@ using UnityEngine.Rendering;
 
 namespace GeometricFlight.Presentation
 {
-    /// <summary>Physical throttle cue: two faceted jets rooted in the rear engine ports.
+    /// <summary>Physical throttle cue: two faceted jets rooted in the aircraft's exhaust sockets.
     /// Reads the existing input snapshot; never polls or changes the flight input.</summary>
     [ExecuteAlways, DisallowMultipleComponent]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class ThrustDisplay : MonoBehaviour
     {
         [SerializeField] private ShipFlight flight;
+        [SerializeField] private Transform leftSocket;
+        [SerializeField] private Transform rightSocket;
+        [Tooltip("Local port positions for aircraft without model sockets.")]
         [SerializeField] private Vector3 leftPort = new Vector3(-0.85f, 0f, -1.64f);
         [SerializeField] private Vector3 rightPort = new Vector3(0.85f, 0f, -1.64f);
         [Tooltip("Jet length at minimum and maximum throttle, in aircraft-local units.")]
@@ -77,8 +80,8 @@ namespace GeometricFlight.Presentation
         private void DrawJets()
         {
             cursor = 0;
-            DrawJet(leftPort, 0f);
-            DrawJet(rightPort, 0.17f);
+            DrawJet(leftSocket != null ? transform.InverseTransformPoint(leftSocket.position) : leftPort, 0f);
+            DrawJet(rightSocket != null ? transform.InverseTransformPoint(rightSocket.position) : rightPort, 0.17f);
             mesh.vertices = vertices;
             mesh.colors = colors;
             mesh.RecalculateBounds();
