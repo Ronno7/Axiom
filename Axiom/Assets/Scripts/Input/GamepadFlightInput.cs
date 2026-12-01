@@ -22,11 +22,13 @@ namespace GeometricFlight.Input
         private const string FireBinding = "<Gamepad>/buttonSouth";
         private const string LockBinding = "<Gamepad>/buttonEast";
         private const string EmpBinding = "<Gamepad>/buttonNorth";
+        private const string RibbonBinding = "<Gamepad>/buttonWest";
+        private const string TargetViewBinding = "<Gamepad>/rightStickPress";
         private const string PauseBinding = "<Gamepad>/start";
         [Tooltip("Below this a trigger counts as released, so a resting finger doesn't move the throttle.")]
         [SerializeField, Range(0f, 0.3f)] private float triggerRest = 0.05f;
 
-        private InputAction steer, look, twist, raise, lower, fire, missileLock, emp, pause;
+        private InputAction steer, look, twist, raise, lower, fire, missileLock, emp, ribbon, targetView, pause;
         private bool lockWasHeld;
 
         /// <summary>True when this frame's read had a stick, trigger or button in use: the pad is the one being flown.</summary>
@@ -46,10 +48,12 @@ namespace GeometricFlight.Input
             fire = new InputAction("Pad Fire", InputActionType.Button, FireBinding);
             missileLock = new InputAction("Pad Missile Lock", InputActionType.Button, LockBinding);
             emp = new InputAction("Pad EMP", InputActionType.Button, EmpBinding);
+            ribbon = new InputAction("Pad Ribbon", InputActionType.Button, RibbonBinding);
+            targetView = new InputAction("Pad Target View", InputActionType.Button, TargetViewBinding);
             pause = new InputAction("Pad Pause", InputActionType.Button, PauseBinding);
         }
 
-        private InputAction[] All => new[] { steer, look, twist, raise, lower, fire, missileLock, emp, pause };
+        private InputAction[] All => new[] { steer, look, twist, raise, lower, fire, missileLock, emp, ribbon, targetView, pause };
 
         private void OnEnable() { foreach (InputAction action in All) action?.Enable(); }
         private void OnDisable() { foreach (InputAction action in All) action?.Disable(); }
@@ -69,11 +73,12 @@ namespace GeometricFlight.Input
             ThrottleChange = Change(raise.ReadValue<float>(), lower.ReadValue<float>(), triggerRest);
             var input = new FlightInput(steer.ReadValue<Vector2>(), 0f, fire.IsPressed(),
                 pause.WasPressedThisFrame(), twist.ReadValue<float>(), missileLock.IsPressed(), empHeld: emp.IsPressed(),
-                look: look.ReadValue<Vector2>());
+                look: look.ReadValue<Vector2>(), ribbonHeld: ribbon.IsPressed(), targetViewHeld: targetView.IsPressed());
             lockWasHeld = input.LockHeld;
             Actuated = ThrottleChange != 0f || input.Steering.sqrMagnitude > 0f || input.Look.sqrMagnitude > 0f
                 || Mathf.Abs(input.Twist) > 0f
-                || input.FireHeld || input.LockHeld || input.EmpHeld || input.PausePressed;
+                || input.FireHeld || input.LockHeld || input.EmpHeld || input.RibbonHeld || input.TargetViewHeld
+                || input.PausePressed;
             return input;
         }
 

@@ -56,6 +56,9 @@ namespace GeometricFlight.Combat
             pool?.Dispose();
         }
 
+        /// <summary>The enemy shot this turret fires, for other enemy weapons built at runtime (the mastery test).</summary>
+        public Projectile ProjectilePrefab => projectilePrefab;
+
         private void OnTargetDestroyed(ShootableTarget _) => enabled = false;
         public void ClearProjectiles() => pool?.Clear();
 

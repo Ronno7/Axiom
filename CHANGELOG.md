@@ -2,6 +2,32 @@
 
 ## [Unreleased]
 
+### Changed
+- The Player Light Jet is redesigned, with light lines along its contours, throttle at the wingtips and three shield lights on the stern.
+- The ship takes a little longer to materialize at the start of a run.
+- The ship's turns carry inertia: they build quickly and ease off after the stick is released.
+- The closing iris's prompt reads SPEED UP.
+- The camera sits further back and a little lower in the arena, to show more of the fight.
+- HUD text is larger, so every label reads from the cockpit seat.
+- Auto aim holds a target a little past the edge of its cone instead of flickering on and off it.
+- The last shield cell keeps a bright core, so danger never looks like an enemy's orange.
+- The CRT display mode no longer flickers, and its scanlines are softer.
+
+### Added
+- A hexagon gun sight, its wings level with the horizon, closes on a target when your shots will hit, with a click and a cockpit tick.
+- The arena has a radar under the jet, with height shown as stalks and ribbons as traces.
+- Enemies off screen get an edge mark with their distance, and V or R3 turns the camera to your target.
+- The cockpit's display names the button that starts the flight, and asks for MASTER ARM on SAFE first.
+- The results show your best time and thank you for flying.
+- A run left alone returns to the title, ready for the next pilot.
+- Light ribbons: hold RIBBON to lay a wall of light that derezzes any jet touching it, and skim beside one to charge boost.
+- The arena teaches the ribbon after EMP: lay it, skim a standing ribbon to charge boost, then lead a Program on your tail into it.
+
+### Removed
+- RETRY and RESTART LEVEL, which did what MAIN MENU does.
+- Looking around with the right stick; pressing it now turns the camera to your target.
+- The two aim diamonds ahead of the ship, replaced by the sight.
+
 ## [0.2.2] - 2026-11-23
 
 ### Changed

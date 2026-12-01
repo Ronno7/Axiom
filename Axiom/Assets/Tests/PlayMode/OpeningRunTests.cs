@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using GeometricFlight.Combat;
 using GeometricFlight.Core;
 using GeometricFlight.Input;
@@ -210,8 +211,18 @@ namespace GeometricFlight.Tests
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(shieldDisplay);
             Renderer jet = game.Flight.GetComponentInChildren<ThrustDisplay>().GetComponent<Renderer>();
             Assert.That(hull.Length > 0 && jet.enabled, "the hull and the exhaust are showing");
+            var emitter = game.Flight.GetComponentInChildren<RibbonEmitterDisplay>();
+            Assert.That(emitter, Is.Not.Null, "the physical ribbon seam is fitted to the aircraft");
+            Assert.That(hull, Does.Contain(emitter.GetComponent<Renderer>()), "the seam blinks with the hull");
+            var center = System.Array.Find(hull, part => part.name == "Shield_Segment_1");
+            var second = System.Array.Find(hull, part => part.name == "Shield_Segment_2");
+            var third = System.Array.Find(hull, part => part.name == "Shield_Segment_3");
+            Material charged = center.sharedMaterial;
 
             game.Shield.ApplyHit();
+            Material spent = third.sharedMaterial;
+            Assert.That(spent, Is.Not.EqualTo(charged));
+            Assert.That(second.sharedMaterial, Is.EqualTo(charged), "only the third plate goes dark");
             int hidden = 0, apart = 0;
             for (int frame = 0; frame < 120 && game.Shield.State.IsProtected; frame++)
             {
@@ -224,7 +235,70 @@ namespace GeometricFlight.Tests
             yield return game.Until("protection to end", () => !game.Shield.State.IsProtected, 5f);
             yield return game.Wait(0.1f);
             Assert.That(hull[0].enabled && jet.enabled, "both show again once protection ends");
+            Assert.That(game.Shield.ApplyHit(), Is.True);
+            Material low = center.sharedMaterial;
+            Color32 expected = AxiomPalette.MaterialColor(low, "_BaseColor", AxiomPalette.Ember);
+            Assert.That((Color32)low.GetColor("_BaseColor"), Is.EqualTo(expected));
+            Assert.That(second.sharedMaterial, Is.EqualTo(spent));
+            Assert.That(third.sharedMaterial, Is.EqualTo(spent));
+            game.Shield.Restore();
+            Assert.That(center.sharedMaterial, Is.EqualTo(charged));
+            Assert.That(third.sharedMaterial, Is.EqualTo(charged));
         }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        [UnityTest]
+        public IEnumerator ThePlayerLaysRibbonFromTheLitKeelSeam()
+        {
+            yield return game.ReachControl();
+            var seam = game.Flight.GetComponentInChildren<RibbonEmitterDisplay>().GetComponent<Renderer>();
+            Material standby = seam.sharedMaterial;
+            yield return game.Capture("jet-rail-standby");
+            var range = GeometricFlight.Dev.MasteryTest.Begin(game.Flow, game.Flight, game.Course, game.Lessons);
+            Assert.That(range, Is.Not.Null);
+            yield return game.Until("the range to start", () => range.Ready, 5f);
+            yield return game.Wait(1f);
+            var ribbon = Ribbon.All.Single(r => r.Jet == game.Flight.transform);
+            var model = game.Flight.GetComponentsInChildren<Transform>(true);
+            var upper = model.Single(t => t.name == "Ribbon_Seam_Upper");
+            var bend = model.Single(t => t.name == "Ribbon_Seam_Bend");
+            var lower = model.Single(t => t.name == "Ribbon_Seam_Lower");
+            game.SetKey(Key.F);
+            yield return game.Until("the player to lay two ribbon sections", () => ribbon.Samples.Count >= 2, 3f);
+            yield return new WaitForEndOfFrame();
+            RibbonSample live = ribbon.Samples[ribbon.Samples.Count - 1];
+            Assert.That(Vector3.Distance(live.High, upper.position), Is.LessThan(0.01f));
+            Assert.That(Vector3.Distance(live.Bend, bend.position), Is.LessThan(0.01f));
+            Assert.That(Vector3.Distance(live.Low, lower.position), Is.LessThan(0.01f));
+            Assert.That(seam.sharedMaterial, Is.Not.EqualTo(standby));
+            Vector3 socketSpan = upper.position - lower.position;
+            Vector3 up = game.Flight.transform.up;
+            float settledSpan = (socketSpan + up * (Vector3.Dot(socketSpan, up) * 0.18f)).magnitude;
+            yield return game.Until("the first section to clear the emitter",
+                () => ribbon.Samples[ribbon.Samples.Count - 1].Distance >= RibbonRules.SettleDistance, 2f);
+            yield return new WaitForEndOfFrame();
+            RibbonSample laid = ribbon.Samples[0];
+            Assert.That((laid.High - laid.Low).magnitude, Is.EqualTo(settledSpan).Within(0.003f));
+            Assert.That(laid.HalfWidth.magnitude, Is.EqualTo(live.HalfWidth.magnitude).Within(0.001f));
+            yield return game.Wait(0.35f);
+            yield return game.Capture("jet-arena-deploying");
+            game.Cockpit.Set(920, 230, 597, false, false);
+            yield return game.Wait(0.9f);
+            yield return game.Capture("jet-arena-turn");
+            game.SetKey(null);
+            yield return game.Until("the emitter to go dark", () => seam.sharedMaterial == standby, 2f);
+            Assert.That(ribbon.Samples.Count, Is.GreaterThan(1), "the laid wall stays behind after release");
+            game.Hands();
+            game.Shield.Refill(1);
+            var shieldGauge = game.Ui.GetComponent<UIDocument>().rootVisualElement.Q("shield");
+            yield return game.Until("the HUD to show the last shield cell",
+                () => shieldGauge.ClassListContains("shield--low"), 2f);
+            // Capture the settled cells after the HUD's loss flash has faded.
+            yield return game.Wait(0.5f);
+            yield return new WaitForEndOfFrame();
+            yield return game.Capture("jet-arena-last-cell");
+        }
+#endif
 
         [UnityTest]
         public IEnumerator FlyingThroughARingScoresItOnceAndARetryForgetsIt()
@@ -444,12 +518,12 @@ namespace GeometricFlight.Tests
         }
 
         [UnityTest]
-        public IEnumerator RestartFromPauseReturnsToACleanTitleScreen()
+        public IEnumerator MainMenuFromPauseInFlightReturnsToACleanTitleScreen()
         {
             yield return game.ReachControl();
             game.Flow.Pause();
             yield return game.Wait(0.3f);
-            game.ClickHud("pause-retry-button");
+            game.ClickHud("pause-menu-button");
             yield return game.Reloaded();
             AssertCleanTitleScreen();
         }
@@ -561,8 +635,11 @@ namespace GeometricFlight.Tests
             yield return game.PressEmp();
             yield return game.Wait(0.9f);
             yield return game.Capture("emp-pulse");
-            yield return game.Until("the breather", () => game.Lessons.Current == ArenaLessons.Step.Breather, 15f);
+            yield return game.Until("the ribbon lesson", () => game.Lessons.Current == ArenaLessons.Step.RibbonLay, 15f);
             game.ChaseWave = false;
+            yield return game.Capture("ribbon-lesson");
+            while (game.Lessons.Current < ArenaLessons.Step.Breather) game.Lessons.SkipStep(); // its own run is flown by hand
+            yield return game.Wait(0.1f);
         }
 
         private IEnumerator BreatherAndFinalWave()

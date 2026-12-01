@@ -21,7 +21,7 @@ MonoBehaviour:
   fringeStrength: 1
   crt: 1
   curvature: 0.046
-  scanlines: 0.28
+  scanlines: 0.09
   scanlinePeriod: 3
   grille: 0.06
   tubeEdge: 0.015
@@ -42,9 +42,9 @@ MonoBehaviour:
   vignetteSmoothness: 0.5
   extras: 1
   cornerRadius: 0.157
-  flicker: 0.015
+  flicker: 0
   staticNoise: 0.025
-  rollingBand: 0.05
+  rollingBand: 0
   grain: 1
   grainType: 8
   grainIntensity: 0.7

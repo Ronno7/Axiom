@@ -61,6 +61,33 @@ namespace GeometricFlight.Combat
             return line * Mathf.Sqrt(along) - sideways + shipVelocity;
         }
 
+        /// <summary>Velocity that meets a target moving at <paramref name="targetVelocity"/>: the shot, carrying the ship's
+        /// velocity, arrives where the target will be, looking at most <paramref name="maxSeconds"/> ahead. A target it
+        /// can't catch gets a shot through where it is now. A still target gets the same shot as
+        /// <see cref="ShotVelocityThrough"/>.</summary>
+        public static Vector3 ShotVelocityToMeet(Vector3 muzzle, Vector3 target, Vector3 targetVelocity,
+            float projectileSpeed, Vector3 shipVelocity, float maxSeconds = 2f)
+        {
+            Vector3 relative = targetVelocity - shipVelocity;
+            float meet = InterceptTime(target - muzzle, relative, projectileSpeed);
+            if (meet <= 0f) return ShotVelocityThrough(muzzle, target, projectileSpeed, shipVelocity);
+            return ShotVelocity(muzzle, target + relative * Mathf.Min(meet, maxSeconds), projectileSpeed, shipVelocity);
+        }
+
+        /// <summary>Aim assist keeps a target it has taken until it's this many times the cone off the firing line, so the
+        /// sight can't flicker open and shut on the edge (a fighter's SHOOT cue comes on at a 20 ft predicted miss and goes
+        /// off only past 30 ft).</summary>
+        public const float AssistRelease = 1.5f;
+
+        /// <summary>Whether a target aim assist already has stays taken: within range and within
+        /// <see cref="AssistRelease"/> times <paramref name="coneDegrees"/> of the aim.</summary>
+        public static bool KeepsAssist(Vector3 origin, Vector3 aimDirection, Vector3 target, float coneDegrees, float range)
+        {
+            Vector3 to = target - origin;
+            float distance = to.magnitude;
+            return distance > 0.001f && distance <= range && Vector3.Angle(aimDirection, to) <= coneDegrees * AssistRelease;
+        }
+
         /// <summary>Aim assist: the candidate nearest the aim direction within <paramref name="coneDegrees"/>
         /// and <paramref name="range"/> of <paramref name="origin"/>, or -1 if none qualifies.</summary>
         public static int PickAssistTarget(Vector3 origin, Vector3 aimDirection, Vector3[] candidates, int count,

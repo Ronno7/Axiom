@@ -88,7 +88,8 @@ namespace GeometricFlight.Tests
             ArenaFlightState state = State(startRotation);
             Vector3 start = state.Position;
             const float dt = 0.1f;
-            bool released = Fly(ref state, Vector2.right, 0.7f, new ArenaFlightTuning { rollRate = 180f }, dt, out Vector3 railEnd);
+            var instant = new ArenaFlightTuning { rollRate = 180f, turnBuild = 0f, turnSettle = 0f, rollSettle = 0f };
+            bool released = Fly(ref state, Vector2.right, 0.7f, instant, dt, out Vector3 railEnd);
 
             Assert.That(released, Is.True);
             Assert.That(railEnd.z, Is.EqualTo(ReleaseZ).Within(0.0001f));
@@ -99,6 +100,21 @@ namespace GeometricFlight.Tests
                 "Held roll must act for the complete frame without a neutral gate or duplicate integration.");
             Assert.That(Vector3.Distance(state.Position, start), Is.EqualTo(3.1f).Within(0.0002f),
                 "The throttle ramp must integrate once across the split frame.");
+        }
+
+        [Test]
+        public void ReleaseCarriesTheTurnRateAcross()
+        {
+            // A roll coasting through the release frame turns exactly as one unsplit step would: the rate is
+            // neither reset nor integrated twice.
+            var tuning = new ArenaFlightTuning { turnBuild = 0.06f, turnSettle = 0.12f, rollSettle = 0.06f };
+            ArenaFlightState state = State(Quaternion.identity);
+            state.Spin = new Vector3(0f, 0f, 150f);
+            float spin = state.Spin.z;
+            float rolled = ArenaFlightModel.Follow(ref spin, 0f, tuning.turnBuild, tuning.rollSettle, 0.1f);
+            Assert.That(Fly(ref state, Vector2.zero, 0f, tuning, 0.1f, out _), Is.True);
+            Assert.That(state.Spin.z, Is.EqualTo(spin).Within(0.01f));
+            Assert.That(Quaternion.Angle(state.Attitude, Quaternion.Euler(0f, 0f, rolled)), Is.LessThan(0.03f));
         }
 
         [Test]

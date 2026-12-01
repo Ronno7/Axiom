@@ -10,6 +10,10 @@ namespace GeometricFlight.Tests
         private static readonly ArenaLimits DistantLimits =
             new ArenaLimits(Vector3.zero, 1e9f, -1e9f, 1e9f);
 
+        /// <summary>The turn law alone, with no turn inertia, for the cone's geometry.</summary>
+        private static ArenaFlightTuning Instant() =>
+            new ArenaFlightTuning { turnBuild = 0f, turnSettle = 0f, rollSettle = 0f };
+
         private static ArenaFlightState Start(Quaternion? attitude = null) => new ArenaFlightState
         {
             Speed = 30f, Position = new Vector3(0f, 100f, 0f), Attitude = attitude ?? Quaternion.identity,
@@ -53,7 +57,8 @@ namespace GeometricFlight.Tests
         [Test]
         public void RollAtTheConeEdgeRemainsAFullRollAndNeutralDoesNotRecenter()
         {
-            var tuning = new ArenaFlightTuning { rollRate = 180f };
+            ArenaFlightTuning tuning = Instant();
+            tuning.rollRate = 180f;
             Quaternion initial = Quaternion.Euler(0f, 45f, 0f);
             ArenaFlightState state = Start(initial);
             Vector3 nose = state.Forward;
@@ -71,7 +76,7 @@ namespace GeometricFlight.Tests
         public void TangentialPitchAtSideOfConeStillMovesTheNose()
         {
             ArenaFlightState state = Start(Quaternion.Euler(0f, 45f, 0f));
-            RailFlightModel.Step(ref state, Vector2.up, 0f, 0f, new ArenaFlightTuning(),
+            RailFlightModel.Step(ref state, Vector2.up, 0f, 0f, Instant(),
                 45f, 0.1f);
             Assert.That(state.Forward.y, Is.GreaterThan(0.1f), "Rejecting a whole rotation would freeze this allowed motion.");
             Assert.That(Vector3.Angle(state.Forward, Vector3.forward), Is.EqualTo(45f).Within(0.02f));
@@ -81,16 +86,45 @@ namespace GeometricFlight.Tests
         public void InwardSteeringLeavesTheLimitImmediately()
         {
             ArenaFlightState state = Start(Quaternion.Euler(-45f, 0f, 0f));
-            RailFlightModel.Step(ref state, Vector2.down, 0f, 0f, new ArenaFlightTuning(),
+            RailFlightModel.Step(ref state, Vector2.down, 0f, 0f, Instant(),
                 45f, 0.1f);
             Assert.That(Vector3.Angle(state.Forward, Vector3.forward), Is.EqualTo(35f).Within(0.02f));
+        }
+
+        [Test]
+        public void TurnHeldIntoTheLimitReversesAtOnce()
+        {
+            // With turn inertia, a pull held against the limit must not leave stored spin that pins the nose there
+            // after the stick asks it back: the limit absorbs it.
+            var tuning = new ArenaFlightTuning { turnBuild = 0.06f, turnSettle = 0.24f, rollSettle = 0.10f };
+            ArenaFlightState state = Start(Quaternion.Euler(-45f, 0f, 0f));
+            for (int i = 0; i < 60; i++) RailFlightModel.Step(ref state, Vector2.up, 0f, 0f, tuning, 45f, Dt);
+            Assert.That(Vector3.Angle(state.Forward, Vector3.forward), Is.EqualTo(45f).Within(0.02f));
+            Assert.That(state.Spin.x, Is.EqualTo(0f).Within(0.01f), "no pitch left pushing outward");
+            for (int i = 0; i < 6; i++) RailFlightModel.Step(ref state, Vector2.down, 0f, 0f, tuning, 45f, Dt);
+            Assert.That(Vector3.Angle(state.Forward, Vector3.forward), Is.LessThan(42f), "the push answers in 0.1 s");
+        }
+
+        [Test]
+        public void TheLimitKeepsRollAndTravelAlongIt()
+        {
+            var spin = new Vector3(-90f, 30f, 120f);
+            Quaternion level = Quaternion.Euler(-45f, 0f, 0f);
+            // Nose 45° up: up is outward, so the nose-up pitch goes and the yaw along the limit and the roll stay.
+            Vector3 outward = Vector3.up * Mathf.Cos(45f * Mathf.Deg2Rad) - Vector3.forward * Mathf.Sin(45f * Mathf.Deg2Rad);
+            Vector3 kept = RailFlightModel.WithoutOutwardTurn(spin, level, outward);
+            Assert.That(kept.x, Is.EqualTo(0f).Within(1e-3f));
+            Assert.That(kept.y, Is.EqualTo(30f).Within(1e-3f));
+            Assert.That(kept.z, Is.EqualTo(120f));
+            Vector3 inward = new Vector3(60f, 0f, 0f);
+            Assert.That(RailFlightModel.WithoutOutwardTurn(inward, level, outward), Is.EqualTo(inward));
         }
 
         [Test]
         public void InvertedPitchUsesLocalAxesAndDoesNotLevel()
         {
             ArenaFlightState state = Start(Quaternion.Euler(0f, 0f, 180f));
-            RailFlightModel.Step(ref state, Vector2.up, 0f, 0f, new ArenaFlightTuning(),
+            RailFlightModel.Step(ref state, Vector2.up, 0f, 0f, Instant(),
                 45f, 0.1f);
             Assert.That(state.Forward.y, Is.LessThan(-0.1f));
             Assert.That((state.Attitude * Vector3.up).y, Is.LessThan(-0.9f));

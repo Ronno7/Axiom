@@ -1,0 +1,509 @@
+using System.Collections.Generic;
+using GeometricFlight.Combat;
+using GeometricFlight.Input;
+using GeometricFlight.Player;
+using GeometricFlight.Presentation;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace GeometricFlight.UI
+{
+    /// <summary>
+    /// The HUD's flight layer: awareness through the camera, the world, the screen edge and
+    /// sound, nothing to read off a panel mid-fight. Whenever you have control: the hexagon sight on the firing line
+    /// (<see cref="HexSight"/>), which flies onto a target and closes when the auto aim has it, with a click and a cockpit
+    /// tick; the SAFE mark sits where it would; the old aim diamonds and the gun's own bracket stand down. In the arena:
+    /// the tracked Program's hexagon, distance and hit bars, or one Orange edge mark with the distance while it's off
+    /// screen (held above the radar when it's dead astern); the radar under the jet (<see cref="HudRadar"/>, folded away
+    /// on the rail); V or R3 toggles the target view (the stick's free look is off). Any kill: a light derez mark where it
+    /// happened, Cyan for your ribbon, Light for your weapons; a ribbon kill also sounds. A RIBBON row (DEPLOYING or
+    /// STANDBY) on the weapons panel while your jet has a ribbon, and a short tear across the screen when the shield
+    /// drops to its last segment. Reads the scene and owns no gameplay.
+    /// </summary>
+    [DefaultExecutionOrder(200)] // after the ships and the camera have moved
+    [DisallowMultipleComponent]
+    public sealed class HudKit : MonoBehaviour
+    {
+        private const float Rescan = 0.5f, TrackRange = 1500f, KillSeconds = 0.6f;
+        /// <summary>The last-segment tear: short, and changing its pattern only a few times (photosensitivity: no more than
+        /// three flashes a second).</summary>
+        private const float GlitchSeconds = 0.22f, GlitchStep = 0.075f;
+        /// <summary>The cockpit's tick as the sight closes: level of 255 and milliseconds.</summary>
+        private const int CloseRumble = 80, CloseRumbleMs = 40;
+        private const float EdgeGlide = 0.08f, EdgeFadeIn = 0.15f;
+        /// <summary>Seconds for the sight to fly onto a target and close, and for an arming pop to settle.</summary>
+        private const float LockTime = 0.12f, ArmPop = 0.3f;
+
+        private static readonly Color Orange = AxiomPalette.Orange, Cyan = AxiomPalette.Cyan;
+        private static readonly Color Light = AxiomPalette.Light, Ember = AxiomPalette.Ember;
+
+        private struct KillMark
+        {
+            public Vector3 Point;
+            public float Time;
+            public Color Colour;
+        }
+
+        private ShipFlight flight;
+        private ShipShield shield;
+        private PlayerWeapon gun;
+        private PlayerRibbon ribbonGear;
+        private MasterArmInput arm;
+        private WeaponsDisplay weapons;
+        private ChaseCamera chase;
+        private AudioSource sound;
+        private VisualElement root;
+        private HudStrokes marks, meta;
+        private VisualElement ribbonRow;
+        private Label ribbonName, ribbonValue, empName;
+        private readonly List<ProgramPilot> programs = new List<ProgramPilot>();
+        private readonly HashSet<ShootableTarget> watched = new HashSet<ShootableTarget>();
+        private readonly List<KillMark> kills = new List<KillMark>();
+        private ProgramPilot tracked;
+        private Transform ribbonStruck;
+        private float ribbonStruckAt, nextScan, glitchUntil;
+        private int glitchSeed;
+        /// <summary>The edge mark as drawn: it glides toward where it belongs rather than jumping, and fades in.</summary>
+        private Vector2 edgeAt, edgeOut;
+        private float edgeAlpha;
+        private bool edgeLive, targetAft;
+        /// <summary>What the auto aim has taken, and how far the cross has slid onto it (0 on the firing line, 1 on it); kept
+        /// while the cross slides back off.</summary>
+        private ShootableTarget lockTarget;
+        private float lockShare, armedAt;
+        private bool wasArmed;
+        private readonly HexSight sight = new HexSight();
+        private readonly HudRadar radar = new HudRadar();
+        private readonly List<(Vector3 Point, float Age)> radarKills = new List<(Vector3 Point, float Age)>();
+        /// <summary>The target whose hits flash the sight, its hits at last look, and when it last lost one.</summary>
+        private ShootableTarget flashTarget;
+        private int flashHits;
+        private float flashAt = -1f;
+
+        [Tooltip("The player's jet the HUD flies with.")]
+        [SerializeField] private ShipFlight player;
+
+        private void Start()
+        {
+            if (flight == null && player != null) Configure(player);
+        }
+
+        /// <summary>Joins the level HUD and flies with <paramref name="jet"/>'s ship.</summary>
+        public void Configure(ShipFlight jet)
+        {
+            if (flight != null) return;
+            flight = jet;
+            shield = jet.GetComponent<ShipShield>();
+            if (shield != null) shield.Hit += OnHit;
+            gun = jet.GetComponent<PlayerWeapon>();
+            ribbonGear = jet.GetComponent<PlayerRibbon>();
+            arm = jet.GetComponent<MasterArmInput>();
+            wasArmed = arm == null || arm.Armed;
+            weapons = FindAnyObjectByType<WeaponsDisplay>(FindObjectsInactive.Include);
+            if (weapons != null && gun != null && gun.AimPoint != null) weapons.KitAimPoint = gun.AimPoint.position;
+            chase = FindAnyObjectByType<ChaseCamera>();
+            if (chase != null)
+            {
+                chase.TargetViewEnabled = true;
+                chase.FreeLookEnabled = false;
+            }
+            sound = gameObject.AddComponent<AudioSource>();
+            sound.playOnAwake = false;
+            sound.spatialBlend = 0f;
+            CombatEvents.RibbonStruck += OnRibbonStruck;
+            var levelUi = FindAnyObjectByType<LevelUi>(FindObjectsInactive.Include);
+            root = levelUi != null ? levelUi.GetComponent<UIDocument>().rootVisualElement : null;
+            if (root == null) return;
+            marks = new HudStrokes();
+            (root.Q("hud") ?? root).Add(marks);
+            meta = new HudStrokes();
+            root.Add(meta);
+            AddRibbonRow();
+        }
+
+        private void OnDestroy()
+        {
+            if (shield != null) shield.Hit -= OnHit;
+            CombatEvents.RibbonStruck -= OnRibbonStruck;
+            if (weapons != null) weapons.KitAimPoint = null;
+            foreach (ShootableTarget target in watched) if (target != null) target.Destroyed -= OnTargetDestroyed;
+            if (chase != null)
+            {
+                chase.Tracked = null;
+                chase.TargetViewEnabled = false;
+                chase.FreeLookEnabled = true;
+            }
+            marks?.RemoveFromHierarchy();
+            meta?.RemoveFromHierarchy();
+            ribbonRow?.RemoveFromHierarchy();
+        }
+
+        /// <summary>The meta beat: the shield down to its last segment tears the screen once.</summary>
+        private void OnHit(int remaining)
+        {
+            if (remaining != 1) return;
+            glitchUntil = Time.unscaledTime + GlitchSeconds;
+            glitchSeed = Time.frameCount;
+        }
+
+        /// <summary>A jet touched a ribbon: unless it's ours (the death sequence shows that), a derez mark where it
+        /// happened, Cyan when it was our ribbon, and the ribbon's derez sound.</summary>
+        private void OnRibbonStruck(RibbonStrike strike)
+        {
+            if (strike.Struck == null || strike.Struck == flight.transform) return;
+            bool yours = strike.Ribbon != null && strike.Ribbon.Jet == flight.transform;
+            kills.Add(new KillMark { Point = strike.Point, Time = Time.time, Colour = yours ? Cyan : Orange });
+            ribbonStruck = strike.Struck;
+            ribbonStruckAt = Time.time;
+            sound.PlayOneShot(PlaceholderSounds.RibbonDerez, 0.8f);
+        }
+
+        /// <summary>Anything else destroyed: a light derez mark where it was (a ribbon kill is already marked).</summary>
+        private void OnTargetDestroyed(ShootableTarget target)
+        {
+            if (target.transform == ribbonStruck && Time.time - ribbonStruckAt < 0.2f) return;
+            kills.Add(new KillMark { Point = target.transform.position, Time = Time.time, Colour = Light });
+        }
+
+        private void LateUpdate()
+        {
+            if (root == null || flight == null) return;
+            Camera view = Camera.main;
+            // The sight and SAFE mark whenever you fly (the rail has targets too); Programs, the target view and the radar
+            // in the arena.
+            bool controlled = flight.enabled && view != null && (weapons == null || weapons.Assembly >= 1f);
+            bool flying = controlled && flight.RailReleased;
+            if (Time.unscaledTime >= nextScan) Scan();
+            tracked = flying ? Nearest() : null;
+            if (chase != null) chase.Tracked = tracked != null ? tracked.transform : null;
+            ShowRibbon();
+            marks.Begin();
+            radarKills.Clear();
+            foreach (KillMark kill in kills) radarKills.Add((kill.Point, Time.time - kill.Time));
+            radar.Draw(marks, flight.transform, flight.RailReleased && view != null, programs, tracked, radarKills);
+            if (controlled)
+            {
+                bool armed = Aiming(out Vector3 boresight);
+                if (tracked != null) MarkTarget(view, tracked);
+                else { edgeLive = false; edgeAlpha = 0f; } // the next target's mark starts fresh and fades in
+                if (armed) DrawSight(view, boresight);
+                DrawSkim(view);
+                if (chase != null && chase.InTargetView && tracked != null)
+                    marks.Label(new Vector2(marks.layout.width * 0.5f, 205f), "TGT", Orange, 26f, true);
+            }
+            if (view != null) MarkKills(view);
+            marks.End();
+            Glitch();
+        }
+
+        private void Scan()
+        {
+            nextScan = Time.unscaledTime + Rescan;
+            programs.Clear();
+            programs.AddRange(FindObjectsByType<ProgramPilot>(FindObjectsSortMode.None));
+            foreach (ShootableTarget target in FindObjectsByType<ShootableTarget>(FindObjectsSortMode.None))
+                if (watched.Add(target)) target.Destroyed += OnTargetDestroyed;
+        }
+
+        private ProgramPilot Nearest()
+        {
+            ProgramPilot best = null;
+            float bestSq = TrackRange * TrackRange;
+            foreach (ProgramPilot program in programs)
+            {
+                if (program == null || !program.gameObject.activeInHierarchy) continue;
+                float sq = (program.transform.position - flight.transform.position).sqrMagnitude;
+                if (sq < bestSq) { bestSq = sq; best = program; }
+            }
+            return best;
+        }
+
+        /// <summary>On screen: its hexagon, distance and hit bars, the sight closing round it while the gun has it. Off screen: one mark on the edge toward it, the
+        /// distance beside it.</summary>
+        private void MarkTarget(Camera view, ProgramPilot program)
+        {
+            Vector3 position = program.transform.position, toTarget = position - flight.transform.position;
+            string distance = Mathf.RoundToInt(toTarget.magnitude) + " m";
+            if (OnScreen(view, position, out Vector2 at))
+            {
+                edgeLive = false;
+                edgeAlpha = 0f;
+                ShootableTarget body = program.GetComponent<ShootableTarget>();
+                sight.DrawTarget(marks, at, LockedOn(program.transform) ? lockShare : 0f, distance,
+                    body != null ? body.RemainingHitPoints : 0, body != null ? body.HitPoints : 0, body != null ? Flash(body) : 0f);
+                return;
+            }
+            if (!EdgePlace(view, position, ref targetAft, out Vector2 edge, out Vector2 outward)) return;
+            float dt = Time.unscaledDeltaTime;
+            if (!edgeLive)
+            {
+                edgeAt = edge;
+                edgeOut = outward;
+                edgeLive = true;
+            }
+            else
+            {
+                float k = 1f - Mathf.Exp(-dt / EdgeGlide);
+                edgeAt = Vector2.Lerp(edgeAt, edge, k);
+                edgeOut = Vector2.Lerp(edgeOut, outward, k).normalized;
+            }
+            edgeAlpha = Mathf.MoveTowards(edgeAlpha, 1f, dt / EdgeFadeIn);
+            Color colour = Orange;
+            colour.a = edgeAlpha;
+            DrawEdgeMark(edgeAt, edgeOut, colour);
+            Vector2 across = new Vector2(-edgeOut.y, edgeOut.x);
+            if (Mathf.Abs(across.x) < 0.5f) across = Vector2.right; // beside the mark, on the side the text isn't
+            marks.Label(edgeAt - edgeOut * 34f + across * 30f, distance, colour, 20f);
+        }
+
+        /// <summary>Where the edge mark toward <paramref name="position"/> belongs: dead astern, still at the bottom centre;
+        /// otherwise on the edge in its direction.</summary>
+        private bool EdgePlace(Camera view, Vector3 position, ref bool aft, out Vector2 edge, out Vector2 outward)
+        {
+            float width = marks.layout.width, height = marks.layout.height;
+            edge = outward = Vector2.zero;
+            if (float.IsNaN(width) || width <= 0f) return false;
+            aft = HudRules.Aft(flight.transform.forward, position - flight.transform.position, aft);
+            if (aft)
+            {
+                edge = new Vector2(width * 0.5f, radar.Top.HasValue ? radar.Top.Value - 44f : height * 0.86f); // above the radar
+                outward = Vector2.up; // screen y runs down
+                return true;
+            }
+            Vector3 local = view.transform.InverseTransformPoint(position);
+            outward = new Vector2(local.x, -local.y);
+            outward = outward.sqrMagnitude > 1e-6f ? outward.normalized : Vector2.up;
+            edge = HudRules.EdgePoint(new Rect(90f, 110f, width - 180f, height - 220f), outward);
+            return true;
+        }
+
+        private void DrawEdgeMark(Vector2 edge, Vector2 outward, Color colour)
+        {
+            Vector2 across = new Vector2(-outward.y, outward.x);
+            marks.Fill(colour, true, edge + outward * 14f, edge - outward * 6f + across * 13f, edge - outward * 6f - across * 13f);
+        }
+
+        /// <summary>A kill, of anything: a hexagon of light opening and fading where it happened, with a few shards; off
+        /// screen, the edge mark toward it flashes once.</summary>
+        private void MarkKills(Camera view)
+        {
+            for (int i = kills.Count - 1; i >= 0; i--)
+            {
+                KillMark kill = kills[i];
+                float age = Time.time - kill.Time;
+                if (age > KillSeconds || age < 0f) { kills.RemoveAt(i); continue; }
+                float share = age / KillSeconds, fade = 1f - share * share;
+                Color colour = kill.Colour;
+                colour.a = fade;
+                if (!OnScreen(view, kill.Point, out Vector2 at))
+                {
+                    bool aft = false;
+                    if (EdgePlace(view, kill.Point, ref aft, out Vector2 edge, out Vector2 outward)) DrawEdgeMark(edge, outward, colour);
+                    continue;
+                }
+                float radius = Mathf.Lerp(12f, 40f, Mathf.Sqrt(share));
+                for (int k = 0; k < 6; k++)
+                {
+                    float a0 = k * Mathf.PI / 3f + Mathf.PI / 6f, a1 = a0 + Mathf.PI / 3f;
+                    marks.Line(at + new Vector2(Mathf.Cos(a0), Mathf.Sin(a0)) * radius,
+                        at + new Vector2(Mathf.Cos(a1), Mathf.Sin(a1)) * radius, colour, 2.5f);
+                    Vector2 shard = new Vector2(Mathf.Cos(a0), Mathf.Sin(a0));
+                    marks.Line(at + shard * (radius + 6f), at + shard * (radius + 6f + 10f * (1f - share)), colour, 2f);
+                }
+            }
+        }
+
+        private bool OnScreen(Camera view, Vector3 position, out Vector2 at)
+        {
+            Vector3 screen = view.WorldToScreenPoint(position);
+            bool on = screen.z > 0f && screen.x >= 0f && screen.x <= Screen.width && screen.y >= 0f && screen.y <= Screen.height;
+            at = on ? UiScreens.ScreenToPanel(screen, root) : Vector2.zero;
+            return on;
+        }
+
+        /// <summary>Where the gun cross belongs this frame, and what the auto aim has taken: the cross sits on the firing line
+        /// at the tracked Program's distance (<see cref="HudRules.CrossDepth"/>), which the SAFE mark also uses. False while
+        /// SAFE, when no cross is drawn.</summary>
+        private bool Aiming(out Vector3 boresight)
+        {
+            boresight = Vector3.zero;
+            if (gun == null || gun.AimPoint == null) return false;
+            Vector3 ship = flight.transform.position, line = (gun.AimPoint.position - ship).normalized;
+            float ahead = tracked != null ? Vector3.Dot(tracked.transform.position - ship, line) : 0f;
+            boresight = ship + line * HudRules.CrossDepth(ahead);
+            if (weapons != null) weapons.KitAimPoint = boresight;
+
+            bool armed = arm == null || arm.Armed;
+            if (armed && !wasArmed) armedAt = Time.unscaledTime;
+            wasArmed = armed;
+            ShootableTarget assist = armed ? gun.AssistTarget : null;
+            if (lockTarget != null && (lockTarget.IsDestroyed || !lockTarget.isActiveAndEnabled)) lockShare = 0f;
+            if (assist != null && assist != lockTarget)
+            {
+                lockTarget = assist;
+                lockShare = 0f;
+                sound.PlayOneShot(PlaceholderSounds.SightClose, 0.45f); // the close, heard and felt as it's seen
+                ControllerService.Current?.PulseRumble(CloseRumble, CloseRumbleMs);
+            }
+            lockShare = Mathf.MoveTowards(lockShare, assist != null ? 1f : 0f, Time.unscaledDeltaTime / LockTime);
+            if (lockShare <= 0f) lockTarget = null;
+            return armed;
+        }
+
+        private bool LockedOn(Transform target) => lockTarget != null && lockTarget.transform == target;
+
+        /// <summary>The hexagon sight on the firing line, popping briefly on arming. With the auto aim on a target it flies
+        /// onto it and closes; a target the kit doesn't mark gets its own hexagon and hit bars. While nothing is taken, the
+        /// corner nearest the tracked Program points to it.</summary>
+        private void DrawSight(Camera view, Vector3 boresight)
+        {
+            if (!OnScreen(view, boresight, out Vector2 bore)) return;
+            Vector2 at = bore;
+            if (lockTarget != null && OnScreen(view, lockTarget.transform.position, out Vector2 on))
+            {
+                at = Vector2.Lerp(bore, on, Mathf.SmoothStep(0f, 1f, lockShare));
+                if (tracked == null || !LockedOn(tracked.transform))
+                {
+                    float metres = (lockTarget.transform.position - flight.transform.position).magnitude;
+                    sight.DrawTarget(marks, on, lockShare, Mathf.RoundToInt(metres) + " m", lockTarget.RemainingHitPoints,
+                        lockTarget.HitPoints, Flash(lockTarget));
+                }
+            }
+            float? steer = null;
+            if (tracked != null && lockShare <= 0f && OnScreen(view, tracked.transform.position, out Vector2 there)
+                && (there - bore).sqrMagnitude > 60f * 60f)
+                steer = Mathf.Atan2(there.y - bore.y, there.x - bore.x) * Mathf.Rad2Deg;
+            float pop = 1f + 0.8f * Mathf.Clamp01(1f - (Time.unscaledTime - armedAt) / ArmPop);
+            sight.DrawSight(marks, at, lockShare, pop, steer, HorizonRoll(view, boresight));
+        }
+
+        /// <summary>The horizon's tilt on screen at <paramref name="at"/>, degrees (panel y down). The sight's wings lie along
+        /// it, like an aircraft's attitude indicator: they stay level with the world however the jet rolls, and turn over
+        /// when it's inverted.</summary>
+        private float HorizonRoll(Camera view, Vector3 at)
+        {
+            Vector3 level = Vector3.Cross(Vector3.up, view.transform.forward);
+            if (level.sqrMagnitude < 1e-4f) return 0f; // looking straight up or down: no horizon to follow
+            level.Normalize();
+            Vector3 a = view.WorldToScreenPoint(at), b = view.WorldToScreenPoint(at + level * 5f);
+            if (a.z <= 0f || b.z <= 0f || (b - a).sqrMagnitude < 1f) return 0f;
+            return Mathf.Atan2(-(b.y - a.y), b.x - a.x) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>Skimming a ribbon: the gap from the nearer wingtip across to the glass, dashed, with its metres; Cyan while
+        /// it charges boost, Ember inside 2 m where a touch derezzes you.</summary>
+        private void DrawSkim(Camera view)
+        {
+            if (ribbonGear == null || ribbonGear.SkimRate <= 0f || ribbonGear.Contact.NearestRibbon == null) return;
+            Transform ship = flight.transform;
+            ribbonGear.Contact.NearestRibbon.Nearest(ship.position, ship, out Vector3 glass);
+            Vector3 side = Vector3.Dot(glass - ship.position, ship.right) >= 0f ? ship.right : -ship.right;
+            Vector3 tip = ship.position + side * 2f;
+            if (!OnScreen(view, tip, out Vector2 a) || !OnScreen(view, glass, out Vector2 b)) return;
+            float gap = Mathf.Max(0f, ribbonGear.Contact.NearestDistance - 2f);
+            Color colour = gap < 2f ? Ember : Cyan;
+            for (int i = 0; i < 8; i += 2) marks.Line(Vector2.Lerp(a, b, i / 8f), Vector2.Lerp(a, b, (i + 1) / 8f), colour, 2f);
+            marks.Line(b + new Vector2(0f, -8f), b + new Vector2(0f, 8f), colour, 2f);
+            marks.Label((a + b) * 0.5f + new Vector2(-14f, -30f), Mathf.RoundToInt(gap) + " m", colour, 20f);
+        }
+
+        /// <summary>How brightly a hit on <paramref name="target"/> still shows: 1 as it loses a hit, fading over
+        /// <see cref="HexSight.FlashSeconds"/>.</summary>
+        private float Flash(ShootableTarget target)
+        {
+            if (target != flashTarget)
+            {
+                flashTarget = target;
+                flashAt = -1f;
+            }
+            else if (target.RemainingHitPoints < flashHits) flashAt = Time.unscaledTime;
+            flashHits = target.RemainingHitPoints;
+            return flashAt < 0f ? 0f : Mathf.Clamp01(1f - (Time.unscaledTime - flashAt) / HexSight.FlashSeconds);
+        }
+
+        /// <summary>A RIBBON row on the weapons panel, styled as its stores, under EMP.</summary>
+        private void AddRibbonRow()
+        {
+            VisualElement emp = root.Q("store-emp");
+            if (emp?.parent == null) return;
+            ribbonRow = Element("store-row");
+            ribbonRow.name = "store-ribbon";
+            ribbonRow.Add(Text(" ", "store-bracket", "store-open"));
+            VisualElement nameBox = Element("store-name-box");
+            ribbonName = Text("RIBBON", "store-name");
+            nameBox.Add(ribbonName);
+            empName = emp.Q<Label>(className: "store-name");
+            ribbonRow.Add(nameBox);
+            ribbonRow.Add(Text(" ", "store-bracket", "store-close"));
+            VisualElement valueBox = Element("store-value-box");
+            ribbonValue = Text("STANDBY", "store-value");
+            valueBox.Add(ribbonValue);
+            ribbonRow.Add(valueBox);
+            emp.parent.Insert(emp.parent.IndexOf(emp) + 1, ribbonRow);
+        }
+
+        private void ShowRibbon()
+        {
+            if (ribbonValue == null) return;
+            bool deploying = false, carried = false;
+            foreach (Ribbon ribbon in Ribbon.All)
+            {
+                if (ribbon.Jet != flight.transform) continue;
+                carried = true;
+                if (ribbon.IsDeploying) deploying = true;
+            }
+            ribbonRow.style.display = carried ? DisplayStyle.Flex : DisplayStyle.None; // only once the jet has a ribbon
+            if (empName != null) ribbonName.style.color = empName.resolvedStyle.color; // lit like its neighbours
+            ribbonValue.text = deploying ? "DEPLOYING" : "STANDBY";
+            ribbonValue.style.color = deploying ? Cyan : AxiomPalette.WithAlpha(AxiomPalette.Text, 0.75f); // STANDBY readable, quieter than live rows
+        }
+
+        private void Glitch()
+        {
+            meta.Begin();
+            float left = glitchUntil - Time.unscaledTime;
+            float width = meta.layout.width, height = meta.layout.height;
+            if (left > 0f && width > 0f)
+            {
+                float k = left / GlitchSeconds;
+                var random = new System.Random(glitchSeed + Mathf.FloorToInt((GlitchSeconds - left) / GlitchStep));
+                for (int i = 0; i < 7; i++)
+                {
+                    float y = (float)random.NextDouble() * height, band = 2f + (float)random.NextDouble() * 7f;
+                    Color c = i % 3 == 0 ? Ember : Light;
+                    c.a = 0.35f * k;
+                    float x = (float)random.NextDouble() * width * 0.2f;
+                    while (x < width) // a torn band: pieces with gaps, each shifted a little sideways
+                    {
+                        float piece = width * (0.05f + 0.2f * (float)random.NextDouble());
+                        float shift = ((float)random.NextDouble() - 0.5f) * 24f;
+                        meta.Fill(c, false, new Vector2(x + shift, y), new Vector2(x + piece + shift, y),
+                            new Vector2(x + piece + shift, y + band), new Vector2(x + shift, y + band));
+                        if (i % 3 == 0) // danger keeps a Hot core, so it doesn't read as an enemy's Orange
+                        {
+                            Color core = AxiomPalette.Hot;
+                            core.a = 0.6f * k;
+                            meta.Line(new Vector2(x + shift, y + band * 0.5f), new Vector2(x + piece + shift, y + band * 0.5f), core, 1f);
+                        }
+                        x += piece + width * (0.02f + 0.12f * (float)random.NextDouble());
+                    }
+                }
+            }
+            meta.End();
+        }
+
+        private static VisualElement Element(string className)
+        {
+            var element = new VisualElement { pickingMode = PickingMode.Ignore };
+            element.AddToClassList(className);
+            return element;
+        }
+
+        private static Label Text(string text, params string[] classes)
+        {
+            var label = new Label(text) { pickingMode = PickingMode.Ignore };
+            foreach (string c in classes) label.AddToClassList(c);
+            return label;
+        }
+    }
+}

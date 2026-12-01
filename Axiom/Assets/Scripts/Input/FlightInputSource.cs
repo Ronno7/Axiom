@@ -18,10 +18,17 @@ namespace GeometricFlight.Input
         public readonly bool LockCancelled;
         /// <summary>Free look: where to turn the view around the ship, -1…+1 on each axis (right and up positive).</summary>
         public readonly Vector2 Look;
+        /// <summary>Lays the ship's light ribbon while held.</summary>
+        public readonly bool RibbonHeld;
+        /// <summary>Holds the target camera: the view swings to frame the jet and its target.</summary>
+        public readonly bool TargetViewHeld;
 
         public FlightInput(Vector2 steering, float throttle, bool fireHeld, bool pausePressed, float twist = 0f,
-            bool lockHeld = false, bool lockCancelled = false, bool empHeld = false, Vector2 look = default)
+            bool lockHeld = false, bool lockCancelled = false, bool empHeld = false, Vector2 look = default,
+            bool ribbonHeld = false, bool targetViewHeld = false)
         {
+            RibbonHeld = ribbonHeld;
+            TargetViewHeld = targetViewHeld;
             LockHeld = lockHeld;
             EmpHeld = empHeld;
             LockCancelled = lockCancelled;

@@ -46,7 +46,6 @@
             <ui:Label text="PAUSED" class="panel-title" />
             <ui:Label name="pause-notice" class="body-text pause-notice" />
             <GeometricFlight.UI.SlantButton name="resume-button" text="RESUME" class="menu-button" />
-            <GeometricFlight.UI.SlantButton name="pause-retry-button" text="RESTART LEVEL" class="menu-button" />
             <GeometricFlight.UI.SlantButton name="pause-options-button" text="OPTIONS" class="menu-button" />
             <GeometricFlight.UI.SlantButton name="pause-help-button" text="HELP" class="menu-button" />
             <GeometricFlight.UI.SlantButton name="pause-menu-button" text="MAIN MENU" class="menu-button" />
@@ -74,9 +73,13 @@
                 <ui:Label text="PAR" class="stat-name" />
                 <ui:Label name="result-par" class="stat-value" />
             </ui:VisualElement>
+            <ui:VisualElement name="best-row" class="stat-row">
+                <ui:Label text="BEST" class="stat-name" />
+                <ui:Label name="result-best" class="stat-value" />
+            </ui:VisualElement>
+            <ui:Label name="results-thanks" text="THANKS FOR FLYING" class="results-thanks" />
             <ui:VisualElement class="results-buttons">
                 <GeometricFlight.UI.SlantButton name="next-button" text="NEXT LEVEL" class="menu-button" />
-                <GeometricFlight.UI.SlantButton name="retry-button" text="RETRY" class="menu-button" />
                 <GeometricFlight.UI.SlantButton name="results-menu-button" text="MAIN MENU" class="menu-button" />
             </ui:VisualElement>
         </ui:VisualElement>

@@ -358,7 +358,7 @@
 
 .screen .shield-note {
     margin-left: 12px;
-    font-size: 16px;
+    font-size: 20px;
     letter-spacing: 3px;
     color: var(--axiom-cyan);
 }
@@ -446,7 +446,7 @@
     position: absolute;
     bottom: 22px;
     right: 0;
-    font-size: 14px;
+    font-size: 18px;
     letter-spacing: 3px;
     padding: 0;
     margin: 0;
@@ -461,7 +461,7 @@
 
 .screen .throttle-reserve-caption,
 .screen .throttle-reserve-state {
-    font-size: 14px;
+    font-size: 18px;
     letter-spacing: 3px;
     padding: 0;
     margin: 0;
@@ -543,7 +543,7 @@
 
 /* A stable setup, so a quiet line: the brightness is for the target, the instruction and what just changed. */
 .screen .hud-controller {
-    font-size: 15px;
+    font-size: 18px;
     letter-spacing: 3px;
     -unity-font-style: normal;
     color: var(--axiom-muted);
@@ -739,7 +739,7 @@
 }
 
 .micro {
-    font-size: 14px;
+    font-size: 18px;
     letter-spacing: 4px;
     -unity-font-style: bold;
     color: var(--axiom-muted);
@@ -879,7 +879,7 @@
 
 /* Holds its line when empty, so the panel never changes height. */
 .weapons-status {
-    font-size: 14px;
+    font-size: 18px;
     letter-spacing: 2px;
     color: var(--axiom-cyan);
     padding: 2px 0 0 0;
@@ -936,6 +936,15 @@
 .target-number {
     position: absolute;
     width: 120px;
-    font-size: 13px;
+    font-size: 18px;
     -unity-font-style: bold;
+}
+
+/* The end card's last line. */
+.screen .results-thanks {
+    font-size: 22px;
+    letter-spacing: 6px;
+    color: var(--axiom-cyan);
+    -unity-text-align: middle-center;
+    margin-top: 14px;
 }

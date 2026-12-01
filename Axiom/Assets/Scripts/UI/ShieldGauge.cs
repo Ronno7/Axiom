@@ -115,6 +115,15 @@ namespace GeometricFlight.UI
                 // An empty slot keeps enough outline to hold the count of three.
                 painter.strokeColor = fill.a > 0f ? fill : AxiomPalette.Muted;
                 painter.Stroke();
+                if (low && lit && !flashing) // danger keeps a Hot core, so it never reads as an enemy's Orange
+                {
+                    painter.strokeColor = AxiomPalette.Hot;
+                    painter.lineWidth = 1.5f;
+                    painter.BeginPath();
+                    painter.MoveTo(new Vector2(Lean * 0.5f + Stroke + 3f, h * 0.5f));
+                    painter.LineTo(new Vector2(w - Lean * 0.5f - Stroke - 3f, h * 0.5f));
+                    painter.Stroke();
+                }
             }
         }
     }

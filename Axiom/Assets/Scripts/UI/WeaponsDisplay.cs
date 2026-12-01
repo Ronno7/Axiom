@@ -20,6 +20,10 @@ namespace GeometricFlight.UI
         [Tooltip("The aim diamonds, which dim while SAFE.")]
         [SerializeField] private Renderer[] reticles = new Renderer[0];
 
+        /// <summary>Set while the HUD kit draws the aiming: the world point under its gun
+        /// cross. The aim diamonds and the gun's own bracket stand down, and the SAFE mark sits on that point.</summary>
+        public Vector3? KitAimPoint { get; set; }
+
         private UIDocument document;
         private WeaponsPanel panel;
         private TargetMarkers markers;
@@ -29,7 +33,7 @@ namespace GeometricFlight.UI
         private Camera view;
         private MaterialPropertyBlock tint;
         private float flareUntil, refusedUntil;
-        private bool armKnown, wasArmed, tinted;
+        private bool armKnown, wasArmed, tinted, diamondsHidden;
 
         /// <summary>Something needs weapons now: while SAFE, the X, the word and the bar pulse instead of sitting quiet.</summary>
         public bool CallForArming { get; set; }
@@ -82,11 +86,13 @@ namespace GeometricFlight.UI
             WatchMasterArm(armed);
             panel.Show(weapon.State, armed, SafeColour(AxiomPalette.Text), Assembly, PanelStandsDown);
             bool flying = Assembly >= 1f && weapon.Available && Time.timeScale > 0f;
-            markers.ShowSafeMark(!armed && flying && authority.WeaponsAvailable && view != null, view, gun.AimPoint.position,
-                SafeColour(AxiomPalette.WithAlpha(AxiomPalette.Muted, 0.6f)));
+            bool kitAims = KitAimPoint.HasValue;
+            markers.ShowSafeMark(!armed && flying && authority.WeaponsAvailable && view != null, view,
+                KitAimPoint ?? gun.AimPoint.position, SafeColour(AxiomPalette.WithAlpha(AxiomPalette.Muted, 0.6f)));
+            ShowDiamonds(!kitAims);
             TintReticles(armed);
             markers.HideBrackets();
-            if (flying) markers.ShowBrackets(weapon, armed ? gun.AssistTarget : null, view);
+            if (flying) markers.ShowBrackets(weapon, armed && !kitAims ? gun.AssistTarget : null, view);
         }
 
         /// <summary>The moment of arming flares the diamonds; a press while SAFE turns the mark Ember.</summary>
@@ -100,6 +106,13 @@ namespace GeometricFlight.UI
 
         private Color SafeColour(Color quiet) => UiClock.Now < refusedUntil ? AxiomPalette.Ember
             : CallForArming ? Color.Lerp(AxiomPalette.Text, AxiomPalette.Light, 0.5f + 0.5f * Mathf.Sin(UiClock.Now * 7f)) : quiet;
+
+        private void ShowDiamonds(bool show)
+        {
+            if (diamondsHidden == !show) return;
+            diamondsHidden = !show;
+            foreach (Renderer reticle in reticles) if (reticle != null) reticle.enabled = show;
+        }
 
         private void TintReticles(bool armed)
         {

@@ -78,6 +78,38 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
+        public void TheRibbonButtonReachesTheJetFromEitherDevice()
+        {
+            var idle = new FlightInput(Vector2.zero, 0f, false, false);
+            var held = new FlightInput(Vector2.zero, 0f, false, false, ribbonHeld: true);
+            var cockpit = new ControllerState(true, Vector2.zero, 0f, false, false, false);
+            foreach (FlightInput local in new[] { FlightInputMerge.Local(held, idle), FlightInputMerge.Local(idle, held) })
+            {
+                Assert.That(local.RibbonHeld, "F on the keyboard or X on the pad");
+                Assert.That(FlightInputMerge.Merge(local, default).RibbonHeld, "no cockpit");
+                Assert.That(FlightInputMerge.Merge(local, cockpit).RibbonHeld, "beside the cockpit");
+                Assert.That(new WeaponAuthority().Filter(local, false, true).RibbonHeld, "weapons safe");
+                Assert.That(new WeaponAuthority().Filter(local, true, true).RibbonHeld, "weapons armed");
+            }
+            Assert.That(new WeaponAuthority().Filter(idle, true, true).RibbonHeld, Is.False, "let go");
+        }
+
+        [Test]
+        public void TheTargetViewButtonReachesTheCameraFromEitherDevice()
+        {
+            var idle = new FlightInput(Vector2.zero, 0f, false, false);
+            var held = new FlightInput(Vector2.zero, 0f, false, false, targetViewHeld: true);
+            var cockpit = new ControllerState(true, Vector2.zero, 0f, false, false, false);
+            foreach (FlightInput local in new[] { FlightInputMerge.Local(held, idle), FlightInputMerge.Local(idle, held) })
+            {
+                Assert.That(local.TargetViewHeld, "V on the keyboard or R3 on the pad");
+                Assert.That(FlightInputMerge.Merge(local, default).TargetViewHeld, "no cockpit");
+                Assert.That(FlightInputMerge.Merge(local, cockpit).TargetViewHeld, "beside the cockpit");
+                Assert.That(new WeaponAuthority().Filter(local, false, true).TargetViewHeld, "weapons safe");
+            }
+        }
+
+        [Test]
         public void FreeLookTurnsTheViewAboutTheShipWhicheverWayUpItIs()
         {
             Quaternion ship = Quaternion.Euler(0f, 30f, 180f); // inverted, heading 30°

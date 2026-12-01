@@ -168,6 +168,20 @@
         "intensity": 1
       }
     },
+    "LightRibbon.shader": {
+      "_Color": {
+        "source": "Cyan",
+        "intensity": 1
+      },
+      "_HotColor": {
+        "source": "Light",
+        "intensity": 1
+      },
+      "_Tint": {
+        "source": "Light",
+        "intensity": 1
+      }
+    },
     "GridFloor.shader": {
       "_BaseColor": {
         "source": "Structure",

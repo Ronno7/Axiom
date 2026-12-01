@@ -4629,6 +4629,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GeometricFlight.Runtime::GeometricFlight.Presentation.ThrustDisplay
   flight: {fileID: 1293384976}
+  leftSocket: {fileID: 1119329905}
+  rightSocket: {fileID: 1119329904}
   leftPort: {x: -0.85, y: 0, z: -1.64}
   rightPort: {x: 0.85, y: 0, z: -1.64}
   lengthRange: {x: 0.45, y: 2.6}
@@ -6497,14 +6499,19 @@ MonoBehaviour:
   - {fileID: 1303121772}
   - {fileID: 1303121771}
   - {fileID: 1303121770}
+  - {fileID: 1119329903}
   - {fileID: 1303121769}
   - {fileID: 1303121768}
   - {fileID: 1303121767}
+  - {fileID: 1119329902}
+  - {fileID: 1119329900}
   - {fileID: 1303121766}
   - {fileID: 1303121765}
   - {fileID: 1303121764}
   - {fileID: 1303121763}
   - {fileID: 1303121762}
+  - {fileID: 1119329899}
+  - {fileID: 1119329898}
   interiors:
   - {fileID: 170866408}
   - {fileID: 170866407}
@@ -15640,6 +15647,14 @@ MonoBehaviour:
   rotationLag: 0.06
   baseFieldOfView: 62
   speedFieldOfView: 10
+  arenaDistance: 24
+  arenaHeight: 5
+  framingTime: 1.2
+  targetViewTime: 0.25
+  targetViewDistance: 24
+  targetViewHeight: 8
+  targetViewTurnRate: 120
+  targetViewKillHold: 0.8
   lookAcross: 150
   lookUpDown: 60
   lookLag: 0.12
@@ -16137,7 +16152,7 @@ MonoBehaviour:
     seconds: 5
   - z: 3835
     untilZ: 0
-    line: "IRIS SHUTS ON SLOW SHIPS \xB7 FULL THROTTLE {raise}"
+    line: SPEED UP {raise}
     weapons: 0
     shoot: 0
     seconds: 5
@@ -18254,6 +18269,7 @@ GameObject:
   - component: {fileID: 553250158}
   - component: {fileID: 553250160}
   - component: {fileID: 553250161}
+  - component: {fileID: 553250162}
   m_Layer: 0
   m_Name: LevelUi
   m_TagString: Untagged
@@ -18348,6 +18364,19 @@ MonoBehaviour:
   edgeInset: {x: 120, y: 150, z: 120, w: 210}
   ruleDrawSeconds: 0.3
   lineHoldSeconds: 1.2
+--- !u!114 &553250162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 553250156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b74967aaa5062f144a9995c3c6b5f60a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GeometricFlight.Runtime::GeometricFlight.UI.HudKit
+  player: {fileID: 1293384976}
 --- !u!65 &555237239
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -31408,6 +31437,59 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1115681247}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &1119329898 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 960699148842294797, guid: c7b49ba70685a8b468d791f067706232, type: 3}
+  m_PrefabInstance: {fileID: 1303121760}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &1119329899 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -2036165032658600063, guid: c7b49ba70685a8b468d791f067706232, type: 3}
+  m_PrefabInstance: {fileID: 1303121760}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &1119329900 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -5314180868600297120, guid: c7b49ba70685a8b468d791f067706232, type: 3}
+  m_PrefabInstance: {fileID: 1303121760}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1119329901 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -506866476799249724, guid: c7b49ba70685a8b468d791f067706232, type: 3}
+  m_PrefabInstance: {fileID: 1303121760}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &1119329902 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -1729336208851809139, guid: c7b49ba70685a8b468d791f067706232, type: 3}
+  m_PrefabInstance: {fileID: 1303121760}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &1119329903 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 803654086469975590, guid: c7b49ba70685a8b468d791f067706232, type: 3}
+  m_PrefabInstance: {fileID: 1303121760}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1119329904 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8251175202635999344, guid: c7b49ba70685a8b468d791f067706232, type: 3}
+  m_PrefabInstance: {fileID: 1303121760}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1119329905 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1040714356219261124, guid: c7b49ba70685a8b468d791f067706232, type: 3}
+  m_PrefabInstance: {fileID: 1303121760}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1119329906
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1119329901}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94a0db5a9350f5e43b20f15f86b377ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GeometricFlight.Runtime::GeometricFlight.Presentation.RibbonEmitterDisplay
+  deployingMaterial: {fileID: 2100000, guid: 41937bffec5ea2a4e882fc8c953e09f2, type: 2}
 --- !u!1 &1121792915
 GameObject:
   m_ObjectHideFlags: 0
@@ -35725,6 +35807,7 @@ GameObject:
   - component: {fileID: 1293384977}
   - component: {fileID: 1293384990}
   - component: {fileID: 1293384991}
+  - component: {fileID: 1293384992}
   m_Layer: 8
   m_Name: 10_Player
   m_TagString: Untagged
@@ -35775,6 +35858,9 @@ MonoBehaviour:
     loopRate: 100
     turnAtThrottleEnds: {x: 0.85, y: 0.65}
     rudderRate: 40
+    turnBuild: 0.06
+    turnSettle: 0.12
+    rollSettle: 0.06
     gravity: 0
     thrustResponse: 0.7
     dragResponse: 0.3
@@ -35846,6 +35932,8 @@ MonoBehaviour:
   pauseBinding: <Keyboard>/escape
   twistLeftBinding: <Keyboard>/z
   twistRightBinding: <Keyboard>/c
+  ribbonBinding: <Keyboard>/f
+  targetViewBinding: <Keyboard>/v
 --- !u!114 &1293384981
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35916,20 +36004,26 @@ MonoBehaviour:
   - {fileID: 1303121766}
   - {fileID: 1303121765}
   - {fileID: 1303121764}
-  litMaterial: {fileID: 2100000, guid: 89d853af0bd79324ebf6b8d56f738f1e, type: 2}
+  litMaterial: {fileID: 2100000, guid: 56318124f4e30564b9459a23d177e615, type: 2}
+  lastCellMaterial: {fileID: 2100000, guid: 58bfff7eea95d8344a0ab13c377d98ee, type: 2}
   lostMaterial: {fileID: 2100000, guid: 951430bc8bb7b3942891a9306510ef20, type: 2}
   blinkRenderers:
   - {fileID: 1303121772}
   - {fileID: 1303121771}
   - {fileID: 1303121770}
+  - {fileID: 1119329903}
   - {fileID: 1303121769}
   - {fileID: 1303121768}
   - {fileID: 1303121767}
+  - {fileID: 1119329902}
+  - {fileID: 1119329900}
   - {fileID: 1303121766}
   - {fileID: 1303121765}
   - {fileID: 1303121764}
   - {fileID: 1303121763}
   - {fileID: 1303121762}
+  - {fileID: 1119329899}
+  - {fileID: 1119329898}
   blinkRate: 12
 --- !u!114 &1293384985
 MonoBehaviour:
@@ -36032,7 +36126,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 55
   poolSize: 40
-  aimAssistCone: 6
+  aimAssistCone: 3
   aimAssistRange: 170
 --- !u!114 &1293384990
 MonoBehaviour:
@@ -36078,6 +36172,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GeometricFlight.Runtime::GeometricFlight.Input.GamepadFlightInput
   triggerRest: 0.05
+--- !u!114 &1293384992
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1293384974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 519bec9a4e3e2e749848272f6df71181, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GeometricFlight.Runtime::GeometricFlight.Combat.PlayerRibbon
+  lifetime: 8
+  issueInArena: 1
 --- !u!1 &1293922254
 GameObject:
   m_ObjectHideFlags: 0
@@ -36422,6 +36530,10 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7477491478634750281, guid: c7b49ba70685a8b468d791f067706232, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 56318124f4e30564b9459a23d177e615, type: 2}
     - target: {fileID: -6560795329743389283, guid: c7b49ba70685a8b468d791f067706232, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -36438,6 +36550,10 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -5291820824781534868, guid: c7b49ba70685a8b468d791f067706232, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 56318124f4e30564b9459a23d177e615, type: 2}
     - target: {fileID: -4204760596259930354, guid: c7b49ba70685a8b468d791f067706232, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -36446,6 +36562,10 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -4204760596259930354, guid: c7b49ba70685a8b468d791f067706232, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 56318124f4e30564b9459a23d177e615, type: 2}
     - target: {fileID: -3934463327646401450, guid: c7b49ba70685a8b468d791f067706232, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -36462,6 +36582,10 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -1729336208851809139, guid: c7b49ba70685a8b468d791f067706232, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 951430bc8bb7b3942891a9306510ef20, type: 2}
     - target: {fileID: -1125812557281376719, guid: c7b49ba70685a8b468d791f067706232, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -36509,7 +36633,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: -506866476799249724, guid: c7b49ba70685a8b468d791f067706232, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1119329906}
   m_SourcePrefab: {fileID: 100100000, guid: c7b49ba70685a8b468d791f067706232, type: 3}
 --- !u!4 &1303121761 stripped
 Transform:

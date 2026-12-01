@@ -4,7 +4,8 @@ namespace GeometricFlight.Player
 {
     /// <summary>
     /// The nose-led straight +Z rail: the arena's rotational controls and speed law, with the nose setting travel inside
-    /// a heading limit. No wall contact or arena edge assistance is applied here. It requires an initially valid
+    /// a heading limit that also absorbs any turn inertia pushing into it. No wall contact or arena edge assistance is
+    /// applied here. It requires an initially valid
     /// forward heading; it never snaps an invalid imported attitude into the permitted cone.
     /// </summary>
     public static class RailFlightModel
@@ -98,7 +99,24 @@ namespace GeometricFlight.Player
             // Correct only the requested nose displacement. The shortest rotation carries the requested roll with
             // it; rejecting the whole quaternion would freeze roll at a limit.
             state.Attitude = (Quaternion.FromToRotation(requested, permitted) * state.Attitude).normalized;
+            // The limit absorbs the turn that pushed into it, so turn inertia never leaves the nose pinned while the
+            // stick asks it back.
+            Vector3 outward = transverse.normalized * Mathf.Cos(radians) - Vector3.forward * Mathf.Sin(radians);
+            state.Spin = WithoutOutwardTurn(state.Spin, state.Attitude, outward);
             return true;
+        }
+
+        /// <summary>Removes the part of a pitch and yaw spin that would move the nose along <paramref name="outward"/>.
+        /// Roll, travel along the limit and any inward turn are kept.</summary>
+        public static Vector3 WithoutOutwardTurn(Vector3 spin, Quaternion attitude, Vector3 outward)
+        {
+            // Pitch (x, positive = nose down) moves the nose along the ship's down; yaw (y) along its right.
+            var along = new Vector2(-Vector3.Dot(attitude * Vector3.up, outward),
+                Vector3.Dot(attitude * Vector3.right, outward));
+            float rate = spin.x * along.x + spin.y * along.y;
+            if (rate <= 0f || along.sqrMagnitude < 1e-8f) return spin;
+            Vector2 kept = new Vector2(spin.x, spin.y) - along * (rate / along.sqrMagnitude);
+            return new Vector3(kept.x, kept.y, spin.z);
         }
     }
 }

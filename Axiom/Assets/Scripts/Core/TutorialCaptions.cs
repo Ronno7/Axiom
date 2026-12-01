@@ -27,7 +27,8 @@ namespace GeometricFlight.Core
                 .Replace("{boost}", pad ? "HOLD [RT]" : keyThrottle ? "HOLD [E]" : "TO THE FINAL STOP")
                 .Replace("{arm}", pad ? "[VIEW]" : keys ? "[T]" : "[MASTER ARM]")
                 .Replace("{lock}", pad ? "[B]" : keys ? "[LEFT SHIFT]" : "[LOCK]")
-                .Replace("{emp}", pad ? "[Y]" : keys ? "[R]" : "[EMP]");
+                .Replace("{emp}", pad ? "[Y]" : keys ? "[R]" : "[EMP]")
+                .Replace("{ribbon}", pad ? "[X]" : keys ? "[F]" : "[RIBBON]");
         }
     }
 }

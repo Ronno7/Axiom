@@ -51,7 +51,8 @@ namespace GeometricFlight.Input
             return new FlightInput(steering, keyboard.Throttle,
                 keyboard.FireHeld || pad.FireHeld, keyboard.PausePressed || pad.PausePressed, twist,
                 keyboard.LockHeld || pad.LockHeld, keyboard.LockCancelled || pad.LockCancelled,
-                keyboard.EmpHeld || pad.EmpHeld, pad.Look);
+                keyboard.EmpHeld || pad.EmpHeld, pad.Look, keyboard.RibbonHeld || pad.RibbonHeld,
+                keyboard.TargetViewHeld || pad.TargetViewHeld);
         }
 
         /// <summary>Without a controller, keyboard input passes through. With one: its stick (and twist)
@@ -65,7 +66,8 @@ namespace GeometricFlight.Input
             if (!controller.Connected)
                 return new FlightInput(keyboard.Steering, keyboard.Throttle, keyboard.FireHeld,
                     keyboard.PausePressed, keyboard.Twist, keyboard.LockHeld,
-                    keyboard.LockCancelled || controller.LockCancelled, keyboard.EmpHeld, keyboard.Look);
+                    keyboard.LockCancelled || controller.LockCancelled, keyboard.EmpHeld, keyboard.Look,
+                    keyboard.RibbonHeld, keyboard.TargetViewHeld);
             Vector2 steering = keyboard.Steering.sqrMagnitude > 0.0001f ? keyboard.Steering : controller.Stick;
             float twist = Mathf.Abs(keyboard.Twist) > 0.0001f ? keyboard.Twist : controller.Twist;
             float throttle = keyboardThrottleWithController ? keyboard.Throttle : controller.Throttle;
@@ -73,7 +75,8 @@ namespace GeometricFlight.Input
                 keyboard.FireHeld || controller.Fire, keyboard.PausePressed || controller.MenuPressed,
                 twist, keyboard.LockHeld || controller.LockHeld,
                 keyboard.LockCancelled || controller.LockCancelled, keyboard.EmpHeld || controller.EmpHeld,
-                keyboard.Look);
+                keyboard.Look, keyboard.RibbonHeld, keyboard.TargetViewHeld); // RIBBON isn't sent by the cockpit yet; it has
+                                                                              // no target view button (pad and keyboard only)
         }
     }
 }

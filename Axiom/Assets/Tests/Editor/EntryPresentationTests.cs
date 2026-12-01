@@ -156,14 +156,14 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
-        public void TheShipTakesItsAuthoredThreeSecondsFromTheThreshold()
+        public void TheOpeningBuildLastsSixBeatsFromTheThreshold()
         {
             float seconds = (EntryPresentation.BuildEnd - EntryPresentation.BuildStart)
                 * EntrySequence.Duration(EntrySequence.DefaultTempo);
-            Assert.That(seconds, Is.EqualTo(3f).Within(0.1f));
+            Assert.That(seconds, Is.EqualTo(6f * 60f / 102f).Within(0.001f));
             Assert.That(EntryPresentation.BuildStart, Is.EqualTo(EntrySequence.CoverCenter),
                 "it starts as the ship crosses the threshold, when the entry first shows it");
-            Assert.That(EntryPresentation.BuildEnd, Is.LessThan(0.85f), "with time left for the shields report");
+            Assert.That(EntryPresentation.BuildEnd, Is.EqualTo(14f / 16f), "with time left for the shields report");
         }
 
         private static void Set(object target, string name, object value) =>

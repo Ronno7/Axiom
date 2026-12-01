@@ -18,12 +18,16 @@ namespace GeometricFlight.Input
         [SerializeField] private string pauseBinding = "<Keyboard>/escape";
         [SerializeField] private string twistLeftBinding = "<Keyboard>/z";
         [SerializeField] private string twistRightBinding = "<Keyboard>/c";
+        [SerializeField] private string ribbonBinding = "<Keyboard>/f";
+        [SerializeField] private string targetViewBinding = "<Keyboard>/v";
         private InputAction steering;
         private InputAction twist;
         private InputAction throttle;
         private InputAction fire;
         private InputAction missileLock;
         private InputAction emp;
+        private InputAction ribbon;
+        private InputAction targetView;
         private InputAction pause;
         private float throttleSetting;
         private float pendingThrottleChange;
@@ -64,6 +68,8 @@ namespace GeometricFlight.Input
             fire = new InputAction("Flight Fire", InputActionType.Button, fireBinding);
             missileLock = new InputAction("Missile Lock", InputActionType.Button, lockBinding);
             emp = new InputAction("EMP", InputActionType.Button, "<Keyboard>/r");
+            ribbon = new InputAction("Ribbon", InputActionType.Button, ribbonBinding);
+            targetView = new InputAction("Target View", InputActionType.Button, targetViewBinding);
             pause = new InputAction("Flight Pause", InputActionType.Button, pauseBinding);
         }
 
@@ -76,6 +82,8 @@ namespace GeometricFlight.Input
             fire.Enable();
             missileLock.Enable();
             emp.Enable();
+            ribbon.Enable();
+            targetView.Enable();
             pause.Enable();
         }
 
@@ -87,6 +95,8 @@ namespace GeometricFlight.Input
             fire?.Disable();
             missileLock?.Disable();
             emp?.Disable();
+            ribbon?.Disable();
+            targetView?.Disable();
             pause?.Disable();
         }
 
@@ -98,6 +108,8 @@ namespace GeometricFlight.Input
             fire?.Dispose();
             missileLock?.Dispose();
             emp?.Dispose();
+            ribbon?.Dispose();
+            targetView?.Dispose();
             pause?.Dispose();
         }
 
@@ -117,9 +129,9 @@ namespace GeometricFlight.Input
             throttleSetting = Latch(throttleSetting, change + padChange, throttleChangeRate, deltaTime);
             var input = new FlightInput(steering.ReadValue<Vector2>(), throttleSetting,
                 fire.IsPressed(), pause.WasPressedThisFrame(), twist.ReadValue<float>(), missileLock.IsPressed(),
-                empHeld: emp.IsPressed());
+                empHeld: emp.IsPressed(), ribbonHeld: ribbon.IsPressed(), targetViewHeld: targetView.IsPressed());
             Actuated = change != 0f || input.Steering.sqrMagnitude > 0f || input.Twist != 0f || input.FireHeld
-                || input.LockHeld || input.EmpHeld || input.PausePressed;
+                || input.LockHeld || input.EmpHeld || input.RibbonHeld || input.TargetViewHeld || input.PausePressed;
             return input;
         }
     }

@@ -39,7 +39,7 @@ namespace GeometricFlight.UI
             if (titleTexture != null)
                 root.Q("game-title").style.backgroundImage = Background.FromRenderTexture(titleTexture);
 
-            playButton.clicked += () => { if (!Suspended) PlayRequested?.Invoke(); };
+            playButton.clicked += RequestPlay;
             root.Q<Button>("options-button").clicked += () => { if (!Suspended) ShowOptions(); };
             root.Q<Button>("help-button").clicked += () => { if (!Suspended) UiScreens.ShowOnly(helpPanel, helpBack, Panels); };
             root.Q<Button>("quit-button").clicked += () => { if (!Suspended) UiScreens.QuitGame(); };
@@ -50,12 +50,23 @@ namespace GeometricFlight.UI
 
         private VisualElement[] Panels => new[] { titlePanel, options.Root, helpPanel, calibration.Root };
 
+        /// <summary>PLAY, as the button presses it (the dev flight range presses it too).</summary>
+        public void RequestPlay()
+        {
+            if (!Suspended) PlayRequested?.Invoke();
+        }
+
         // The LCD mirrors the selected item; calibration replaces it while open.
         private void Update()
         {
             if (Suspended) return;
             string focused = UiScreens.FocusedLabel(root);
-            ControllerService.Instance.Display.Show(LcdTitle, focused == null ? "" : $"{LcdGlyph.Right} {focused}");
+            // On the LCD only: a cockpit left ARMED by the last pilot would skip the arming lesson, so ask for SAFE.
+            ControllerState cockpit = ControllerService.Instance.State;
+            bool armed = cockpit.Connected && cockpit.Armed;
+            string bottom = armed ? $"{LcdGlyph.Right} ARM TO SAFE" : focused == null ? ""
+                : focused == "PLAY" ? $"{LcdGlyph.Right} FIRE TO FLY" : $"{LcdGlyph.Right} {focused}";
+            ControllerService.Instance.Display.Show(LcdTitle, bottom);
             calibration.Tick();
         }
 

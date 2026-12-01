@@ -250,7 +250,7 @@ namespace GeometricFlight.Core
                     hull.enabled = true;
                     shield.TakesHits = true;
                     if (presentation.ShieldReady && shield.State.Current > 0 &&
-                        clock + (shieldReport == null ? 1.35f : shieldReport.length) + 0.25f < Duration)
+                        clock + (shieldReport == null ? 0.8f : shieldReport.length) + 0.25f < Duration)
                         Report(shieldReport, "Shields online.");
                 }
                 if (clock >= Duration && transferred) Admit();

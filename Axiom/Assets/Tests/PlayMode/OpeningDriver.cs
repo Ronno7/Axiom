@@ -255,17 +255,22 @@ namespace GeometricFlight.Tests
         /// held.</summary>
         public void Hands(bool fire = false, bool menuButton = false) => Cockpit.Set(512, 512, 597, fire, menuButton);
 
-        /// <summary>Presses a key on a virtual keyboard inside the engine, so nothing reaches the rest of the PC.</summary>
-        public IEnumerator PressKey(Key key)
+        public void SetKey(Key? key)
         {
             if (keyboard == null)
             {
                 LetVirtualInputThrough();
                 keyboard = InputSystem.AddDevice<Keyboard>("Test keyboard");
             }
-            InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+            InputSystem.QueueStateEvent(keyboard, key.HasValue ? new KeyboardState(key.Value) : new KeyboardState());
+        }
+
+        /// <summary>Presses a key on a virtual keyboard inside the engine, so nothing reaches the rest of the PC.</summary>
+        public IEnumerator PressKey(Key key)
+        {
+            SetKey(key);
             yield return Wait(0.1f);
-            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            SetKey(null);
             yield return Wait(0.1f);
         }
 

@@ -1,7 +1,8 @@
 namespace GeometricFlight.Input
 {
     /// <summary>Weapons inhibit without altering flight. A change of authority cannot turn a held
-    /// action into a new shot or turn cancelled LOCK into a release volley.</summary>
+    /// action into a new shot or turn cancelled LOCK into a release volley. Free look, the light ribbon
+    /// and the target view aren't weapons, so they pass through whatever the switch says.</summary>
     public sealed class WeaponAuthority
     {
         private bool fireRelease = true, lockRelease = true, empRelease = true;
@@ -30,7 +31,7 @@ namespace GeometricFlight.Input
             previouslyAllowed = allowed;
             return new FlightInput(raw.Steering, raw.Throttle, allowed && !fireRelease && raw.FireHeld,
                 raw.PausePressed, raw.Twist, allowed && !lockRelease && raw.LockHeld, cancel,
-                allowed && !empRelease && raw.EmpHeld, raw.Look);
+                allowed && !empRelease && raw.EmpHeld, raw.Look, raw.RibbonHeld, raw.TargetViewHeld);
         }
     }
 }

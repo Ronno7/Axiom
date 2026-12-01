@@ -9,8 +9,10 @@ namespace GeometricFlight.UI
     public sealed class RunMenus
     {
         private readonly LevelFlow flow;
-        private readonly VisualElement root, screen, hud, pausePanel, resultsPanel, helpPanel, parRow;
-        private readonly Button resumeButton, nextButton, retryButton, resultsMenuButton, helpBack;
+        private readonly VisualElement root, screen, hud, pausePanel, resultsPanel, helpPanel, parRow, bestRow;
+        /// <summary>The best completed time on this machine, for the end card.</summary>
+        private const string BestKey = "axiom.bestTime";
+        private readonly Button resumeButton, nextButton, resultsMenuButton, helpBack;
         private readonly Label resultsTitle;
         private readonly DamageFeedback damageFeedback;
         private readonly OptionsPanel options;
@@ -32,23 +34,21 @@ namespace GeometricFlight.UI
             resultsPanel = root.Q("results-panel");
             helpPanel = root.Q("help-panel");
             parRow = root.Q("par-row");
+            bestRow = root.Q("best-row");
             resultsTitle = root.Q<Label>("results-title");
             options = new OptionsPanel(root.Q("options-panel"), ShowPause, ShowCalibration);
             calibration = new CalibrationPanel(root.Q("calibration-panel"), ShowOptions);
             resumeButton = root.Q<Button>("resume-button");
             nextButton = root.Q<Button>("next-button");
-            retryButton = root.Q<Button>("retry-button");
             helpBack = root.Q<Button>("help-back");
             resultsMenuButton = root.Q<Button>("results-menu-button");
 
             resumeButton.clicked += flow.Resume;
-            root.Q<Button>("pause-retry-button").clicked += flow.Retry;
             root.Q<Button>("pause-options-button").clicked += ShowOptions;
             root.Q<Button>("pause-help-button").clicked += () => ShowOverlay(helpPanel, helpBack);
             root.Q<Button>("pause-menu-button").clicked += flow.ExitToMenu;
             helpBack.clicked += ShowPause;
             nextButton.clicked += flow.Continue;
-            retryButton.clicked += flow.Retry;
             resultsMenuButton.clicked += flow.ExitToMenu;
 
             flow.StateChanged += OnStateChanged;
@@ -127,11 +127,24 @@ namespace GeometricFlight.UI
             if (showPar)
                 SetStat("result-par", UiScreens.FormatTime(flow.ParTime)
                     + (results.Time <= flow.ParTime ? "  BEATEN" : "  MISSED"));
+            float best = PlayerPrefs.GetFloat(BestKey, 0f);
+            bool newBest = completed && (best <= 0f || results.Time < best);
+            if (newBest)
+            {
+                best = results.Time;
+                PlayerPrefs.SetFloat(BestKey, best);
+                PlayerPrefs.Save();
+            }
+            if (bestRow != null)
+            {
+                bestRow.style.display = best > 0f ? DisplayStyle.Flex : DisplayStyle.None;
+                if (best > 0f) SetStat("result-best", UiScreens.FormatTime(best) + (newBest ? "  NEW" : ""));
+            }
             bool canContinue = completed && flow.HasNextLevel;
             nextButton.style.display = canContinue ? DisplayStyle.Flex : DisplayStyle.None;
             hud.style.display = DisplayStyle.None;
             // The last completed level (or a finished tutorial) offers the menu first, not a replay.
-            ShowOverlay(resultsPanel, canContinue ? nextButton : completed ? resultsMenuButton : retryButton);
+            ShowOverlay(resultsPanel, canContinue ? nextButton : resultsMenuButton);
         }
 
         private void SetStat(string name, string value) => resultsPanel.Q<Label>(name).text = value;

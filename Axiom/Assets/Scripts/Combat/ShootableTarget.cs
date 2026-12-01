@@ -21,6 +21,8 @@ namespace GeometricFlight.Combat
         public event Action<ShootableTarget> Destroyed;
         public bool IsDestroyed { get; private set; }
         public int RemainingHitPoints { get; private set; }
+        /// <summary>The hits it takes from whole, for the HUD's hit bars.</summary>
+        public int HitPoints => hitPoints;
 
         private static readonly List<ShootableTarget> active = new List<ShootableTarget>();
         /// <summary>Enabled targets that can still be hit (for aim assist and off-screen markers).</summary>

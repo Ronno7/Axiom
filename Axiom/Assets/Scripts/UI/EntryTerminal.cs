@@ -50,7 +50,7 @@ namespace GeometricFlight.UI
             frame.style.transformOrigin = new TransformOrigin(Length.Percent(50f), 0f);
 
             header = new Label("SYSTEMS") { pickingMode = PickingMode.Ignore };
-            header.style.fontSize = 15f;
+            header.style.fontSize = 18f;
             header.style.letterSpacing = 6f;
             header.style.color = AxiomPalette.Muted;
             header.style.unityTextAlign = TextAnchor.MiddleCenter;

@@ -32,7 +32,7 @@ namespace GeometricFlight.Core
     [DisallowMultipleComponent]
     public sealed class ArenaLessons : MonoBehaviour
     {
-        public enum Step { Waiting, FreeFlight, LockSingle, LockPair, EmpGroup, Breather, Encounter, Ending, Done }
+        public enum Step { Waiting, FreeFlight, LockSingle, LockPair, EmpGroup, RibbonLay, RibbonSkim, RibbonDuel, Breather, Encounter, Ending, Done }
 
         [SerializeField] private LockOnWeapon missiles;
         [SerializeField] private OpeningEntry entry;
@@ -93,6 +93,8 @@ namespace GeometricFlight.Core
         private bool empOffered, empUsed, empHeldBefore, gunKilled, awaitingStation;
         private ShootableTarget waveFlag;
         private int lastStation = -1;
+        /// <summary>The ribbon lesson's steps (<see cref="RibbonLesson"/>): what they place and when each is done.</summary>
+        private RibbonLesson ribbon;
 
         public Step Current { get; private set; } = Step.Waiting;
         public bool Active => Current != Step.Waiting;
@@ -109,7 +111,16 @@ namespace GeometricFlight.Core
             levelUi = guidance != null ? guidance.GetComponent<LevelUi>() : null;
             foreach (ArenaEncounter wave in new[] { lockSingleWave, lockPairWave, empGroup, encounter })
                 if (wave != null) arenaTotal += wave.SpawnCount;
+            ribbon = new RibbonLesson(ship, transform);
+            ribbon.GunKill += () => Say("USE YOUR RIBBON", 2.5f);
         }
+
+        private void OnDestroy() => ribbon?.Dispose();
+
+        private static bool IsWaveStep(Step step) =>
+            step == Step.LockSingle || step == Step.LockPair || step == Step.EmpGroup || step == Step.Encounter;
+
+        private static bool IsRibbonStep(Step step) => step >= Step.RibbonLay && step <= Step.RibbonDuel;
 
         private void Update()
         {
@@ -134,6 +145,11 @@ namespace GeometricFlight.Core
                     break;
                 case Step.EmpGroup:
                     WatchEmp();
+                    break;
+                case Step.RibbonLay:
+                case Step.RibbonSkim:
+                case Step.RibbonDuel:
+                    if (ribbon.Tick(Current, Time.time - stepStarted)) Begin(Current + 1);
                     break;
                 case Step.Breather:
                     if (Time.time - stepStarted >= breatherSeconds) Begin(Step.Encounter);
@@ -197,8 +213,9 @@ namespace GeometricFlight.Core
         private void Begin(Step step)
         {
             // A step without its wave is skipped.
-            while (step >= Step.LockSingle && step <= Step.Encounter && step != Step.Breather && WaveFor(step) == null)
+            while ((IsWaveStep(step) && WaveFor(step) == null) || (IsRibbonStep(step) && !ribbon.Available))
                 step++;
+            ribbon.Leave(); // what a ribbon step placed goes with it (its retry places it again)
             ArenaEncounter previous = CurrentWave, next = WaveFor(step);
             if (previous != null && previous != next) previous.Stop(); // Leftovers go; no next round is scheduled.
             Current = step;
@@ -225,6 +242,19 @@ namespace GeometricFlight.Core
                     break;
                 case Step.EmpGroup:
                     empOffered = empUsed = false;
+                    break;
+                case Step.RibbonLay:
+                    ribbon.Begin(step);
+                    Say("RIBBON ONLINE", 2.5f);
+                    Card("RIBBON · HOLD {ribbon}");
+                    break;
+                case Step.RibbonSkim:
+                    ribbon.Begin(step);
+                    Card("SKIM THE RIBBON · CHARGES BOOST");
+                    break;
+                case Step.RibbonDuel:
+                    ribbon.Begin(step);
+                    Card("PROGRAM ON YOUR TAIL · HOLD {ribbon} AND TURN");
                     break;
                 case Step.Ending:
                     Say("TRAINING COMPLETE", endingSeconds);
@@ -511,7 +541,7 @@ namespace GeometricFlight.Core
         {
             if (Cleared(empGroup))
             {
-                Begin(Step.Breather);
+                Begin(Step.RibbonLay);
                 return;
             }
             bool held = ship != null && ship.CurrentInput.EmpHeld;

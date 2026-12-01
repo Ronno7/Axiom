@@ -28,6 +28,17 @@ namespace GeometricFlight.Player
         [FormerlySerializedAs("fullTwistYawRate")]
         [Min(0f)] public float rudderRate = 40f;
 
+        [Header("Turn inertia")]
+        [Tooltip("Seconds for a turn to build toward the rate the stick asks for (a time constant: about two thirds "
+               + "of the way after this long). 0 = at once.")]
+        [Min(0f)] public float turnBuild = 0.06f;
+        [Tooltip("Seconds for a pitch or yaw turn to ease off, stop or reverse when the stick asks for less, so the "
+               + "ship carries on turning a little after the stick is let go. 0 = at once.")]
+        [Min(0f)] public float turnSettle = 0.12f;
+        [Tooltip("Seconds for a roll to ease off, stop or reverse. Shorter than Turn Settle: a roll stops crisply. "
+               + "0 = at once.")]
+        [Min(0f)] public float rollSettle = 0.06f;
+
         [Header("Energy and stall")]
         [Tooltip("Climbing trades speed for height and diving trades height for speed, metres per second squared "
                + "times the climb (1 = straight up). 0 = off (default): speed follows the throttle only, and there "
@@ -91,6 +102,9 @@ namespace GeometricFlight.Player
         public bool Stalled;
         /// <summary>The throttle-end burst (charge, time left, armed).</summary>
         public BoostState Boost;
+        /// <summary>How fast the ship is turning about its own axes, degrees per second, as Quaternion.Euler takes
+        /// them: x pitch (positive = nose down), y yaw, z roll. Turn inertia carries it on after the stick.</summary>
+        public Vector3 Spin;
         private Quaternion attitude;
 
         public Quaternion Attitude
@@ -112,7 +126,8 @@ namespace GeometricFlight.Player
     /// The ship's one flight law, stateless, over a floor. The ship always flies forward. The stick rolls (X) and
     /// pitches (Y, positive = nose up) it about its own axes, the twist yaws it, and nothing levels it, so holding
     /// the stick flies barrel rolls and loops (back) or outside loops (forward). Turning is roll-then-pull, as in an
-    /// aircraft, and pitch speed peaks on the detent. Near the edge the ship is turned back toward the middle, a nose
+    /// aircraft, and pitch speed peaks on the detent. The stick sets the rate the ship should turn at; with turn
+    /// inertia the ship's own turn rate builds toward it and carries on briefly when the stick lets go. Near the edge the ship is turned back toward the middle, a nose
     /// pointing into the floor or ceiling is eased level, and it can never leave the arena.
     /// </summary>
     public static class ArenaFlightModel
@@ -172,6 +187,43 @@ namespace GeometricFlight.Player
             return Mathf.Sign(throttle) * Mathf.Clamp01((magnitude - snap) / Mathf.Max(0.0001f, 1f - snap));
         }
 
+        /// <summary>Turn inertia on one axis: <paramref name="spin"/> eases toward the <paramref name="command"/>ed
+        /// rate along an exponential, with time constant <paramref name="build"/> while the command is larger in the
+        /// same direction and <paramref name="settle"/> while it is smaller or opposite. A reversal settles to a
+        /// standstill, then builds the other way for the rest of the step. Returns the degrees turned in the step,
+        /// integrated exactly, so one axis's path doesn't depend on frame rate. A time constant of 0 follows the
+        /// command at once.</summary>
+        public static float Follow(ref float spin, float command, float build, float settle, float deltaTime)
+        {
+            if (command * spin < 0f)
+            {
+                float toStill = settle > 0f ? settle * Mathf.Log(1f - spin / command) : 0f;
+                if (toStill < deltaTime)
+                {
+                    float settled = Ease(ref spin, command, settle, toStill);
+                    spin = 0f;
+                    return settled + Ease(ref spin, command, build, deltaTime - toStill);
+                }
+            }
+            bool building = command * spin >= 0f && Mathf.Abs(command) > Mathf.Abs(spin);
+            return Ease(ref spin, command, building ? build : settle, deltaTime);
+        }
+
+        /// <summary>One exponential segment toward <paramref name="command"/> with time constant
+        /// <paramref name="tau"/>; returns the degrees turned.</summary>
+        private static float Ease(ref float spin, float command, float tau, float deltaTime)
+        {
+            if (tau <= 0f)
+            {
+                spin = command;
+                return command * deltaTime;
+            }
+            float decay = Mathf.Exp(-deltaTime / tau);
+            float turned = command * deltaTime + (spin - command) * tau * (1f - decay);
+            spin = command + (spin - command) * decay;
+            return turned;
+        }
+
         /// <summary>Radius of the turn circle at a speed and turn rate (degrees per second).</summary>
         public static float TurnRadius(float speed, float turnRateDegrees)
         {
@@ -198,8 +250,12 @@ namespace GeometricFlight.Player
             // for the dive (or diving on purpose).
             s.Stalled = UpdateStall(s.Stalled, s.Speed, t);
             float control = s.Stalled ? t.stallControl : 1f;
-            s.Attitude *= Quaternion.Euler(-y * t.loopRate * multiplier * control * deltaTime,
-                rudder * t.rudderRate * control * deltaTime, -x * t.rollRate * control * deltaTime);
+            var command = new Vector3(-y * t.loopRate * multiplier * control, rudder * t.rudderRate * control,
+                -x * t.rollRate * control);
+            s.Attitude *= Quaternion.Euler(new Vector3(
+                Follow(ref s.Spin.x, command.x, t.turnBuild, t.turnSettle, deltaTime),
+                Follow(ref s.Spin.y, command.y, t.turnBuild, t.turnSettle, deltaTime),
+                Follow(ref s.Spin.z, command.z, t.turnBuild, t.rollSettle, deltaTime)));
             if (s.Stalled)
             {
                 Vector3 nose = s.Attitude * Vector3.forward;

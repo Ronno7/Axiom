@@ -26,7 +26,8 @@ build isn't signed, so Windows may show a warning.
 | Guns | Space | A |
 | Paint targets, release to fire missiles | Hold Shift | Hold B |
 | EMP | R | Y |
-| Look around, in the arena | | Right stick |
+| Light ribbon | Hold F | Hold X |
+| Look at your target, in the arena | V | Press the right stick |
 | Pause | Esc | Menu |
 
 ## Roadmap
