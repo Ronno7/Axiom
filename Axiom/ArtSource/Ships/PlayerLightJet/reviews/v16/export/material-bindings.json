@@ -1,0 +1,182 @@
+{
+  "existing_remap_guids": {
+    "Hull_Chamfer_Edge": "3b509a0e8e5f62b4cacf8725cbdc5ab1",
+    "Hull_Engine_Glazing": "42484246ba738514eb2f54a726148dbf",
+    "Hull_Flight_Glazing": "c981fa26eb9a1d542a383a006a839146",
+    "Hull_Hull_Light": "a0f0bf6646a90de4fa8bfd3f07a6e0a1",
+    "Hull_Inset_Void": "6e300ccca9a20494eb3518e6a0325466",
+    "Hull_Muted": "9a54f4042c95f2349ba5e497c5b09195",
+    "Hull_Panel": "1db139d43822a4c4b89d25aa876f358a",
+    "Hull_Secondary_facet_Text": "2ed884e31c9559841b6c3f12eb95d7e8",
+    "Hull_Shield_carrier_Structure": "4f1eae7080f21e34c8c5a92a3d0f357e",
+    "Hull_Titanium": "a4f32dd8f295bf54cb2e442756256ffd",
+    "Systems_Contour_Cyan": "964d89bf283e8b6469863dc2eaa53749",
+    "Systems_Permanent_light_placement_Cyan": "41937bffec5ea2a4e882fc8c953e09f2",
+    "Systems_Shield_and_drive_core_placement_Light": "89d853af0bd79324ebf6b8d56f738f1e"
+  },
+  "new_slots": {
+    "Hull_Muted": {
+      "template_guid": "4f1eae7080f21e34c8c5a92a3d0f357e",
+      "palette_token": "Muted",
+      "properties": {
+        "_UseArrivalMap": 1,
+        "_RetireAt": 4
+      },
+      "shader": "GeometricFlight/Player Light Jet Surface",
+      "blender_finish": {
+        "Metallic": 0.5799999833106995,
+        "Roughness": 0.25,
+        "Transmission Weight": 0.0,
+        "IOR": 1.5,
+        "Coat Weight": 0.0,
+        "Emission Strength": 0.0,
+        "linear_base_color": [
+          0.21952620148658752,
+          0.31398871541023254,
+          0.38132601976394653,
+          1.0
+        ]
+      }
+    },
+    "Hull_Panel": {
+      "template_guid": "4f1eae7080f21e34c8c5a92a3d0f357e",
+      "palette_token": "Panel",
+      "properties": {
+        "_UseArrivalMap": 1,
+        "_RetireAt": 4
+      },
+      "shader": "GeometricFlight/Player Light Jet Surface",
+      "blender_finish": {
+        "Metallic": 0.20000000298023224,
+        "Roughness": 0.3199999928474426,
+        "Transmission Weight": 0.0,
+        "IOR": 1.5,
+        "Coat Weight": 0.0,
+        "Emission Strength": 0.0,
+        "linear_base_color": [
+          0.005181516520678997,
+          0.022173885256052017,
+          0.03071344457566738,
+          1.0
+        ]
+      }
+    },
+    "Hull_Titanium": {
+      "template_guid": "3b509a0e8e5f62b4cacf8725cbdc5ab1",
+      "palette_token": "Muted",
+      "properties": {
+        "_UseArrivalMap": 1,
+        "_RetireAt": 4
+      },
+      "shader": "GeometricFlight/Player Light Jet Surface",
+      "blender_finish": {
+        "Metallic": 0.7900000214576721,
+        "Roughness": 0.2800000011920929,
+        "Transmission Weight": 0.0,
+        "IOR": 1.5,
+        "Coat Weight": 0.0,
+        "Emission Strength": 0.0,
+        "linear_base_color": [
+          0.21952620148658752,
+          0.31398871541023254,
+          0.38132601976394653,
+          1.0
+        ]
+      }
+    },
+    "Hull_Flight_Glazing": {
+      "template_guid": "4f1eae7080f21e34c8c5a92a3d0f357e",
+      "palette_token": "Panel",
+      "properties": {
+        "_UseArrivalMap": 1,
+        "_RetireAt": 4,
+        "_Opacity": 0.45
+      },
+      "shader": "GeometricFlight/Player Light Jet Glazing",
+      "blender_finish": {
+        "Metallic": 0.2800000011920929,
+        "Roughness": 0.14499999582767487,
+        "Transmission Weight": 0.5199999809265137,
+        "IOR": 1.4800000190734863,
+        "Coat Weight": 0.41999998688697815,
+        "Emission Strength": 0.0,
+        "linear_base_color": [
+          0.005181516520678997,
+          0.022173885256052017,
+          0.03071344457566738,
+          1.0
+        ]
+      }
+    },
+    "Hull_Engine_Glazing": {
+      "template_guid": "4f1eae7080f21e34c8c5a92a3d0f357e",
+      "palette_token": "Panel",
+      "properties": {
+        "_UseArrivalMap": 1,
+        "_RetireAt": 4,
+        "_Opacity": 0.62
+      },
+      "shader": "GeometricFlight/Player Light Jet Glazing",
+      "blender_finish": {
+        "Metallic": 0.15000000596046448,
+        "Roughness": 0.14000000059604645,
+        "Transmission Weight": 0.5799999833106995,
+        "IOR": 1.4800000190734863,
+        "Coat Weight": 0.550000011920929,
+        "Emission Strength": 0.02500000037252903,
+        "linear_base_color": [
+          0.005181516520678997,
+          0.022173885256052017,
+          0.03071344457566738,
+          1.0
+        ]
+      }
+    },
+    "Systems_Contour_Cyan": {
+      "template_guid": "41937bffec5ea2a4e882fc8c953e09f2",
+      "palette_token": "Cyan",
+      "properties": {
+        "_UseArrivalMap": 0,
+        "_RetireAt": 4,
+        "_EmissionStrength": 4.5
+      },
+      "shader": "GeometricFlight/Player Light Jet Surface",
+      "blender_finish": {
+        "Metallic": 0.12999999523162842,
+        "Roughness": 0.2800000011920929,
+        "Transmission Weight": 0.0,
+        "IOR": 1.5,
+        "Coat Weight": 0.0,
+        "Emission Strength": 4.5,
+        "linear_base_color": [
+          0.15896083414554596,
+          0.5457244515419006,
+          0.7379103899002075,
+          1.0
+        ]
+      }
+    }
+  },
+  "authoring_tokens": {
+    "Light": "Hull_Hull_Light",
+    "Text": "Hull_Secondary_facet_Text",
+    "Void": "Hull_Inset_Void",
+    "Edge": "Hull_Chamfer_Edge",
+    "Structure": "Hull_Shield_carrier_Structure",
+    "Muted": "Hull_Muted",
+    "Panel": "Hull_Panel",
+    "Titanium": "Hull_Titanium",
+    "Flight glazing": "Hull_Flight_Glazing",
+    "EngineGlass": "Hull_Engine_Glazing",
+    "Drive access ceramic": "Hull_Hull_Light",
+    "CoreLine": "Systems_Shield_and_drive_core_placement_Light",
+    "Line": "Systems_Contour_Cyan",
+    "Emitter": "Systems_Permanent_light_placement_Cyan",
+    "Drive": "Systems_Shield_and_drive_core_placement_Light",
+    "Shield1": "Systems_Permanent_light_placement_Cyan",
+    "Shield2": "Systems_Permanent_light_placement_Cyan",
+    "Shield3": "Systems_Permanent_light_placement_Cyan"
+  },
+  "shader_note": "Titanium uses the opaque palette shader's facet shading. Review in URP/CRT.",
+  "editor_check": "Retain all existing .meta GUIDs. Add explicit importer remaps for the new slots. Verify model fileIDs and scene renderer references after reimport."
+}

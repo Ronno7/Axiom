@@ -1,0 +1,1037 @@
+{
+  "source_sha256": "9cf6a62bd3d410cedf6fe2d01bf88874b22ea4161db6362e8cce224d85788352",
+  "root": "SweptDart",
+  "surfaces": [
+    "Hull_Unified",
+    "Permanent_Core",
+    "Permanent_Wing_L",
+    "Weapon_Aperture_L",
+    "Permanent_Wing_R",
+    "Weapon_Aperture_R",
+    "Shield_Segment_1",
+    "Shield_Segment_2",
+    "Shield_Segment_3",
+    "Shield_Armor",
+    "Keel_Emitter_Housing",
+    "Ribbon_Emitter",
+    "Wingtip_Port_L",
+    "Drive_Light_L",
+    "Wingtip_Port_R",
+    "Drive_Light_R"
+  ],
+  "interiors": [
+    "Interior_Chassis",
+    "Interior_Engine_L",
+    "Interior_Spar_L",
+    "Interior_Services",
+    "Interior_Engine_R",
+    "Interior_Spar_R",
+    "Interior_Cockpit"
+  ],
+  "traces": [
+    "Construction_Traces"
+  ],
+  "shields": [
+    "Shield_Segment_1",
+    "Shield_Segment_2",
+    "Shield_Segment_3"
+  ],
+  "emitter": "Ribbon_Emitter",
+  "drive_lights": [
+    "Drive_Light_L",
+    "Drive_Light_R"
+  ],
+  "unity_socket_positions": {
+    "Muzzle_L": [
+      -0.75,
+      0.0,
+      1.100000023841858
+    ],
+    "Muzzle_R": [
+      0.75,
+      0.0,
+      1.100000023841858
+    ],
+    "Exhaust_L": [
+      -1.878999948501587,
+      0.004999999888241291,
+      -1.5579999685287476
+    ],
+    "Exhaust_R": [
+      1.878999948501587,
+      0.004999999888241291,
+      -1.5579999685287476
+    ],
+    "Ribbon_Seam_Upper": [
+      0.0,
+      0.1599999964237213,
+      -1.190000057220459
+    ],
+    "Ribbon_Seam_Bend": [
+      0.0,
+      -0.10000000149011612,
+      -1.149999976158142
+    ],
+    "Ribbon_Seam_Lower": [
+      0.0,
+      -0.4699999988079071,
+      -0.7699999809265137
+    ],
+    "Ribbon_Seam_Side": [
+      0.04600000008940697,
+      0.1599999964237213,
+      -1.190000057220459
+    ]
+  },
+  "blender_socket_positions": {
+    "Muzzle_L": [
+      -0.75,
+      -1.100000023841858,
+      0.0
+    ],
+    "Muzzle_R": [
+      0.75,
+      -1.100000023841858,
+      0.0
+    ],
+    "Exhaust_L": [
+      -1.878999948501587,
+      1.5579999685287476,
+      0.004999999888241291
+    ],
+    "Exhaust_R": [
+      1.878999948501587,
+      1.5579999685287476,
+      0.004999999888241291
+    ],
+    "Ribbon_Seam_Upper": [
+      0.0,
+      1.190000057220459,
+      0.1599999964237213
+    ],
+    "Ribbon_Seam_Bend": [
+      0.0,
+      1.149999976158142,
+      -0.10000000149011612
+    ],
+    "Ribbon_Seam_Lower": [
+      0.0,
+      0.7699999809265137,
+      -0.4699999988079071
+    ],
+    "Ribbon_Seam_Side": [
+      0.04600000008940697,
+      1.190000057220459,
+      0.1599999964237213
+    ]
+  },
+  "uv_channels": [
+    "SurfaceUV",
+    "LightmapReserved",
+    "RevealOrder",
+    "TraceIdentity"
+  ],
+  "reference_seconds": 3,
+  "systems_arrive_seconds": 2.88,
+  "interior_retire_seconds": 2.9166667,
+  "material_slots": {
+    "Wingtip_Port_L": [
+      "Hull_Secondary_facet_Text",
+      "Hull_Hull_Light",
+      "Hull_Shield_carrier_Structure",
+      "Hull_Inset_Void",
+      "Hull_Titanium"
+    ],
+    "Wingtip_Port_R": [
+      "Hull_Secondary_facet_Text",
+      "Hull_Hull_Light",
+      "Hull_Shield_carrier_Structure",
+      "Hull_Inset_Void",
+      "Hull_Titanium"
+    ],
+    "Drive_Light_L": [
+      "Systems_Shield_and_drive_core_placement_Light"
+    ],
+    "Drive_Light_R": [
+      "Systems_Shield_and_drive_core_placement_Light"
+    ],
+    "Hull_Unified": [
+      "Hull_Hull_Light",
+      "Hull_Secondary_facet_Text",
+      "Hull_Inset_Void",
+      "Hull_Chamfer_Edge",
+      "Hull_Shield_carrier_Structure",
+      "Hull_Engine_Glazing",
+      "Hull_Flight_Glazing",
+      "Hull_Muted",
+      "Hull_Panel",
+      "Hull_Titanium"
+    ],
+    "Permanent_Wing_L": [
+      "Systems_Contour_Cyan"
+    ],
+    "Permanent_Wing_R": [
+      "Systems_Contour_Cyan"
+    ],
+    "Keel_Emitter_Housing": [
+      "Hull_Inset_Void",
+      "Hull_Shield_carrier_Structure",
+      "Hull_Chamfer_Edge",
+      "Hull_Muted",
+      "Hull_Panel"
+    ],
+    "Ribbon_Emitter": [
+      "Systems_Permanent_light_placement_Cyan"
+    ],
+    "Weapon_Aperture_L": [
+      "Systems_Contour_Cyan"
+    ],
+    "Weapon_Aperture_R": [
+      "Systems_Contour_Cyan"
+    ],
+    "Permanent_Core": [
+      "Systems_Shield_and_drive_core_placement_Light"
+    ],
+    "Shield_Armor": [
+      "Hull_Shield_carrier_Structure",
+      "Hull_Panel"
+    ],
+    "Shield_Segment_1": [
+      "Systems_Permanent_light_placement_Cyan"
+    ],
+    "Shield_Segment_2": [
+      "Systems_Permanent_light_placement_Cyan"
+    ],
+    "Shield_Segment_3": [
+      "Systems_Permanent_light_placement_Cyan"
+    ]
+  },
+  "source_parts": {
+    "Drive / exhaust well L": {
+      "group": "Drive_L",
+      "triangles": 6,
+      "roles": {
+        "Wingtip_Port_L": 6
+      }
+    },
+    "Drive / exhaust well R": {
+      "group": "Drive_R",
+      "triangles": 6,
+      "roles": {
+        "Wingtip_Port_R": 6
+      }
+    },
+    "Drive / live throat L": {
+      "group": "Drive_L",
+      "triangles": 252,
+      "roles": {
+        "Wingtip_Port_L": 212,
+        "Drive_Light_L": 40
+      }
+    },
+    "Drive / live throat R": {
+      "group": "Drive_R",
+      "triangles": 252,
+      "roles": {
+        "Wingtip_Port_R": 200,
+        "Drive_Light_R": 52
+      }
+    },
+    "Drive / recessed exhaust L": {
+      "group": "Drive_L",
+      "triangles": 114,
+      "roles": {
+        "Wingtip_Port_L": 114
+      }
+    },
+    "Drive / recessed exhaust R": {
+      "group": "Drive_R",
+      "triangles": 114,
+      "roles": {
+        "Wingtip_Port_R": 114
+      }
+    },
+    "Engine / intake duct L": {
+      "group": "Engine_L",
+      "triangles": 464,
+      "roles": {
+        "Hull_Unified": 464
+      }
+    },
+    "Engine / intake duct R": {
+      "group": "Engine_R",
+      "triangles": 292,
+      "roles": {
+        "Hull_Unified": 292
+      }
+    },
+    "Engine / load saddle L": {
+      "group": "Engine_L",
+      "triangles": 1517,
+      "roles": {
+        "Hull_Unified": 1517
+      }
+    },
+    "Engine / load saddle R": {
+      "group": "Engine_R",
+      "triangles": 1531,
+      "roles": {
+        "Hull_Unified": 1531
+      }
+    },
+    "Engine / original three-band core L": {
+      "group": "Engine_L",
+      "triangles": 4580,
+      "roles": {
+        "Hull_Unified": 4364,
+        "Permanent_Wing_L": 216
+      }
+    },
+    "Engine / original three-band core R": {
+      "group": "Engine_R",
+      "triangles": 4580,
+      "roles": {
+        "Hull_Unified": 4364,
+        "Permanent_Wing_R": 216
+      }
+    },
+    "Engine / recessed rotor L": {
+      "group": "Engine_L",
+      "triangles": 1576,
+      "roles": {
+        "Hull_Unified": 1576
+      }
+    },
+    "Engine / recessed rotor R": {
+      "group": "Engine_R",
+      "triangles": 1576,
+      "roles": {
+        "Hull_Unified": 1576
+      }
+    },
+    "Engine / split armor L1": {
+      "group": "Engine_L",
+      "triangles": 1115,
+      "roles": {
+        "Hull_Unified": 1115
+      }
+    },
+    "Engine / split armor L2": {
+      "group": "Engine_L",
+      "triangles": 431,
+      "roles": {
+        "Hull_Unified": 431
+      }
+    },
+    "Engine / split armor R1": {
+      "group": "Engine_R",
+      "triangles": 766,
+      "roles": {
+        "Hull_Unified": 766
+      }
+    },
+    "Engine / split armor R2": {
+      "group": "Engine_R",
+      "triangles": 431,
+      "roles": {
+        "Hull_Unified": 431
+      }
+    },
+    "Hull / clipped wing L": {
+      "group": "Hull_L",
+      "triangles": 1296,
+      "roles": {
+        "Hull_Unified": 1296
+      }
+    },
+    "Hull / clipped wing R": {
+      "group": "Hull_R",
+      "triangles": 1316,
+      "roles": {
+        "Hull_Unified": 1316
+      }
+    },
+    "Hull / cockpit coaming L": {
+      "group": "Hull_L",
+      "triangles": 662,
+      "roles": {
+        "Hull_Unified": 662
+      }
+    },
+    "Hull / cockpit coaming R": {
+      "group": "Hull_R",
+      "triangles": 662,
+      "roles": {
+        "Hull_Unified": 662
+      }
+    },
+    "Hull / nose crown": {
+      "group": "Hull_Center",
+      "triangles": 1304,
+      "roles": {
+        "Hull_Unified": 1304
+      }
+    },
+    "Hull / original pointed forebody": {
+      "group": "Hull_Center",
+      "triangles": 468,
+      "roles": {
+        "Hull_Unified": 468
+      }
+    },
+    "Hull / swept root and fork L": {
+      "group": "Hull_L",
+      "triangles": 1487,
+      "roles": {
+        "Hull_Unified": 1487
+      }
+    },
+    "Hull / swept root and fork R": {
+      "group": "Hull_R",
+      "triangles": 1497,
+      "roles": {
+        "Hull_Unified": 1497
+      }
+    },
+    "Hull / tapering center spine": {
+      "group": "Hull_Center",
+      "triangles": 247,
+      "roles": {
+        "Hull_Unified": 247
+      }
+    },
+    "Hull / transverse root spar L": {
+      "group": "Hull_L",
+      "triangles": 323,
+      "roles": {
+        "Hull_Unified": 323
+      }
+    },
+    "Hull / transverse root spar R": {
+      "group": "Hull_R",
+      "triangles": 320,
+      "roles": {
+        "Hull_Unified": 320
+      }
+    },
+    "Hull / ventral body and keel neck": {
+      "group": "Hull_Center",
+      "triangles": 964,
+      "roles": {
+        "Hull_Unified": 964
+      }
+    },
+    "Intake / aft scarf L": {
+      "group": "Intake_L",
+      "triangles": 1,
+      "roles": {
+        "Hull_Unified": 1
+      }
+    },
+    "Intake / aft scarf R": {
+      "group": "Intake_R",
+      "triangles": 1,
+      "roles": {
+        "Hull_Unified": 1
+      }
+    },
+    "Intake / deep plenum L": {
+      "group": "Intake_L",
+      "triangles": 16,
+      "roles": {
+        "Hull_Unified": 16
+      }
+    },
+    "Intake / deep plenum R": {
+      "group": "Intake_R",
+      "triangles": 16,
+      "roles": {
+        "Hull_Unified": 16
+      }
+    },
+    "Intake / fore scarf L": {
+      "group": "Intake_L",
+      "triangles": 1,
+      "roles": {
+        "Hull_Unified": 1
+      }
+    },
+    "Intake / fore scarf R": {
+      "group": "Intake_R",
+      "triangles": 1,
+      "roles": {
+        "Hull_Unified": 1
+      }
+    },
+    "Intake / recessed guide L1": {
+      "group": "Intake_L",
+      "triangles": 252,
+      "roles": {
+        "Hull_Unified": 252
+      }
+    },
+    "Intake / recessed guide L2": {
+      "group": "Intake_L",
+      "triangles": 220,
+      "roles": {
+        "Hull_Unified": 220
+      }
+    },
+    "Intake / recessed guide R1": {
+      "group": "Intake_R",
+      "triangles": 252,
+      "roles": {
+        "Hull_Unified": 252
+      }
+    },
+    "Intake / recessed guide R2": {
+      "group": "Intake_R",
+      "triangles": 220,
+      "roles": {
+        "Hull_Unified": 220
+      }
+    },
+    "Intake / rolled and recessed lip L": {
+      "group": "Intake_L",
+      "triangles": 162,
+      "roles": {
+        "Hull_Unified": 162
+      }
+    },
+    "Intake / rolled and recessed lip R": {
+      "group": "Intake_R",
+      "triangles": 162,
+      "roles": {
+        "Hull_Unified": 162
+      }
+    },
+    "Intake / shoulder return L0": {
+      "group": "Intake_L",
+      "triangles": 100,
+      "roles": {
+        "Hull_Unified": 100
+      }
+    },
+    "Intake / shoulder return L1": {
+      "group": "Intake_L",
+      "triangles": 100,
+      "roles": {
+        "Hull_Unified": 100
+      }
+    },
+    "Intake / shoulder return R0": {
+      "group": "Intake_R",
+      "triangles": 100,
+      "roles": {
+        "Hull_Unified": 100
+      }
+    },
+    "Intake / shoulder return R1": {
+      "group": "Intake_R",
+      "triangles": 100,
+      "roles": {
+        "Hull_Unified": 100
+      }
+    },
+    "Keel/Draw housing": {
+      "group": "Keel",
+      "triangles": 1882,
+      "roles": {
+        "Keel_Emitter_Housing": 1882
+      }
+    },
+    "Keel/Emitter cut": {
+      "group": "Keel",
+      "triangles": 14,
+      "roles": {
+        "Ribbon_Emitter": 14
+      }
+    },
+    "Keel/port cooling web 1": {
+      "group": "Keel",
+      "triangles": 141,
+      "roles": {
+        "Keel_Emitter_Housing": 141
+      }
+    },
+    "Keel/port cooling web 2": {
+      "group": "Keel",
+      "triangles": 81,
+      "roles": {
+        "Keel_Emitter_Housing": 81
+      }
+    },
+    "Keel/starboard cooling web 1": {
+      "group": "Keel",
+      "triangles": 133,
+      "roles": {
+        "Keel_Emitter_Housing": 133
+      }
+    },
+    "Keel/starboard cooling web 2": {
+      "group": "Keel",
+      "triangles": 81,
+      "roles": {
+        "Keel_Emitter_Housing": 81
+      }
+    },
+    "Laser / central lens L": {
+      "group": "Laser_L",
+      "triangles": 140,
+      "roles": {
+        "Hull_Unified": 140
+      }
+    },
+    "Laser / central lens R": {
+      "group": "Laser_R",
+      "triangles": 140,
+      "roles": {
+        "Hull_Unified": 140
+      }
+    },
+    "Laser / dark optic L": {
+      "group": "Laser_L",
+      "triangles": 199,
+      "roles": {
+        "Hull_Unified": 199
+      }
+    },
+    "Laser / dark optic R": {
+      "group": "Laser_R",
+      "triangles": 200,
+      "roles": {
+        "Hull_Unified": 200
+      }
+    },
+    "Laser / open optical yoke L": {
+      "group": "Laser_L",
+      "triangles": 1986,
+      "roles": {
+        "Hull_Unified": 1986
+      }
+    },
+    "Laser / open optical yoke R": {
+      "group": "Laser_R",
+      "triangles": 1987,
+      "roles": {
+        "Hull_Unified": 1987
+      }
+    },
+    "Laser / recessed aperture L": {
+      "group": "Laser_L",
+      "triangles": 1394,
+      "roles": {
+        "Hull_Unified": 1266,
+        "Weapon_Aperture_L": 128
+      }
+    },
+    "Laser / recessed aperture R": {
+      "group": "Laser_R",
+      "triangles": 1393,
+      "roles": {
+        "Hull_Unified": 1265,
+        "Weapon_Aperture_R": 128
+      }
+    },
+    "Laser / traverse collar L": {
+      "group": "Laser_L",
+      "triangles": 1400,
+      "roles": {
+        "Hull_Unified": 1400
+      }
+    },
+    "Laser / traverse collar R": {
+      "group": "Laser_R",
+      "triangles": 1401,
+      "roles": {
+        "Hull_Unified": 1401
+      }
+    },
+    "Lines/Flight screen L": {
+      "group": "Lines_L",
+      "triangles": 75,
+      "roles": {
+        "Permanent_Wing_L": 75
+      }
+    },
+    "Lines/Flight screen R": {
+      "group": "Lines_R",
+      "triangles": 83,
+      "roles": {
+        "Permanent_Wing_R": 83
+      }
+    },
+    "Lines/Fork return L": {
+      "group": "Lines_L",
+      "triangles": 51,
+      "roles": {
+        "Permanent_Wing_L": 51
+      }
+    },
+    "Lines/Fork return R": {
+      "group": "Lines_R",
+      "triangles": 51,
+      "roles": {
+        "Permanent_Wing_R": 51
+      }
+    },
+    "Lines/Nose chine L": {
+      "group": "Lines_L",
+      "triangles": 28,
+      "roles": {
+        "Permanent_Wing_L": 28
+      }
+    },
+    "Lines/Nose chine R": {
+      "group": "Lines_R",
+      "triangles": 25,
+      "roles": {
+        "Permanent_Wing_R": 25
+      }
+    },
+    "Lines/Shoulder crest L": {
+      "group": "Lines_L",
+      "triangles": 956,
+      "roles": {
+        "Hull_Unified": 720,
+        "Permanent_Wing_L": 236
+      }
+    },
+    "Lines/Shoulder crest R": {
+      "group": "Lines_R",
+      "triangles": 956,
+      "roles": {
+        "Hull_Unified": 720,
+        "Permanent_Wing_R": 236
+      }
+    },
+    "Lines/Wing chine L": {
+      "group": "Lines_L",
+      "triangles": 1936,
+      "roles": {
+        "Hull_Unified": 968,
+        "Permanent_Wing_L": 968
+      },
+      "backfacing_normal_corners": 1
+    },
+    "Lines/Wing chine R": {
+      "group": "Lines_R",
+      "triangles": 1936,
+      "roles": {
+        "Hull_Unified": 968,
+        "Permanent_Wing_R": 968
+      },
+      "backfacing_normal_corners": 1
+    },
+    "Lines/Wing return L": {
+      "group": "Lines_L",
+      "triangles": 43,
+      "roles": {
+        "Permanent_Wing_L": 43
+      }
+    },
+    "Lines/Wing return R": {
+      "group": "Lines_R",
+      "triangles": 47,
+      "roles": {
+        "Permanent_Wing_R": 47
+      }
+    },
+    "Missile / stowed light dart L": {
+      "group": "Missile_L",
+      "triangles": 860,
+      "roles": {
+        "Hull_Unified": 742,
+        "Permanent_Wing_L": 48,
+        "Permanent_Core": 70
+      }
+    },
+    "Missile / stowed light dart R": {
+      "group": "Missile_R",
+      "triangles": 860,
+      "roles": {
+        "Hull_Unified": 742,
+        "Permanent_Wing_R": 48,
+        "Permanent_Core": 70
+      }
+    },
+    "Missile / trimmed vane L1": {
+      "group": "Missile_L",
+      "triangles": 108,
+      "roles": {
+        "Hull_Unified": 108
+      }
+    },
+    "Missile / trimmed vane L2": {
+      "group": "Missile_L",
+      "triangles": 108,
+      "roles": {
+        "Hull_Unified": 108
+      }
+    },
+    "Missile / trimmed vane L3": {
+      "group": "Missile_L",
+      "triangles": 108,
+      "roles": {
+        "Hull_Unified": 108
+      }
+    },
+    "Missile / trimmed vane R1": {
+      "group": "Missile_R",
+      "triangles": 108,
+      "roles": {
+        "Hull_Unified": 108
+      }
+    },
+    "Missile / trimmed vane R2": {
+      "group": "Missile_R",
+      "triangles": 108,
+      "roles": {
+        "Hull_Unified": 108
+      }
+    },
+    "Missile / trimmed vane R3": {
+      "group": "Missile_R",
+      "triangles": 108,
+      "roles": {
+        "Hull_Unified": 108
+      }
+    },
+    "Service / latch L0": {
+      "group": "Service_L",
+      "triangles": 10,
+      "roles": {
+        "Hull_Unified": 10
+      }
+    },
+    "Service / latch L1": {
+      "group": "Service_L",
+      "triangles": 10,
+      "roles": {
+        "Hull_Unified": 10
+      }
+    },
+    "Service / latch R0": {
+      "group": "Service_R",
+      "triangles": 10,
+      "roles": {
+        "Hull_Unified": 10
+      }
+    },
+    "Service / latch R1": {
+      "group": "Service_R",
+      "triangles": 10,
+      "roles": {
+        "Hull_Unified": 10
+      }
+    },
+    "Service / latch slot L0": {
+      "group": "Service_L",
+      "triangles": 2,
+      "roles": {
+        "Hull_Unified": 2
+      }
+    },
+    "Service / latch slot L1": {
+      "group": "Service_L",
+      "triangles": 2,
+      "roles": {
+        "Hull_Unified": 2
+      }
+    },
+    "Service / latch slot R0": {
+      "group": "Service_R",
+      "triangles": 2,
+      "roles": {
+        "Hull_Unified": 2
+      }
+    },
+    "Service / latch slot R1": {
+      "group": "Service_R",
+      "triangles": 2,
+      "roles": {
+        "Hull_Unified": 2
+      }
+    },
+    "Shield cut 1": {
+      "group": "Shield_1",
+      "triangles": 36,
+      "roles": {
+        "Shield_Armor": 36
+      }
+    },
+    "Shield cut 2": {
+      "group": "Shield_2",
+      "triangles": 44,
+      "roles": {
+        "Shield_Armor": 44
+      }
+    },
+    "Shield cut 3": {
+      "group": "Shield_3",
+      "triangles": 44,
+      "roles": {
+        "Shield_Armor": 44
+      }
+    },
+    "Shield integral bevel 1": {
+      "group": "Shield_1",
+      "triangles": 44,
+      "roles": {
+        "Shield_Armor": 44
+      }
+    },
+    "Shield integral bevel 2": {
+      "group": "Shield_2",
+      "triangles": 89,
+      "roles": {
+        "Shield_Armor": 89
+      }
+    },
+    "Shield integral bevel 3": {
+      "group": "Shield_3",
+      "triangles": 84,
+      "roles": {
+        "Shield_Armor": 84
+      }
+    },
+    "Shield_Segment_1": {
+      "group": "Shield_1",
+      "triangles": 16,
+      "roles": {
+        "Shield_Segment_1": 16
+      }
+    },
+    "Shield_Segment_2": {
+      "group": "Shield_2",
+      "triangles": 20,
+      "roles": {
+        "Shield_Segment_2": 20
+      }
+    },
+    "Shield_Segment_3": {
+      "group": "Shield_3",
+      "triangles": 20,
+      "roles": {
+        "Shield_Segment_3": 20
+      }
+    },
+    "Station / cockpit tub": {
+      "group": "Station",
+      "triangles": 915,
+      "roles": {
+        "Hull_Unified": 915
+      }
+    },
+    "Station / control L": {
+      "group": "Station",
+      "triangles": 500,
+      "roles": {
+        "Hull_Unified": 500
+      }
+    },
+    "Station / control R": {
+      "group": "Station",
+      "triangles": 500,
+      "roles": {
+        "Hull_Unified": 500
+      }
+    },
+    "Station / glass sill L": {
+      "group": "Station",
+      "triangles": 1240,
+      "roles": {
+        "Hull_Unified": 1240
+      }
+    },
+    "Station / glass sill R": {
+      "group": "Station",
+      "triangles": 1126,
+      "roles": {
+        "Hull_Unified": 1126
+      }
+    },
+    "Station / instrument shelf": {
+      "group": "Station",
+      "triangles": 540,
+      "roles": {
+        "Hull_Unified": 540
+      }
+    },
+    "Station / seat pan": {
+      "group": "Station",
+      "triangles": 393,
+      "roles": {
+        "Hull_Unified": 393
+      }
+    },
+    "Station / smoked flight screen": {
+      "group": "Station",
+      "triangles": 3381,
+      "roles": {
+        "Hull_Unified": 3381
+      }
+    },
+    "Station / supported seat back": {
+      "group": "Station",
+      "triangles": 616,
+      "roles": {
+        "Hull_Unified": 616
+      }
+    },
+    "Weapon / stow shoe L": {
+      "group": "Weapon_L",
+      "triangles": 252,
+      "roles": {
+        "Hull_Unified": 252
+      }
+    },
+    "Weapon / stow shoe R": {
+      "group": "Weapon_R",
+      "triangles": 252,
+      "roles": {
+        "Hull_Unified": 252
+      }
+    },
+    "Weapon / ventral shoulder saddle L": {
+      "group": "Weapon_L",
+      "triangles": 1861,
+      "roles": {
+        "Hull_Unified": 1861
+      }
+    },
+    "Weapon / ventral shoulder saddle R": {
+      "group": "Weapon_R",
+      "triangles": 1847,
+      "roles": {
+        "Hull_Unified": 1847
+      }
+    }
+  },
+  "new_trace_rows": [
+    "Contour_Drive_L",
+    "Contour_Drive_R",
+    "Contour_Engine_L",
+    "Contour_Engine_R",
+    "Contour_Hull_Center",
+    "Contour_Hull_L",
+    "Contour_Hull_R",
+    "Contour_Intake_L",
+    "Contour_Intake_R",
+    "Contour_Keel",
+    "Contour_Laser_L",
+    "Contour_Laser_R",
+    "Contour_Lines_L",
+    "Contour_Lines_R",
+    "Contour_Missile_L",
+    "Contour_Missile_R",
+    "Contour_Service_L",
+    "Contour_Service_R",
+    "Contour_Shield_1",
+    "Contour_Shield_2",
+    "Contour_Shield_3",
+    "Contour_Station",
+    "Contour_Weapon_L",
+    "Contour_Weapon_R"
+  ]
+}

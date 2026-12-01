@@ -1,0 +1,606 @@
+{
+  "meshes": {
+    "Drive_Light_L": {
+      "vertices": 33,
+      "triangles": 40,
+      "materials": [
+        "Systems_Shield_and_drive_core_placement_Light"
+      ],
+      "minimum_normal_agreement": 0.957954,
+      "max_normal_encoding_error_deg": 0.0165,
+      "authored_normal_error_p99_deg": 0.0165,
+      "authored_normal_error_max_deg": 0.0165
+    },
+    "Drive_Light_R": {
+      "vertices": 39,
+      "triangles": 52,
+      "materials": [
+        "Systems_Shield_and_drive_core_placement_Light"
+      ],
+      "minimum_normal_agreement": 0.957932,
+      "max_normal_encoding_error_deg": 0.0189,
+      "authored_normal_error_p99_deg": 0.0189,
+      "authored_normal_error_max_deg": 0.0189
+    },
+    "Hull_Unified": {
+      "vertices": 37471,
+      "triangles": 59640,
+      "materials": [
+        "Hull_Hull_Light",
+        "Hull_Secondary_facet_Text",
+        "Hull_Inset_Void",
+        "Hull_Chamfer_Edge",
+        "Hull_Shield_carrier_Structure",
+        "Hull_Engine_Glazing",
+        "Hull_Flight_Glazing",
+        "Hull_Muted",
+        "Hull_Panel",
+        "Hull_Titanium"
+      ],
+      "minimum_normal_agreement": 0.001069,
+      "max_normal_encoding_error_deg": 0.6612,
+      "authored_normal_error_p99_deg": 0.0177,
+      "authored_normal_error_max_deg": 20.0109
+    },
+    "Keel_Emitter_Housing": {
+      "vertices": 1483,
+      "triangles": 2318,
+      "materials": [
+        "Hull_Inset_Void",
+        "Hull_Shield_carrier_Structure",
+        "Hull_Chamfer_Edge",
+        "Hull_Muted",
+        "Hull_Panel"
+      ],
+      "minimum_normal_agreement": 0.187732,
+      "max_normal_encoding_error_deg": 0.3656,
+      "authored_normal_error_p99_deg": 0.0171,
+      "authored_normal_error_max_deg": 0.3656
+    },
+    "Permanent_Core": {
+      "vertices": 96,
+      "triangles": 140,
+      "materials": [
+        "Systems_Shield_and_drive_core_placement_Light"
+      ],
+      "minimum_normal_agreement": 1.0,
+      "max_normal_encoding_error_deg": 0.0189,
+      "authored_normal_error_p99_deg": 0.0173,
+      "authored_normal_error_max_deg": 0.0189
+    },
+    "Permanent_Wing_L": {
+      "vertices": 1256,
+      "triangles": 1665,
+      "materials": [
+        "Systems_Contour_Cyan"
+      ],
+      "minimum_normal_agreement": 0.327177,
+      "max_normal_encoding_error_deg": 0.5023,
+      "authored_normal_error_p99_deg": 0.0174,
+      "authored_normal_error_max_deg": 0.5023
+    },
+    "Permanent_Wing_R": {
+      "vertices": 1264,
+      "triangles": 1674,
+      "materials": [
+        "Systems_Contour_Cyan"
+      ],
+      "minimum_normal_agreement": 0.327177,
+      "max_normal_encoding_error_deg": 0.3469,
+      "authored_normal_error_p99_deg": 0.0166,
+      "authored_normal_error_max_deg": 0.3469
+    },
+    "Ribbon_Emitter": {
+      "vertices": 16,
+      "triangles": 14,
+      "materials": [
+        "Systems_Permanent_light_placement_Cyan"
+      ],
+      "minimum_normal_agreement": 1.0,
+      "max_normal_encoding_error_deg": 0.0104,
+      "authored_normal_error_p99_deg": 0.0104,
+      "authored_normal_error_max_deg": 0.0104
+    },
+    "Shield_Armor": {
+      "vertices": 317,
+      "triangles": 341,
+      "materials": [
+        "Hull_Shield_carrier_Structure",
+        "Hull_Panel"
+      ],
+      "minimum_normal_agreement": 0.998737,
+      "max_normal_encoding_error_deg": 0.0177,
+      "authored_normal_error_p99_deg": 0.0158,
+      "authored_normal_error_max_deg": 0.0177
+    },
+    "Shield_Segment_1": {
+      "vertices": 18,
+      "triangles": 16,
+      "materials": [
+        "Systems_Permanent_light_placement_Cyan"
+      ],
+      "minimum_normal_agreement": 1.0,
+      "max_normal_encoding_error_deg": 0.0125,
+      "authored_normal_error_p99_deg": 0.0125,
+      "authored_normal_error_max_deg": 0.0125
+    },
+    "Shield_Segment_2": {
+      "vertices": 22,
+      "triangles": 20,
+      "materials": [
+        "Systems_Permanent_light_placement_Cyan"
+      ],
+      "minimum_normal_agreement": 1.0,
+      "max_normal_encoding_error_deg": 0.0176,
+      "authored_normal_error_p99_deg": 0.0176,
+      "authored_normal_error_max_deg": 0.0176
+    },
+    "Shield_Segment_3": {
+      "vertices": 22,
+      "triangles": 20,
+      "materials": [
+        "Systems_Permanent_light_placement_Cyan"
+      ],
+      "minimum_normal_agreement": 1.0,
+      "max_normal_encoding_error_deg": 0.0176,
+      "authored_normal_error_p99_deg": 0.0176,
+      "authored_normal_error_max_deg": 0.0176
+    },
+    "Weapon_Aperture_L": {
+      "vertices": 94,
+      "triangles": 128,
+      "materials": [
+        "Systems_Contour_Cyan"
+      ],
+      "minimum_normal_agreement": 0.930836,
+      "max_normal_encoding_error_deg": 0.0194,
+      "authored_normal_error_p99_deg": 0.0194,
+      "authored_normal_error_max_deg": 0.0194
+    },
+    "Weapon_Aperture_R": {
+      "vertices": 94,
+      "triangles": 128,
+      "materials": [
+        "Systems_Contour_Cyan"
+      ],
+      "minimum_normal_agreement": 0.930821,
+      "max_normal_encoding_error_deg": 0.0255,
+      "authored_normal_error_p99_deg": 0.0228,
+      "authored_normal_error_max_deg": 0.0255
+    },
+    "Wingtip_Port_L": {
+      "vertices": 201,
+      "triangles": 332,
+      "materials": [
+        "Hull_Secondary_facet_Text",
+        "Hull_Hull_Light",
+        "Hull_Shield_carrier_Structure",
+        "Hull_Inset_Void",
+        "Hull_Titanium"
+      ],
+      "minimum_normal_agreement": 0.781702,
+      "max_normal_encoding_error_deg": 0.0198,
+      "authored_normal_error_p99_deg": 0.0181,
+      "authored_normal_error_max_deg": 0.0198
+    },
+    "Wingtip_Port_R": {
+      "vertices": 195,
+      "triangles": 320,
+      "materials": [
+        "Hull_Secondary_facet_Text",
+        "Hull_Hull_Light",
+        "Hull_Shield_carrier_Structure",
+        "Hull_Inset_Void",
+        "Hull_Titanium"
+      ],
+      "minimum_normal_agreement": 0.781654,
+      "max_normal_encoding_error_deg": 0.0218,
+      "authored_normal_error_p99_deg": 0.0183,
+      "authored_normal_error_max_deg": 0.0218
+    },
+    "Interior_Chassis": {
+      "vertices": 1054,
+      "triangles": 2067,
+      "materials": [
+        "Interior_Interior_supports_Edge",
+        "Interior_Interior_frame_Structure",
+        "Interior_Interior_machinery_Text"
+      ],
+      "minimum_normal_agreement": 0.999932,
+      "max_normal_encoding_error_deg": 0.0256,
+      "authored_normal_error_p99_deg": 0.0169,
+      "authored_normal_error_max_deg": 0.0256
+    },
+    "Interior_Cockpit": {
+      "vertices": 1111,
+      "triangles": 2144,
+      "materials": [
+        "Interior_Interior_seat_and_cavities_Void",
+        "Interior_Interior_machinery_Text",
+        "Interior_Interior_supports_Edge",
+        "Interior_Interior_controls_Light",
+        "Interior_Interior_frame_Structure",
+        "Interior_Interior_circuits_Cyan"
+      ],
+      "minimum_normal_agreement": 0.985059,
+      "max_normal_encoding_error_deg": 0.0236,
+      "authored_normal_error_p99_deg": 0.0152,
+      "authored_normal_error_max_deg": 0.0236
+    },
+    "Interior_Engine_L": {
+      "vertices": 900,
+      "triangles": 1796,
+      "materials": [
+        "Interior_Interior_machinery_Text",
+        "Interior_Interior_frame_Structure",
+        "Interior_Interior_supports_Edge",
+        "Interior_Interior_circuits_Cyan"
+      ],
+      "minimum_normal_agreement": 0.941554,
+      "max_normal_encoding_error_deg": 0.0193,
+      "authored_normal_error_p99_deg": 0.0159,
+      "authored_normal_error_max_deg": 0.0193
+    },
+    "Interior_Engine_R": {
+      "vertices": 900,
+      "triangles": 1796,
+      "materials": [
+        "Interior_Interior_machinery_Text",
+        "Interior_Interior_frame_Structure",
+        "Interior_Interior_supports_Edge",
+        "Interior_Interior_circuits_Cyan"
+      ],
+      "minimum_normal_agreement": 0.941554,
+      "max_normal_encoding_error_deg": 0.0182,
+      "authored_normal_error_p99_deg": 0.0146,
+      "authored_normal_error_max_deg": 0.0182
+    },
+    "Interior_Services": {
+      "vertices": 420,
+      "triangles": 812,
+      "materials": [
+        "Interior_Interior_circuits_Cyan",
+        "Interior_Interior_supports_Edge"
+      ],
+      "minimum_normal_agreement": 0.999915,
+      "max_normal_encoding_error_deg": 0.0201,
+      "authored_normal_error_p99_deg": 0.0144,
+      "authored_normal_error_max_deg": 0.0201
+    },
+    "Interior_Spar_L": {
+      "vertices": 1457,
+      "triangles": 3000,
+      "materials": [
+        "Interior_Interior_machinery_Text",
+        "Interior_Interior_supports_Edge"
+      ],
+      "minimum_normal_agreement": 0.968327,
+      "max_normal_encoding_error_deg": 0.0275,
+      "authored_normal_error_p99_deg": 0.0191,
+      "authored_normal_error_max_deg": 0.0275
+    },
+    "Interior_Spar_R": {
+      "vertices": 1462,
+      "triangles": 2989,
+      "materials": [
+        "Interior_Interior_machinery_Text",
+        "Interior_Interior_supports_Edge"
+      ],
+      "minimum_normal_agreement": 0.958159,
+      "max_normal_encoding_error_deg": 0.0258,
+      "authored_normal_error_p99_deg": 0.0186,
+      "authored_normal_error_max_deg": 0.0258
+    },
+    "Construction_Traces": {
+      "vertices": 35224,
+      "triangles": 63696,
+      "materials": [
+        "Construction_Cyan"
+      ],
+      "minimum_normal_agreement": 0.999947,
+      "max_normal_encoding_error_deg": 0.0272,
+      "authored_normal_error_p99_deg": 0.0163,
+      "authored_normal_error_max_deg": 0.0272
+    }
+  },
+  "source_sha256": "9cf6a62bd3d410cedf6fe2d01bf88874b22ea4161db6362e8cce224d85788352",
+  "trace_count": 115,
+  "inherited_trace_times": 91,
+  "original_interior_groups": 7,
+  "source_mesh_count": 112,
+  "source_triangles": 66848,
+  "hull_arrival_byte_identical": true,
+  "normal_repairs": {
+    "Wingtip_Port_L": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Wingtip_Port_R": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Drive_Light_L": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Drive_Light_R": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Hull_Unified": {
+      "backfacing_corners": 2,
+      "max_correction_degrees": 20.0106
+    },
+    "Permanent_Wing_L": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Permanent_Wing_R": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Keel_Emitter_Housing": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Ribbon_Emitter": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Weapon_Aperture_L": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Weapon_Aperture_R": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Permanent_Core": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Shield_Armor": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Shield_Segment_1": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Shield_Segment_2": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Shield_Segment_3": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Interior_Chassis": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Interior_Engine_L": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Interior_Spar_L": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Interior_Services": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Interior_Engine_R": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Interior_Spar_R": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Interior_Cockpit": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    },
+    "Construction_Traces": {
+      "backfacing_corners": 0,
+      "max_correction_degrees": 0
+    }
+  },
+  "fbx_identity": {
+    "PlayerLightJet.fbx": {
+      "stable_models": 25,
+      "original_geometry_names_and_ids": {
+        "Wingtip_Port_L": "Wingtip_Port_L.001",
+        "Wingtip_Port_R": "Wingtip_Port_R.001",
+        "Drive_Light_L": "Drive_Light_L.001",
+        "Drive_Light_R": "Drive_Light_R.001",
+        "Hull_Unified": "Hull_Unified.001",
+        "Permanent_Wing_L": "Permanent_Wing_L.001",
+        "Permanent_Wing_R": "Permanent_Wing_R.001",
+        "Keel_Emitter_Housing": "Keel_Emitter_Housing.001",
+        "Ribbon_Emitter": "Ribbon_Emitter.001",
+        "Weapon_Aperture_L": "Weapon_Aperture_L.001",
+        "Weapon_Aperture_R": "Weapon_Aperture_R.001",
+        "Permanent_Core": "Permanent_Core.001",
+        "Shield_Armor": "Shield_Armor.001",
+        "Shield_Segment_1": "Shield_Segment_1.001",
+        "Shield_Segment_2": "Shield_Segment_2.001",
+        "Shield_Segment_3": "Shield_Segment_3.001"
+      },
+      "verified_shared_source_material_ids": [
+        "Hull_Chamfer_Edge",
+        "Hull_Engine_Glazing",
+        "Hull_Flight_Glazing",
+        "Hull_Hull_Light",
+        "Hull_Inset_Void",
+        "Hull_Muted",
+        "Hull_Panel",
+        "Hull_Secondary_facet_Text",
+        "Hull_Shield_carrier_Structure",
+        "Hull_Titanium",
+        "Systems_Contour_Cyan",
+        "Systems_Permanent_light_placement_Cyan",
+        "Systems_Shield_and_drive_core_placement_Light"
+      ]
+    },
+    "PlayerLightJet_Interior.fbx": {
+      "stable_models": 8,
+      "original_geometry_names_and_ids": {
+        "Interior_Chassis": "Interior_Chassis.001",
+        "Interior_Engine_L": "Interior_Engine_L.001",
+        "Interior_Spar_L": "Interior_Spar_L.001",
+        "Interior_Services": "Interior_Services.001",
+        "Interior_Engine_R": "Interior_Engine_R.001",
+        "Interior_Spar_R": "Interior_Spar_R.001",
+        "Interior_Cockpit": "Interior_Cockpit.001"
+      },
+      "verified_shared_source_material_ids": [
+        "Interior_Interior_circuits_Cyan",
+        "Interior_Interior_controls_Light",
+        "Interior_Interior_frame_Structure",
+        "Interior_Interior_machinery_Text",
+        "Interior_Interior_seat_and_cavities_Void",
+        "Interior_Interior_supports_Edge"
+      ]
+    },
+    "PlayerLightJet_Construction.fbx": {
+      "stable_models": 2,
+      "original_geometry_names_and_ids": {
+        "Construction_Traces": "Construction_Traces runtime.001"
+      },
+      "verified_shared_source_material_ids": [
+        "Construction_Cyan"
+      ]
+    }
+  },
+  "physical_interfaces": {
+    "Exhaust_L": {
+      "center_offset_m": 9.313225746154785e-10,
+      "opening_flange_span_xz_m": [
+        0.26399993896484375,
+        0.085999995470047
+      ]
+    },
+    "Muzzle_L": {
+      "center_offset_m": 0.00038945706910453737,
+      "opening_flange_span_xz_m": [
+        0.14276468753814697,
+        0.11865304410457611
+      ]
+    },
+    "Exhaust_R": {
+      "center_offset_m": 9.313225746154785e-10,
+      "opening_flange_span_xz_m": [
+        0.26399993896484375,
+        0.085999995470047
+      ]
+    },
+    "Muzzle_R": {
+      "center_offset_m": 0.00038945706910453737,
+      "opening_flange_span_xz_m": [
+        0.14276468753814697,
+        0.11865304410457611
+      ]
+    },
+    "Ribbon_Seam": {
+      "mesh_height_stations": 8,
+      "max_fore_aft_deviation_m": 0.010307669639587402,
+      "runtime_band_thickness_m": 0.09200000102072954,
+      "visible_cut_width_m": 0.09567999839782715
+    },
+    "Interior_Engine_L": {
+      "spindle_to_jacket_vertex_sample_mm": 28.928,
+      "jacket_to_rotor": {
+        "crossing_triangles": 0,
+        "sampled_clearance_mm": 5.641
+      },
+      "rotor_to_spindle": {
+        "crossing_triangles": 0,
+        "sampled_clearance_mm": 5.688
+      },
+      "jacket_to_shoulder_vent_floor": {
+        "crossing_triangles": 0,
+        "sampled_clearance_mm": 268.432
+      },
+      "feed_duct_to_vent_floor": {
+        "crossing_triangles": 0,
+        "sampled_clearance_mm": 36.426
+      }
+    },
+    "Interior_Engine_R": {
+      "spindle_to_jacket_vertex_sample_mm": 28.928,
+      "jacket_to_rotor": {
+        "crossing_triangles": 0,
+        "sampled_clearance_mm": 5.641
+      },
+      "rotor_to_spindle": {
+        "crossing_triangles": 0,
+        "sampled_clearance_mm": 5.688
+      },
+      "jacket_to_shoulder_vent_floor": {
+        "crossing_triangles": 0,
+        "sampled_clearance_mm": 268.432
+      },
+      "feed_duct_to_vent_floor": {
+        "crossing_triangles": 0,
+        "sampled_clearance_mm": 36.426
+      }
+    }
+  },
+  "passed": true,
+  "unity_socket_positions": {
+    "Muzzle_L": [
+      -0.75,
+      0.0,
+      1.100000023841858
+    ],
+    "Muzzle_R": [
+      0.75,
+      0.0,
+      1.100000023841858
+    ],
+    "Exhaust_L": [
+      -1.878999948501587,
+      0.004999999888241291,
+      -1.5579999685287476
+    ],
+    "Exhaust_R": [
+      1.878999948501587,
+      0.004999999888241291,
+      -1.5579999685287476
+    ],
+    "Ribbon_Seam_Upper": [
+      0.0,
+      0.1599999964237213,
+      -1.190000057220459
+    ],
+    "Ribbon_Seam_Bend": [
+      0.0,
+      -0.10000000149011612,
+      -1.149999976158142
+    ],
+    "Ribbon_Seam_Lower": [
+      0.0,
+      -0.4699999988079071,
+      -0.7699999809265137
+    ],
+    "Ribbon_Seam_Side": [
+      0.04600000008940697,
+      0.1599999964237213,
+      -1.190000057220459
+    ]
+  },
+  "files": {
+    "HullArrival.exr": "f1ff7426177daea9e6b5213d3984a8597ab7a707a9914caca95b73f2bded9729",
+    "material-bindings.json": "dbc6d7c468080870bf91747fca9d65714ba6ee854ba7c0b0a2bcd88a211b13b7",
+    "package-manifest.json": "e6acdbd5b937fd38544c7657178927661e4817be9d8d04586d1e0f3df208de00",
+    "PlayerLightJet.fbx": "d57f9be04f686fb4ba62f4a3ddc30dfdfa157558cb23403c4780cda1c225a12a",
+    "PlayerLightJet_Construction.fbx": "653c4a2a344cd6d51c528291e912d0b93bdb6830555d0f9b48dd2c146d565c2b",
+    "PlayerLightJet_Interior.fbx": "723927c07c1b41f9eb0a8d8c240b15d1f4f852e929a8e605d771712ebdd7881f",
+    "PlayerLightJetGlazing.shader": "c289889efd4c427ca6784dd5ccb534b80c64fac52b0fdeb923cc2598ab58d0ec",
+    "timeline.json": "0b6d5affe51f24b4cce1435ed696cdadd9f2213fbb3feb7f58154bdc2aa55a2a",
+    "TraceTimeline.exr": "773efae804e5bedc9aeaf8463c30bafb369793a591a15b4eacde2f94bea83131"
+  }
+}
