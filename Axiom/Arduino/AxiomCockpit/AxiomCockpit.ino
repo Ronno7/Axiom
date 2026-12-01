@@ -4,10 +4,12 @@
 // Accepts LCD rows:               LT,<row>,<text>*HH
 // Accepts rumble:                 RM,<level 0-255>,<ms>*HH   ms = 0 sets the steady level; ms > 0 is a pulse
 // Accepts the EMP dome's lamp:    LA,<0 off | 1 on | 2 blink>*HH
+// Accepts the panel lights:       LI,<16 codes>*HH   . off, C Cyan, L Light, E Ember, one per module in wiring order
 // HH is the XOR of every character before '*', as two hex digits.
 //
 // The steady rumble stops RUMBLE_HOLD_MS after the last RM command, so the game resends it while it runs and
-// a crashed or closed game never leaves the motor on. The light string on D6 only runs a standby test so far.
+// a crashed or closed game never leaves the motor on. The light string on D6 shows the game's LI frame while the game
+// runs, and a standby test otherwise.
 
 #include <Wire.h>
 #include <Adafruit_NeoPixel.h>  // Library Manager: "Adafruit NeoPixel"
@@ -93,6 +95,9 @@ uint8_t commandLength = 0;
 uint8_t rumbleSteady = 0, rumblePulse = 0, rumbleShown = 0;
 unsigned long rumbleSteadyAt = 0, rumblePulseUntil = 0;
 uint8_t lampMode = 0;            // set by LA while the game runs; standby keeps the lamp lit
+const uint8_t GAME_LIGHTS = 16;  // the panel's modules: throttle bar 1-8, LINK SLOW FAST PROX EMP 9-13, shield 14-16
+char gameLights[GAME_LIGHTS + 1] = "................";  // set by LI while the game runs
+bool gameLightsChanged = false;
 unsigned long empShowAt = 0;     // standby EMP demo start; 0 = not running
 bool empBoomed = false;
 
@@ -211,6 +216,12 @@ void handleCommand(char *line, unsigned long now) {
     lampMode = a;
   } else if (strncmp(line, "LT,", 3) == 0) {
     handleLcdRow(line + 3);
+  } else if (strncmp(line, "LI,", 3) == 0) {
+    if (strlen(line + 3) != GAME_LIGHTS) return;
+    if (strcmp(gameLights, line + 3) != 0) {
+      strcpy(gameLights, line + 3);
+      gameLightsChanged = true;
+    }
   } else {
     return;
   }
@@ -250,27 +261,42 @@ uint8_t empShowRumble(unsigned long now) {
 // ---- Lights ----
 // Standby test: one dot runs from the input end to the far end in red, then green, then blue, so every module
 // shows each colour once a lap, and a dead module leaves everything after it dark. Pressing EMP plays the demo
-// show instead. While the game runs, the lights are off (no game command yet). Runs just before an AX packet:
-// show() blocks interrupts for ~30 us per module, so it should never overlap the game's commands.
-const uint16_t STEP_OFF = 0xFFFE, STEP_SHOW = 0xFFFD, STEP_NONE = 0xFFFF;
+// show instead. While the game runs, the lights show its LI frame (dark until the first one). Runs just before an
+// AX packet: show() blocks interrupts for ~30 us per module, so it should never overlap the game's commands.
+const uint16_t STEP_GAME = 0xFFFE, STEP_SHOW = 0xFFFD, STEP_NONE = 0xFFFF;
 
 void updateLights(unsigned long now) {
   static uint16_t shownStep = STEP_NONE;
   if (empShowAt && (gameActive || now - empShowAt >= EMP_SHOW_MS)) empShowAt = 0;
   uint16_t step = empShowAt ? STEP_SHOW
-                : gameActive ? STEP_OFF
+                : gameActive ? STEP_GAME
                 : (uint16_t)((now / LIGHT_STEP_MS) % (LIGHT_COUNT * 3U));
-  if (step == shownStep && step != STEP_SHOW) return;
+  if (step == shownStep && step != STEP_SHOW && !(step == STEP_GAME && gameLightsChanged)) return;
   shownStep = step;
   lights.clear();
   if (step == STEP_SHOW) {
     drawEmpShow(now - empShowAt);
-  } else if (step != STEP_OFF) {
+  } else if (step == STEP_GAME) {
+    drawGameLights();
+  } else {
+    memset(gameLights, '.', GAME_LIGHTS);  // a game that starts again begins dark
     static const uint32_t COLOURS[3] = { 0xFF0000, 0x00FF00, 0x0000FF };
     lights.setPixelColor(step % LIGHT_COUNT, COLOURS[step / LIGHT_COUNT]);
   }
   limitLightPower();
   lights.show();
+}
+
+// The game's frame in the palette's colours (Cyan 6FC3DF, Light E6FFFF, Ember FF410D); unknown codes stay dark.
+void drawGameLights() {
+  gameLightsChanged = false;
+  for (uint8_t i = 0; i < GAME_LIGHTS && i < LIGHT_COUNT; i++) {
+    switch (gameLights[i]) {
+      case 'C': lights.setPixelColor(i, 0x6F, 0xC3, 0xDF); break;
+      case 'L': lights.setPixelColor(i, 0xE6, 0xFF, 0xFF); break;
+      case 'E': lights.setPixelColor(i, 0xFF, 0x41, 0x0D); break;
+    }
+  }
 }
 
 // One frame of the EMP demo, t ms after the press, with its sound.

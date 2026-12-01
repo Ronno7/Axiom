@@ -38,6 +38,7 @@ namespace GeometricFlight.Input
     ///   PC → cockpit:          LT,&lt;row 0/1&gt;,&lt;text&gt;*HH   (one LCD row, see FormatLcdRow)
     ///   PC → cockpit:          RM,&lt;level 0-255&gt;,&lt;ms&gt;*HH   (rumble, see FormatRumble)
     ///   PC → cockpit:          LA,&lt;0 off | 1 on | 2 blink&gt;*HH   (EMP dome lamp)
+    ///   PC → cockpit:          LI,&lt;16 colour codes&gt;*HH   (the panel's lights, see FormatLights)
     /// Anything that fails the checksum, field count, or range checks is rejected.
     /// </summary>
     public static class ControllerProtocol
@@ -86,6 +87,27 @@ namespace GeometricFlight.Input
         /// <summary>Cockpit EMP dome lamp. The firmware keeps it lit on standby.</summary>
         public static string FormatLamp(Lamp mode) =>
             Frame(string.Format(CultureInfo.InvariantCulture, "LA,{0}", (int)mode));
+
+        /// <summary>The panel's light string, in wiring order: the throttle bar (1 to 8, front to back), the LINK, SLOW,
+        /// FAST, PROX and EMP windows (9 to 13) and the shield (14 to 16).</summary>
+        public const int PanelLights = 16;
+
+        /// <summary>The colour codes a panel light takes: off, then the palette's Cyan (a normal state), Light (the
+        /// throttle's marker) and Ember (danger).</summary>
+        public const char LightOff = '.', LightCyan = 'C', LightLight = 'L', LightEmber = 'E';
+
+        /// <summary>Every panel light at once, one colour code each. Unknown codes go dark; a short frame is padded.</summary>
+        public static string FormatLights(string codes)
+        {
+            var body = new StringBuilder("LI,", 3 + PanelLights);
+            for (int i = 0; i < PanelLights; i++)
+            {
+                char c = codes != null && i < codes.Length ? codes[i] : LightOff;
+                bool known = c == LightCyan || c == LightLight || c == LightEmber;
+                body.Append(known ? c : LightOff);
+            }
+            return Frame(body.ToString());
+        }
 
         /// <summary>One LCD row. Glyphs (LcdGlyph) are sent as backslash escapes; other characters
         /// outside printable ASCII become '?'. Trailing spaces are dropped: the firmware pads the row.</summary>

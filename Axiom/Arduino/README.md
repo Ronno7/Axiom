@@ -21,7 +21,8 @@ The electronics work on the bench. The throttle is a 100 mm fader, and the laser
 | MENU | Pause. Back in menus |
 | RIBBON | Hold to lay a light ribbon |
 
-Plus a 16×2 LCD the game draws on, a buzzer and rumble.
+Plus a 16×2 LCD and 16 lights the game drives (a throttle bar, the LINK, SLOW, FAST, PROX and EMP warnings and the
+shield), a buzzer and rumble.
 
 ## Wiring
 
@@ -50,6 +51,7 @@ USB serial at 115200 baud. ASCII lines, each ending in an XOR checksum (`*HH`).
 | To cockpit | `LT,row,text*HH` | One LCD row |
 | To cockpit | `RM,level,ms*HH` | Rumble, 0–255 |
 | To cockpit | `LA,mode*HH` | EMP lamp: off, on or blink |
+| To cockpit | `LI,codes*HH` | The 16 panel lights in wiring order: `.` off, `C` Cyan, `L` Light, `E` Ember |
 
 ## Files
 

@@ -19,6 +19,7 @@
 - Enemies off screen get an edge mark with their distance, and V or R3 turns the camera to your target.
 - The cockpit's display names the control each lesson asks for, and on the title asks for MASTER ARM on SAFE, then FIRE to fly.
 - A calm British voice reports shields and flight control online as the entry ends.
+- The cockpit's lights follow the game: a throttle bar beside the lever, the LINK, SLOW, FAST, PROX and EMP warnings, and the shield.
 - The results show your best time and thank you for flying.
 - A run left alone returns to the title, ready for the next pilot.
 - Light ribbons: hold RIBBON to lay a wall of light that derezzes any jet touching it, and skim beside one to charge boost.

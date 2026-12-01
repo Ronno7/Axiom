@@ -26,6 +26,7 @@ namespace GeometricFlight.UI
         private ThrottleInstrument throttle;
         private RunMenus menus;
         private CockpitDisplay cockpit;
+        private CockpitLights panelLights;
         private GuidanceDisplay guidance;
         private CockpitFeel feel;
         private ShieldGauge shieldGauge;
@@ -153,6 +154,7 @@ namespace GeometricFlight.UI
 
             throttle = new ThrottleInstrument(root, flight);
             cockpit = new CockpitDisplay(flow, flight);
+            panelLights = new CockpitLights(flow, flight);
             guidance = GetComponent<GuidanceDisplay>();
             feel = new CockpitFeel(flight);
             hull = flight.GetComponent<ShipHull>();
@@ -217,6 +219,7 @@ namespace GeometricFlight.UI
             {
                 cockpit.Show(throttle.Zone, throttle.Band, throttle.Guidance, proximity, UiScreens.FocusedLabel(screen),
                     guidance != null ? guidance.CardPrompt : null);
+                panelLights.Show(throttle.Zone, throttle.Band, proximity);
                 feel.Tick(flow.State == RunState.Playing && flight.isActiveAndEnabled && !flight.InputLocked
                     && !flight.EntryHeld);
                 menus.TickCalibration();

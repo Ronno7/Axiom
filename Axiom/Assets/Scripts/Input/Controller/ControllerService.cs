@@ -91,6 +91,10 @@ namespace GeometricFlight.Input
         private bool previousMenu;
         private ControllerProtocol.Lamp? empLamp;
         private bool empNeedsRelease = true;
+        private string lights;
+        private float lightsSentAt;
+        /// <summary>The light frame is sent again this often even unchanged, like the LCD's keepalive.</summary>
+        private const float LightsKeepAlive = 1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatic() => instance = null;
@@ -143,6 +147,21 @@ namespace GeometricFlight.Input
             empLamp = mode;
         }
 
+        /// <summary>What the EMP dome lamp was last told, so the panel's EMP window can agree with it.</summary>
+        public ControllerProtocol.Lamp EmpLamp => empLamp ?? ControllerProtocol.Lamp.Off;
+
+        /// <summary>Every panel light (<see cref="ControllerProtocol.FormatLights"/>); sent when it changes and kept
+        /// alive once a second.</summary>
+        public void SetLights(string codes)
+        {
+            if (!State.Connected || link == null) return;
+            float now = Time.unscaledTime;
+            if (codes == lights && now - lightsSentAt < LightsKeepAlive) return;
+            link.Send(ControllerProtocol.FormatLights(codes));
+            lights = codes;
+            lightsSentAt = now;
+        }
+
         public void PulseRumble(int level, int milliseconds) => link?.Send(ControllerProtocol.FormatRumble(level, milliseconds));
 
         private void StartLink(SimulatedLineTransport simulator)
@@ -189,6 +208,7 @@ namespace GeometricFlight.Input
             {
                 wasConnected = connected;
                 empLamp = null;
+                lights = null;
                 if (connected)
                 {
                     if (Simulator == null) PlayerPrefs.SetString(PortKey, snapshot.PortName);
