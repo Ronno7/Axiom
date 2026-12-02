@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GeometricFlight.Combat;
 using GeometricFlight.Input;
 using GeometricFlight.Player;
@@ -63,6 +64,7 @@ namespace GeometricFlight.Core
         public Func<bool> LeaveSubmenu { get; set; }
 
         private ShootableTarget[] targets;
+        private readonly HashSet<ShootableTarget> counted = new HashSet<ShootableTarget>();
         private readonly RunRecord record = new RunRecord();
         private int controllerConnectedFrame = -1;
         /// <summary>The frame the pause input or a UI cancel last paused, stepped back or resumed. Esc is both, arriving
@@ -240,7 +242,11 @@ namespace GeometricFlight.Core
         private bool Finish(bool completed) => record.TryFinish(new RunResults(completed, ElapsedTime,
             record.TargetsDestroyed, TargetsTotal, weapon.ShotsFired, weapon.Hits, shield.State.Current, shield.State.Max));
 
-        private void CountTarget(ShootableTarget _) => record.CountTarget();
+        /// <summary>Each target counts once, however often a retry restores it.</summary>
+        private void CountTarget(ShootableTarget target)
+        {
+            if (counted.Add(target)) record.CountTarget();
+        }
 
         /// <summary>Adds targets that weren't in the scene at the start (a tutorial's completed steps) to the results.</summary>
         public void CountTargets(int destroyed, int total)

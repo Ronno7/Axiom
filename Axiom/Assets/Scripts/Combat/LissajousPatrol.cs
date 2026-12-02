@@ -44,13 +44,21 @@ namespace GeometricFlight.Combat
         {
             anchor = transform.position;
             target = GetComponent<ShootableTarget>();
-            if (target != null) target.Destroyed += OnDestroyed;
+            if (target != null)
+            {
+                target.Destroyed += OnDestroyed;
+                target.Restored += OnRestored;
+            }
             if (pathMaterial != null) DrawPath();
         }
 
         private void OnDestroy()
         {
-            if (target != null) target.Destroyed -= OnDestroyed;
+            if (target != null)
+            {
+                target.Destroyed -= OnDestroyed;
+                target.Restored -= OnRestored;
+            }
             if (path != null) Destroy(path.gameObject);
         }
 
@@ -58,6 +66,12 @@ namespace GeometricFlight.Combat
         {
             enabled = false;
             if (path != null) path.gameObject.SetActive(false);
+        }
+
+        private void OnRestored(ShootableTarget _)
+        {
+            enabled = true;
+            if (path != null) path.gameObject.SetActive(true);
         }
 
         private void Update()

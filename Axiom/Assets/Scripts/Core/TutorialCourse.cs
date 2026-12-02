@@ -80,6 +80,7 @@ namespace GeometricFlight.Core
         private bool wasArmed, showingLesson, showingFlag, lessonAsksToArm, weaponsIntroduced;
         private RingScore.Snapshot saved;
         private ShipRebuild rebuild;
+        private ShootableTarget[] railTargets = Array.Empty<ShootableTarget>();
         private AudioSource rebuildSound;
 
         /// <summary>Z where the next retry rebuilds the ship.</summary>
@@ -106,6 +107,7 @@ namespace GeometricFlight.Core
             rebuild = new ShipRebuild(flow, flight, shield, weapon, authority, chase, entry.Presentation, rebuildSound);
             flow.Recovery = rebuild;
             irises = FindObjectsByType<ClosingIris>(FindObjectsSortMode.None);
+            railTargets = FindObjectsByType<ShootableTarget>(FindObjectsSortMode.None); // the arena's are templates, inactive
             Array.Sort(checkpoints, (a, b) => a.z.CompareTo(b.z));
             Array.Sort(cues, (a, b) => a.z.CompareTo(b.z));
             flow.CheckpointRecovery = TakeOverDestroyedShip;
@@ -306,9 +308,11 @@ namespace GeometricFlight.Core
             levelUi?.SetBanner(null);
             float z = RetryZ;
             railRings.RestoreScore(saved);
-            // Obstacles ahead of the retry point start fresh.
+            // Obstacles and targets ahead of the retry point start fresh; a target counts once however often it breaks.
             foreach (ClosingIris iris in irises)
                 if (iris != null && iris.TriggerZ >= z) iris.Reopen();
+            foreach (ShootableTarget target in railTargets)
+                if (target != null && target.transform.position.z >= z) target.Restore();
             // Captions after the retry point play again as the ship flies past them.
             nextCue = 0;
             while (nextCue < cues.Length && cues[nextCue].z < z) nextCue++;

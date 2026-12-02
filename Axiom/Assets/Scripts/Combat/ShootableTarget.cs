@@ -6,7 +6,8 @@ using UnityEngine;
 namespace GeometricFlight.Combat
 {
     /// <summary>Takes projectile hits, flashes on each hit, and breaks exactly once. On breaking it
-    /// stops colliding, hides its visuals, plays an optional ShatterEffect, then deactivates.</summary>
+    /// stops colliding, hides its visuals, plays an optional ShatterEffect, then deactivates. A retry can
+    /// <see cref="Restore"/> it whole.</summary>
     [DisallowMultipleComponent]
     public sealed class ShootableTarget : MonoBehaviour, IDamageable
     {
@@ -19,6 +20,8 @@ namespace GeometricFlight.Combat
 
         /// <summary>Raised once, when the target breaks. UI and scoring can observe this.</summary>
         public event Action<ShootableTarget> Destroyed;
+        /// <summary>Raised when a broken target is made whole again, so what stopped with it starts again.</summary>
+        public event Action<ShootableTarget> Restored;
         public bool IsDestroyed { get; private set; }
         public int RemainingHitPoints { get; private set; }
         /// <summary>The hits it takes from whole, for the HUD's hit bars.</summary>
@@ -60,6 +63,20 @@ namespace GeometricFlight.Combat
             if (RemainingHitPoints == 0) Break();
             else SetFlash(true);
             return true;
+        }
+
+        /// <summary>Whole again after a retry: every hit back, visible and hittable, its shatter cut short.</summary>
+        public void Restore()
+        {
+            if (!IsDestroyed) return;
+            IsDestroyed = false;
+            RemainingHitPoints = hitPoints;
+            if (destructionEffect != null) destructionEffect.Stop();
+            foreach (Collider c in colliders) c.enabled = true;
+            foreach (Renderer visual in visuals) visual.enabled = true;
+            gameObject.SetActive(true);
+            if (isActiveAndEnabled && !active.Contains(this)) active.Add(this);
+            Restored?.Invoke(this);
         }
 
         private void Update()

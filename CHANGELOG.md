@@ -43,6 +43,9 @@
 - Looking around with the right stick; pressing it now turns the camera to your target.
 - The two aim diamonds ahead of the ship, replaced by the sight.
 
+### Fixed
+- After a crash on the rail, the targets ahead come back, and each still counts once.
+
 ## [0.2.2] - 2026-11-23
 
 ### Changed

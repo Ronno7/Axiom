@@ -38,7 +38,11 @@ namespace GeometricFlight.Combat
         private void Awake()
         {
             target = GetComponent<ShootableTarget>();
-            if (target != null) target.Destroyed += OnTargetDestroyed;
+            if (target != null)
+            {
+                target.Destroyed += OnTargetDestroyed;
+                target.Restored += OnTargetRestored;
+            }
             if (projectilePrefab == null || player == null)
             {
                 Debug.LogError("Assign a projectile prefab and player to EnemyTurret.", this);
@@ -52,7 +56,11 @@ namespace GeometricFlight.Combat
 
         private void OnDestroy()
         {
-            if (target != null) target.Destroyed -= OnTargetDestroyed;
+            if (target != null)
+            {
+                target.Destroyed -= OnTargetDestroyed;
+                target.Restored -= OnTargetRestored;
+            }
             pool?.Dispose();
         }
 
@@ -60,6 +68,13 @@ namespace GeometricFlight.Combat
         public Projectile ProjectilePrefab => projectilePrefab;
 
         private void OnTargetDestroyed(ShootableTarget _) => enabled = false;
+
+        private void OnTargetRestored(ShootableTarget _)
+        {
+            if (pool == null) return; // never configured, so never fired
+            cooldown = fireInterval * 0.5f;
+            enabled = true;
+        }
         public void ClearProjectiles() => pool?.Clear();
 
         private void Update()

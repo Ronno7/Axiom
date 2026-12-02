@@ -58,6 +58,15 @@ namespace GeometricFlight.Combat
             playing = true;
         }
 
+        /// <summary>Ends a burst at once, its shards gone and its callback dropped (the target came back whole).</summary>
+        public void Stop()
+        {
+            if (!playing) return;
+            playing = false;
+            finished = null;
+            foreach (Transform shard in shards) shard.gameObject.SetActive(false);
+        }
+
         private void Update()
         {
             if (!playing) return;
