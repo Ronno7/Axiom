@@ -28,6 +28,8 @@ namespace GeometricFlight.Combat
         public bool Issued { get; private set; }
         /// <summary>Boost charge per second from skimming right now; 0 when not beside a ribbon.</summary>
         public float SkimRate { get; private set; }
+        /// <summary>How close the skim is right now, 0–1 (<see cref="RibbonRules.SkimShare"/>); it sets the surge.</summary>
+        public float SkimShare { get; private set; }
         /// <summary>The jet touched a ribbon (it is destroyed for it, as any jet is).</summary>
         public event Action<RibbonStrike> Struck;
 
@@ -67,9 +69,12 @@ namespace GeometricFlight.Combat
             bool flying = flight.enabled;
             Ribbon.Laying = Issued && flying && flight.CurrentInput.RibbonHeld;
             Contact.Armed = flying;
-            SkimRate = flying && Contact.NearestRibbon != null
-                ? RibbonRules.SkimRate(Contact.NearestDistance, Contact.NearestRibbon != Ribbon) : 0f;
+            bool beside = flying && Contact.NearestRibbon != null;
+            SkimShare = beside ? RibbonRules.SkimShare(Contact.NearestDistance) : 0f;
+            SkimRate = beside ? RibbonRules.SkimRate(Contact.NearestDistance, Contact.NearestRibbon != Ribbon) : 0f;
             if (SkimRate > 0f) flight.AddBoostCharge(SkimRate * Time.deltaTime);
+            // The danger pays at once: speed surges toward the boost speed, as hard as the skim is close.
+            if (SkimShare > 0f) flight.Surge(SkimShare);
         }
 
         private void OnStruck(RibbonStrike strike)

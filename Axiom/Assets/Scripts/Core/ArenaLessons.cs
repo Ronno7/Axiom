@@ -70,6 +70,8 @@ namespace GeometricFlight.Core
         [SerializeField, Min(1f)] private float gateWaitSeconds = 120f;
         [Tooltip("Guidance panel and flag on the HUD.")]
         [SerializeField] private GuidanceDisplay guidance;
+        [Tooltip("The ribbon lesson's skim lane: a light line material for its dashes.")]
+        [SerializeField] private Material skimLaneMaterial;
         [Tooltip("Lights the next ring of the arc.")]
         [SerializeField] private RingPassFlash rings;
         [Tooltip("Where the LOCK and EMP steps can arrive, spread around the arena clear of its towers.")]
@@ -123,7 +125,7 @@ namespace GeometricFlight.Core
             levelUi = guidance != null ? guidance.GetComponent<LevelUi>() : null;
             foreach (ArenaEncounter wave in new[] { lockSingleWave, lockPairWave, empGroup, encounter })
                 if (wave != null) arenaTotal += wave.SpawnCount;
-            ribbon = new RibbonLesson(ship, transform);
+            ribbon = new RibbonLesson(ship, transform, skimLaneMaterial);
             ribbon.GunKill += () => Say("USE YOUR RIBBON", 2.5f);
         }
 
@@ -161,6 +163,12 @@ namespace GeometricFlight.Core
                 case Step.RibbonLay:
                 case Step.RibbonSkim:
                 case Step.RibbonDuel:
+                    if (Current == Step.RibbonSkim)
+                    {
+                        Transform mark = ribbon.LaneMark;
+                        if (mark != null) guidance.ShowObjective(mark, "SKIM");
+                        else guidance.ClearObjective();
+                    }
                     if (ribbon.Tick(Current, Time.time - stepStarted)) Begin(Current + 1);
                     break;
                 case Step.Breather:

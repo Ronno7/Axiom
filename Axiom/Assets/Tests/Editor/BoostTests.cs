@@ -11,6 +11,31 @@ namespace GeometricFlight.Tests
 
         private static BoostTuning Tuning() => new BoostTuning { enabled = true };
 
+        [Test]
+        public void ACloseSkimSurgesToBoostSpeedAndTheSurgeFadesAfter()
+        {
+            var t = new ArenaFlightTuning();
+            var limits = new ArenaLimits(Vector3.zero, 1e9f, -1e9f, 1e9f);
+            var s = new ArenaFlightState { Speed = t.cruiseSpeed, Position = new Vector3(0f, 100f, 0f) };
+            for (int i = 0; i < 120; i++) // 2 s of the closest skim, the throttle on cruise
+            {
+                s.Surge = Mathf.Max(s.Surge, 1f);
+                ArenaFlightModel.Fly(ref s, Vector2.zero, 0f, 0f, t, limits, Dt);
+            }
+            Assert.That(s.Speed, Is.EqualTo(t.boost.speed).Within(0.5f), "a close skim flies at boost speed");
+            for (int i = 0; i < 120; i++) ArenaFlightModel.Fly(ref s, Vector2.zero, 0f, 0f, t, limits, Dt);
+            Assert.That(s.Surge, Is.Zero, "two seconds after the skim the surge has faded");
+            Assert.That(s.Speed, Is.LessThan(t.boost.speed - 10f), "and the speed falls back toward the throttle's");
+        }
+
+        [Test]
+        public void ASkimCountsFullyWithinThreeMetresAndNotAtTen()
+        {
+            Assert.That(GeometricFlight.Combat.RibbonRules.SkimShare(2f), Is.EqualTo(1f));
+            Assert.That(GeometricFlight.Combat.RibbonRules.SkimShare(6.5f), Is.EqualTo(0.5f).Within(1e-4f));
+            Assert.That(GeometricFlight.Combat.RibbonRules.SkimShare(10f), Is.Zero);
+        }
+
         private static BoostState Armed()
         {
             BoostState s = BoostState.Full;

@@ -106,6 +106,13 @@ namespace GeometricFlight.Player
         /// <summary>Spends the whole charge (the ribbon lesson empties it, so skimming visibly fills it again).</summary>
         public void EmptyBoost() => state.Boost.Charge = 0f;
 
+        /// <summary>A ribbon skim this frame, 0–1 by how close: speed surges toward the boost speed, and the surge
+        /// fades over Surge Fade once the skim ends.</summary>
+        public void Surge(float share) => state.Surge = Mathf.Max(state.Surge, Mathf.Clamp01(share));
+
+        /// <summary>A skim's surge is pulling the ship's speed up.</summary>
+        public bool Surging => state.Surge > 0.05f && !state.Boost.Active;
+
         /// <summary>Adds boost charge, as flying close beside a light ribbon does. A burst in progress runs on.</summary>
         public void AddBoostCharge(float amount) =>
             state.Boost.Charge = Mathf.Clamp01(state.Boost.Charge + Mathf.Max(0f, amount));

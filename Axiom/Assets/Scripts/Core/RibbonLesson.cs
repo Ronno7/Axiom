@@ -9,8 +9,9 @@ namespace GeometricFlight.Core
     /// The arena's ribbon lesson, after EMP:
     /// <list type="number">
     /// <item>Lay it: RIBBON is issued; hold it for a few seconds of ribbon.</item>
-    /// <item>Skim it: the boost is spent and a standing ribbon lies alongside, ahead; fly close beside it, without
-    /// touching, until skimming has charged the boost. If it's missed, a new one lies ahead again.</item>
+    /// <item>Skim it: the boost is spent and a long standing ribbon lies alongside, ahead, with a lane of light dashes
+    /// beside it at skimming distance, the next dash flagged SKIM. Fly the lane: the speed surges (SURGE) and the boost
+    /// charges. Done after a few seconds of close skimming; if it's missed, a new one lies ahead again.</item>
     /// <item>The duel: one Program launches behind and follows you; it doesn't fire, lay a ribbon or steer round yours.
     /// Turn across its nose while laying and it flies into your ribbon. A gun kill sends another; the step lets you
     /// through after a minute regardless.</item>
@@ -19,30 +20,49 @@ namespace GeometricFlight.Core
     /// </summary>
     public sealed class RibbonLesson : IDisposable
     {
-        private const float LaySeconds = 2.5f, SkimSeconds = 2.5f, WallMissedSeconds = 20f, DuelSeconds = 60f;
-        private const float WallFrom = 40f, WallTo = 260f, WallBeside = 14f, ProgramBehind = 75f, ProgramGain = 6f;
+        private const float LaySeconds = 2.5f, SkimSeconds = 2.5f, WallMissedSeconds = 30f, DuelSeconds = 60f;
+        private const float WallFrom = 60f, WallTo = 700f, WallBeside = 14f, ProgramBehind = 75f, ProgramGain = 6f;
+        /// <summary>The lane: this far off the ribbon's face (a strong surge with room to spare), a dash this long every
+        /// so many metres. A skim at least this close counts toward the step.</summary>
+        private const float LaneOff = 5.5f, DashLength = 6f, DashEvery = 30f, DashWidth = 0.35f, CloseShare = 0.5f;
         private const float LaunchClearance = 12f, LaunchStep = 40f;
 
         private readonly ShipFlight ship;
         private readonly PlayerRibbon gear;
         private readonly Transform parent;
         private readonly ArenaBounds arena;
+        private readonly Material laneMaterial;
+        private readonly System.Collections.Generic.List<Transform> lane = new System.Collections.Generic.List<Transform>();
         private ProgramBuilder programs;
         private ProgramPilot program;
         private GameObject wall;
         private float done, placedAt;
         private bool ribbonKill;
 
-        public RibbonLesson(ShipFlight ship, Transform parent)
+        public RibbonLesson(ShipFlight ship, Transform parent, Material laneMaterial = null)
         {
             this.ship = ship;
             this.parent = parent;
+            this.laneMaterial = laneMaterial;
             gear = ship != null ? ship.GetComponent<PlayerRibbon>() : null;
             arena = UnityEngine.Object.FindAnyObjectByType<ArenaBounds>();
         }
 
         /// <summary>The jet carries a ribbon, so the lesson can run.</summary>
         public bool Available => gear != null && arena != null;
+
+        /// <summary>The skim lane's next dash ahead of the ship, for the SKIM flag; null when there's no lane.</summary>
+        public Transform LaneMark
+        {
+            get
+            {
+                if (wall == null || ship == null) return null;
+                Vector3 at = ship.transform.position;
+                foreach (Transform dash in lane)
+                    if (dash != null && Vector3.Dot(dash.position - at, dash.forward) > 0f) return dash;
+                return null;
+            }
+        }
 
         /// <summary>Said when a gun kill ends the duel instead of the ribbon.</summary>
         public event Action GunKill;
@@ -76,7 +96,7 @@ namespace GeometricFlight.Core
                     if (gear.Ribbon.IsDeploying) done += dt;
                     return done >= LaySeconds;
                 case ArenaLessons.Step.RibbonSkim:
-                    if (gear.SkimRate > 0f) done += dt;
+                    if (gear.SkimShare >= CloseShare) done += dt;
                     if (done <= 0f && Time.time - placedAt > WallMissedSeconds) PlaceWall(); // missed it: another, ahead
                     return done >= SkimSeconds;
                 case ArenaLessons.Step.RibbonDuel:
@@ -98,6 +118,7 @@ namespace GeometricFlight.Core
             if (program != null) UnityEngine.Object.Destroy(program.gameObject);
             wall = null;
             program = null;
+            lane.Clear();
         }
 
         public void Dispose()
@@ -106,14 +127,34 @@ namespace GeometricFlight.Core
             programs?.Dispose();
         }
 
-        /// <summary>A standing ribbon on the level, alongside and ahead, on your right.</summary>
+        /// <summary>A standing ribbon on the level, alongside and ahead, on your right, and the skim lane beside it: light
+        /// dashes at skimming distance on your side. The lane lives under the ribbon, so it goes with it.</summary>
         private void PlaceWall()
         {
             if (wall != null) UnityEngine.Object.Destroy(wall);
+            lane.Clear();
             Flat(out Vector3 ahead, out Vector3 right);
             Vector3 start = ship.transform.position + right * WallBeside;
-            wall = CourseRibbon.Place(start + ahead * WallFrom, start + ahead * WallTo, parent).gameObject;
+            CourseRibbon standing = CourseRibbon.Place(start + ahead * WallFrom, start + ahead * WallTo, parent);
+            wall = standing.gameObject;
             placedAt = Time.time;
+            if (laneMaterial == null) return;
+            Vector3 lineStart = start - right * LaneOff;
+            for (float d = WallFrom; d + DashLength <= WallTo; d += DashEvery)
+            {
+                var dash = new GameObject("Skim lane dash").transform;
+                dash.SetParent(wall.transform, true);
+                dash.SetPositionAndRotation(lineStart + ahead * (d + DashLength * 0.5f), Quaternion.LookRotation(ahead, Vector3.up));
+                var line = dash.gameObject.AddComponent<LineRenderer>();
+                line.sharedMaterial = laneMaterial;
+                line.useWorldSpace = false;
+                line.positionCount = 2;
+                line.SetPosition(0, Vector3.back * DashLength * 0.5f);
+                line.SetPosition(1, Vector3.forward * DashLength * 0.5f);
+                line.widthMultiplier = DashWidth;
+                line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                lane.Add(dash);
+            }
         }
 
         private void LaunchProgram()

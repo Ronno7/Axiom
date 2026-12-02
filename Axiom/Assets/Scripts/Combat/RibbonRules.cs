@@ -160,15 +160,15 @@ namespace GeometricFlight.Combat
             return Mathf.Sqrt(probe.BestSquared);
         }
 
+        /// <summary>How much a skim <paramref name="distance"/> metres beside a ribbon counts, 0–1: all of it within
+        /// <paramref name="close"/>, falling to none at <paramref name="range"/>. It sets the speed surge.</summary>
+        public static float SkimShare(float distance, float close = 3f, float range = 10f) =>
+            distance >= range ? 0f : 1f - Mathf.InverseLerp(close, range, distance);
+
         /// <summary>Boost charge per second for flying <paramref name="distance"/> metres beside a ribbon: the most within
         /// <paramref name="close"/>, falling to none at <paramref name="range"/>, twice as much beside an enemy's.</summary>
         public static float SkimRate(float distance, bool enemys, float close = 3f, float range = 10f,
-            float rate = 0.25f)
-        {
-            if (distance >= range) return 0f;
-            float share = 1f - Mathf.InverseLerp(close, range, distance);
-            return rate * share * (enemys ? 2f : 1f);
-        }
+            float rate = 0.25f) => rate * SkimShare(distance, close, range) * (enemys ? 2f : 1f);
 
         /// <summary>Whether the segment from <paramref name="p"/> to <paramref name="q"/> passes through triangle abc.</summary>
         public static bool SegmentCrossesTriangle(Vector3 p, Vector3 q, Vector3 a, Vector3 b, Vector3 c)

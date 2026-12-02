@@ -30,11 +30,13 @@ namespace GeometricFlight.UI
             return LeverFraction(lever);
         }
 
-        /// <summary>LOW, CRUISE, FULL or BOOST; empty between cruise and full, and while the ship isn't flying.</summary>
+        /// <summary>LOW, CRUISE, FULL, BOOST or SURGE (a ribbon skim); empty between cruise and full, and while the ship
+        /// isn't flying.</summary>
         public static string Word(ShipFlight flight)
         {
             if (!flight.enabled) return string.Empty;
             if (flight.Boost == BoostStatus.Active) return "BOOST";
+            if (flight.Surging) return "SURGE";
             float lever = flight.Throttle;
             if (lever < 0f) return "LOW";
             if (lever == 0f) return "CRUISE";

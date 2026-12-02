@@ -68,6 +68,9 @@ namespace GeometricFlight.Player
 
         [Header("Boost")]
         public BoostTuning boost = new BoostTuning();
+        [Tooltip("Seconds a full ribbon-skim surge takes to fade once the ship leaves the ribbon. While skimming, speed "
+               + "surges toward the boost speed, as hard as the skim is close.")]
+        [Min(0.05f)] public float surgeFade = 1.2f;
 
         [Header("Response curves")]
         [Tooltip("1 = linear. Higher gives finer control near the centre.")]
@@ -102,6 +105,9 @@ namespace GeometricFlight.Player
         public bool Stalled;
         /// <summary>The throttle-end burst (charge, time left, armed).</summary>
         public BoostState Boost;
+        /// <summary>A ribbon skim's surge, 0–1: speed pulls toward the boost speed by this much, and it fades once the
+        /// skim ends.</summary>
+        public float Surge;
         /// <summary>How fast the ship is turning about its own axes, degrees per second, as Quaternion.Euler takes
         /// them: x pitch (positive = nose down), y yaw, z roll. Turn inertia carries it on after the stick.</summary>
         public Vector3 Spin;
@@ -151,21 +157,28 @@ namespace GeometricFlight.Player
         /// <summary>Speed with energy: the engine pulls toward the throttle's setting (at most Acceleration),
         /// and gravity takes speed away in a climb and adds it in a dive (<paramref name="climb"/> is the nose's
         /// vertical component, -1 to +1). With gravity 0 this is the plain constant-rate ramp. While
-        /// <paramref name="boosting"/>, the target is the boost speed at the boost acceleration. Returns the frame's
+        /// <paramref name="boosting"/>, the target is the boost speed at the boost acceleration; a skim's
+        /// <paramref name="surge"/> pulls the target and the acceleration that far toward them. Returns the frame's
         /// average speed.</summary>
         public static float Energy(ref float speed, float throttle, float climb, ArenaFlightTuning t, float deltaTime,
-            bool boosting = false)
+            bool boosting = false, float surge = 0f)
         {
             float target = boosting ? t.boost.speed
                 : FlightMovement.TargetSpeed(throttle, t.cruiseSpeed, t.throttleMultipliers);
             float acceleration = boosting ? t.boost.acceleration : t.acceleration;
+            if (!boosting && surge > 0f)
+            {
+                surge = Mathf.Clamp01(surge);
+                target = Mathf.Max(target, Mathf.Lerp(target, t.boost.speed, surge));
+                acceleration = Mathf.Lerp(acceleration, t.boost.acceleration, surge);
+            }
             if (t.gravity <= 0f) return FlightMovement.Accelerate(ref speed, target, acceleration, deltaTime);
             if (deltaTime <= 0f) return speed;
             float previous = speed;
             float response = speed > target ? t.dragResponse : t.thrustResponse;
             float thrust = Mathf.Clamp((target - speed) * response, -acceleration, acceleration);
             float top = Mathf.Max(t.cruiseSpeed * Mathf.Max(1f, t.throttleMultipliers.y) * t.diveSpeedLimit,
-                boosting ? t.boost.speed : 0f);
+                boosting || surge > 0f ? t.boost.speed : 0f);
             speed = Mathf.Clamp(speed + (thrust - t.gravity * climb) * deltaTime, t.minSpeed, top);
             return (previous + speed) * 0.5f;
         }
@@ -239,7 +252,8 @@ namespace GeometricFlight.Player
             bool boosting = ThrottleBoost.Step(ref s.Boost, throttle, t.boost, deltaTime);
             throttle = ThrottleBoost.Lever(throttle, t.boost);
             float averageSpeed = Energy(ref s.Speed, throttle, (s.Attitude * Vector3.forward).y, t, deltaTime,
-                boosting);
+                boosting, s.Surge);
+            s.Surge = Mathf.MoveTowards(s.Surge, 0f, deltaTime / Mathf.Max(0.05f, t.surgeFade));
             float x = Shape(stick.x, t.stickExpo);
             float y = Shape(stick.y, t.stickExpo);
             float rudder = Shape(twist, t.twistExpo);
