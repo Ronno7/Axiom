@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Changed
+- The stadium’s glass roof reveals kilometre-high towers and a cloud deck lit from below. The Spire rises through the clouds to the north-east.
 - The ribbon lesson's skim follows a lane of light dashes beside a long ribbon, flagged SKIM until you're on it.
 - The officials' five start lamps light through the final wave's warning and go out together as the fight begins.
 - Skimming a light ribbon surges the jet toward boost speed, the closer the stronger, and the speed line reads SURGE.
@@ -29,6 +30,7 @@
 - The cockpit's buzzer tones are all 200 Hz or higher, where every one is heard.
 
 ### Added
+- Lightning strikes the clouds over the stadium in a pattern of short bursts.
 - A light rumble ticks as each ring is scored.
 - The stadium has recessed hangars, a docked Recognizer and a moving foundry lift behind glass.
 - A hexagon gun sight, its wings level with the horizon, closes on a target when your shots will hit, with a click and a cockpit tick.
