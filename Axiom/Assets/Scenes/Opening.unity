@@ -37614,6 +37614,37 @@ MonoBehaviour:
   ribSpacing: 24
   ribThickness: 0.4
   edgeThickness: 0.25
+  sections:
+  - name: Mouth
+    fromZ: -264
+    width: 72
+    height: 34
+    bevel: 10
+    ribSpacing: 24
+    denseRibs: []
+    wallPiece: {fileID: 0}
+    pieceEvery: 1
+  - name: Hall
+    fromZ: 120
+    width: 120
+    height: 72
+    bevel: 24
+    ribSpacing: 48
+    denseRibs: []
+    wallPiece: {fileID: 5597985705506350270, guid: 3cef6a478aa159a4bb0292ddd8d5f158, type: 3}
+    pieceEvery: 1
+  - name: Passage
+    fromZ: 1032
+    width: 72
+    height: 34
+    bevel: 10
+    ribSpacing: 24
+    denseRibs:
+    - {x: 2760, y: 3192}
+    - {x: 3288, y: 3720}
+    wallPiece: {fileID: 0}
+    pieceEvery: 1
+  chunkRibs: 20
   seamOffset: 12
   markerSpacing: 12
   markerPhase: 0

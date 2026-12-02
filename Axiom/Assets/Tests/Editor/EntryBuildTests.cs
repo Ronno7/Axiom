@@ -88,6 +88,17 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
+        public void RibsCloseToHalfSpacingInsideADenseStretchAndStayOnTheGrid()
+        {
+            var ribs = EnclosedPassage.RibPositions(1032f, 3800f, 24f, new[] { new Vector2(2760f, 3192f) });
+            foreach (float z in new[] { 2760f, 2772f, 3180f, 3192f, 3216f })
+                Assert.That(ribs, Has.Member(z), "half spacing inside the stretch, the usual spacing after it");
+            Assert.That(ribs, Has.No.Member(3204f), "outside the stretch, the usual spacing");
+            foreach (float z in ribs)
+                if (z < 3800f) Assert.That(Mathf.Repeat(z, 12f), Is.EqualTo(0f).Within(1e-3f), "every rib on a grid line");
+        }
+
+        [Test]
         public void ShadowLightFallsBackToStraightDownUnlessItPointsDownward()
         {
             Assert.That(GroundShadow.LightDirection(Vector3.up), Is.EqualTo(Vector3.down));
