@@ -108,6 +108,9 @@ namespace GeometricFlight.Presentation
         private Label statusSystem, statusLink, statusBuild;
         private Focusable lastFocus;
         private float nextStatus;
+        private LevelFlow flow;
+        /// <summary>A cockpit was linked this session and its link is now down: the only time the strip shows in flight.</summary>
+        private bool linkSeen, linkDropped;
 
         private bool eventPlaying, forceEvent, titleGlitched;
         private float eventStart, nextEvent, lastInput;
@@ -305,7 +308,13 @@ namespace GeometricFlight.Presentation
                     if (bottom) corner.style.bottom = ui.frameInset; else corner.style.top = ui.frameInset;
                 }
             }
-            if (statusLine != null) statusLine.style.display = ui.statusLine ? DisplayStyle.Flex : DisplayStyle.None;
+            if (statusLine != null)
+            {
+                // Setup information: on the menu, paused or on the results; in flight only when the cockpit drops.
+                if (flow == null) flow = FindAnyObjectByType<LevelFlow>();
+                bool flying = DepartureAmount > 0f && flow != null && flow.State == RunState.Playing;
+                statusLine.style.display = ui.statusLine && (!flying || linkDropped) ? DisplayStyle.Flex : DisplayStyle.None;
+            }
             if (keyHints != null) keyHints.style.display = ui.keyHints && DepartureAmount <= 0f ? DisplayStyle.Flex : DisplayStyle.None;
             root.EnableInClassList("no-focus-marker", !ui.focusMarker);
 
@@ -327,6 +336,8 @@ namespace GeometricFlight.Presentation
             nextStatus = now + 0.5f;
             ControllerService service = ControllerService.Current;
             LinkState state = service != null ? service.Link.State : LinkState.Stopped;
+            if (state == LinkState.Connected) linkSeen = true;
+            linkDropped = linkSeen && state != LinkState.Connected;
             if (statusLink != null)
                 statusLink.text = state == LinkState.Connected ? $"COCKPIT LINKED  {service.Link.PortName}"
                     : state == LinkState.Searching ? "COCKPIT OFFLINE / SEARCHING" : "COCKPIT OFFLINE";

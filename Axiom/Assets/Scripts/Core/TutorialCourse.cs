@@ -293,13 +293,34 @@ namespace GeometricFlight.Core
         }
 
         /// <summary>The rings readout belongs to the tutorial: shown on the rail, gone once it is left.</summary>
+        /// <summary>One counter at a time: on the rail, RINGS while the next ring is nearer than the next target, TARGETS
+        /// otherwise; in the arena, TARGETS.</summary>
         private void ShowRings()
         {
             if (levelUi == null) return;
-            string text = flight.RailReleased || railRings.Count == 0 ? null : $"RINGS {railRings.Hit}/{railRings.Count}";
+            bool rings = !flight.RailReleased && railRings.Count > 0 && RingsFirst(flight.transform.position.z);
+            levelUi.ShowTargetCount(!rings);
+            string text = rings ? $"RINGS {railRings.Hit}/{railRings.Count}" : null;
             if (text == shownRings) return;
             shownRings = text;
             levelUi.SetRingsReadout(text);
+        }
+
+        private bool RingsFirst(float z)
+        {
+            float ring = float.PositiveInfinity, target = float.PositiveInfinity;
+            for (int i = 0; i < railRings.Count; i++)
+            {
+                float at = railRings.Ring(i).position.z;
+                if (at > z && at < ring) ring = at;
+            }
+            foreach (ShootableTarget t in railTargets)
+            {
+                if (t == null) continue;
+                float at = t.transform.position.z;
+                if (at > z && at < target) target = at;
+            }
+            return ring < target;
         }
 
         /// <summary>At the rebuild's cut, with the ship placed at the checkpoint: the rail behind it is restored.</summary>

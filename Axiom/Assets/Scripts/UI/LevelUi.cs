@@ -72,6 +72,12 @@ namespace GeometricFlight.UI
             if (text != null) ringsBuild.Text = text;
         }
 
+        /// <summary>Shows or hides the TARGETS counter (a course shows one counter at a time).</summary>
+        public void ShowTargetCount(bool shown)
+        {
+            if (targetsLabel != null) targetsLabel.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
         /// <summary>Counts this course's own targets instead of the whole run's (an arena after its rail, which starts
         /// over). The results still carry the whole run.</summary>
         public void SetTargetCount(int destroyed, int total)
@@ -286,6 +292,9 @@ namespace GeometricFlight.UI
                 controllerTag.Text = text;
                 controllerStatus.EnableInClassList("hud-controller--warning", warning);
             }
+
+            // Which device is driving is setup information: shown on pause, or in flight as the no-signal warning.
+            controllerStatus.style.display = warning || flow.State != RunState.Playing ? DisplayStyle.Flex : DisplayStyle.None;
 
             bool lost = flow.State == RunState.Paused && flow.PauseReason == PauseReason.ControllerLost;
             pauseNotice.style.display = lost ? DisplayStyle.Flex : DisplayStyle.None;

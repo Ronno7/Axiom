@@ -7,8 +7,8 @@ using UnityEngine.UIElements;
 namespace GeometricFlight.UI
 {
     /// <summary>The weapons panel (WeaponsPanel.uxml), laid out like a stores page. MASTER ARM leads as a bar: hatched SAFE or
-    /// solid ARMED. Below it each weapon is marked x while it can't fire and framed in angle brackets while it can. The
-    /// RIBBON row appears once its lesson issues the ribbon; MASTER ARM doesn't hold it, so it's never crossed. A row
+    /// solid ARMED. Below it each weapon is marked x while it can't fire and framed in angle brackets while it can. A row
+    /// appears once its weapon is issued (missiles and EMP with their lessons); the RIBBON row once its lesson issues it; MASTER ARM doesn't hold it, so it's never crossed. A row
     /// rests at half brightness while its weapon is idle, and shows full while it's in use and for a second after
     /// anything on it changes, so the eye goes to the weapon that just did something.</summary>
     public sealed class WeaponsPanel
@@ -75,6 +75,7 @@ namespace GeometricFlight.UI
             bool safe = !armed;
             gunRow.Show(safe, armed);
             gunRow.Rest(false, gun != null ? gun.ShotsFired : 0, armed);
+            missileRow.Root.style.display = state.Unloaded ? DisplayStyle.None : DisplayStyle.Flex;
             missileRow.Show(safe, armed && state.Ammo > 0);
             missileRow.Rest(state.IsPainting, state.Ammo * 100 + state.Locks.Count, armed);
             shownAmmo = state.Ammo < shownAmmo ? state.Ammo : Mathf.MoveTowards(shownAmmo, state.Ammo, UiClock.Delta * 6f);
@@ -91,6 +92,7 @@ namespace GeometricFlight.UI
                     : AxiomPalette.WithAlpha(Cyan, i == state.Ammo && !state.Unloaded ? state.RefillProgress * 0.4f : 0f);
             }
             bool charged = emp.State.Ready;
+            empRow.Root.style.display = emp.State.Offline ? DisplayStyle.None : DisplayStyle.Flex;
             empRow.Show(safe, armed && charged);
             empState.text = emp.Pulsing ? "DISCHARGED" : emp.State.Offline ? "OFFLINE" : charged ? "READY" : "SPENT";
             empState.style.color = charged && armed ? Ready : AxiomPalette.Muted;

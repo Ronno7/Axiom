@@ -442,24 +442,12 @@
     background-color: var(--axiom-light-50);
 }
 
-.screen .throttle-boost-label {
-    position: absolute;
-    bottom: 22px;
-    right: 0;
-    font-size: 18px;
-    letter-spacing: 3px;
-    padding: 0;
-    margin: 0;
-    color: var(--axiom-muted);
-}
-
 .throttle-reserve {
     flex-direction: row;
     align-items: center;
     margin-bottom: 4px;
 }
 
-.screen .throttle-reserve-caption,
 .screen .throttle-reserve-state {
     font-size: 18px;
     letter-spacing: 3px;

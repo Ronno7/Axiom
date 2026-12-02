@@ -113,6 +113,8 @@ namespace GeometricFlight.UI
             Root.EnableInClassList("throttle--guided", guided);
             band.style.display = guided ? DisplayStyle.Flex : DisplayStyle.None;
             hintLabel.style.display = guided ? DisplayStyle.Flex : DisplayStyle.None;
+            // The bar is the throttle: its caption names only a zone, and keeps its place outside one.
+            caption.style.visibility = guided ? Visibility.Visible : Visibility.Hidden;
             if (build >= 1f) caption.text = CaptionFor(zone);
             if (!guided) return;
             float from = SpeedFraction(zone.RecommendedCruiseMultiple.x * flight.CruiseSpeed);
@@ -123,7 +125,7 @@ namespace GeometricFlight.UI
         }
 
         private static string CaptionFor(ThrottleZone zone) => zone == null ? "THROTTLE"
-            : zone.Type == ThrottleZone.Kind.Slow ? "THROTTLE · SLOW ZONE" : "THROTTLE · FAST ZONE";
+            : zone.Type == ThrottleZone.Kind.Slow ? "SLOW ZONE" : "FAST ZONE";
 
         private float SpeedFraction(float speed) => ThrottleGauge.SpeedFraction(flight, speed);
 

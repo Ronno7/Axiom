@@ -41,16 +41,8 @@ namespace GeometricFlight.UI
             return lever >= Mathf.Min(flight.BoostGate, 1f) - 0.005f ? "FULL" : string.Empty;
         }
 
-        public static string ReserveText(BoostStatus status)
-        {
-            switch (status)
-            {
-                case BoostStatus.Active: return "ACTIVE";
-                case BoostStatus.Charging: return "CHARGING";
-                case BoostStatus.PullBack: return "PULL BACK";
-                case BoostStatus.Ready: return "READY";
-                default: return string.Empty;
-            }
-        }
+        /// <summary>Words beside the boost meter only when they ask for something: the meter's fill and glow show the
+        /// rest (charging, ready, active).</summary>
+        public static string ReserveText(BoostStatus status) => status == BoostStatus.PullBack ? "PULL BACK" : string.Empty;
     }
 }

@@ -22,7 +22,6 @@ namespace GeometricFlight.UI
         private const int RimPoints = 48;
 
         private static readonly Color Cyan = AxiomPalette.Cyan, Light = AxiomPalette.Light, Orange = AxiomPalette.Orange;
-        private static readonly Color Text = AxiomPalette.Text;
 
         private readonly Vector2[] rim = new Vector2[RimPoints + 1];
         private readonly Vector2[] disc = new Vector2[RimPoints];
@@ -71,7 +70,6 @@ namespace GeometricFlight.UI
             wedge[0] = c;
             for (int i = 0; i < 9; i++) wedge[i + 1] = c + Disc(Unit(-Wedge + i * Wedge / 4f), rx, ry);
             marks.Fill(Alpha(Cyan, 0.07f * body), false, wedge);
-            marks.Label(new Vector2(c.x - rx, c.y - ry - 16f), "RADAR", Alpha(Text, body), 20f, false, 6f);
             marks.Fill(Alpha(Light, body), true, c + new Vector2(0f, -9f), c + new Vector2(7f, 6f), c + new Vector2(0f, 2f), c + new Vector2(-7f, 6f));
             if (contacts <= 0.01f) return;
 

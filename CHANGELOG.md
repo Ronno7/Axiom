@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Changed
+- The HUD shows less: the system and controller lines only on the menu and pause, no words around the throttle and boost bars except a zone or PULL BACK, weapon rows only once issued, one counter at a time, and no radar label.
 - On the rail, slowing down lets the jet turn more sharply.
 - Lesson prompts are shorter, and painting targets for missiles is now called tracking.
 - The announcer ends a match with "Match complete. Gate open."
