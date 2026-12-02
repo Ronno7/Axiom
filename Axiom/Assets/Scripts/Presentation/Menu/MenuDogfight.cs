@@ -6,17 +6,16 @@ namespace GeometricFlight.Presentation
     /// <summary>
     /// Far off behind the title's constructs, two light jets dogfight: a Cyan jet on a looping course, surging and easing
     /// and now and then rolling away, and an Orange Program on its tail, both trailing light, the Program loosing short
-    /// bursts. The world going on without the player, kept small, in the palette's two colours at a low glow and in the
-    /// haze, so it never competes with the menu. When the entry starts they break off and climb out of the frame. It
+    /// bursts. The world going on without the player, kept small and far off in the haze, in the palette's two colours,
+    /// so it never competes with the menu. When the entry starts they break off and climb out of the frame. It
     /// lives under the menu backdrop, so it glides with the constructs and goes with them.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class MenuDogfight : MonoBehaviour
     {
-        [Tooltip("Light-line materials the jets' own colours are made from (the palette's Cyan and Orange are applied).")]
+        [Tooltip("The palette's light-line materials, Cyan for the jet and Orange for the Program, as the constructs use "
+               + "them: re-tinted dimmer, at this distance and through the haze, orange reads red and cyan blue.")]
         [SerializeField] private Material leaderMaterial, chaserMaterial;
-        [Tooltip("How brightly the lines glow; the constructs and the title stay brighter.")]
-        [SerializeField, Min(0.1f)] private float glow = 1.1f;
         [Tooltip("Half the course's extent on each axis, metres, round this object.")]
         [SerializeField] private Vector3 reach = new Vector3(170f, 45f, 110f);
         [Tooltip("Seconds for one loop of the course.")]
@@ -38,7 +37,6 @@ namespace GeometricFlight.Presentation
         [SerializeField, Min(10f)] private float breakSpeed = 320f;
 
         private Transform leader, chaser;
-        private Material leaderLight, chaserLight;
         private LineRenderer[] shots;
         private float[] shotAt;
         private float nextBurst, brokeAt = -1f;
@@ -47,34 +45,26 @@ namespace GeometricFlight.Presentation
 
         private void Awake()
         {
-            leaderLight = Tinted(leaderMaterial, AxiomPalette.Cyan);
-            chaserLight = Tinted(chaserMaterial, AxiomPalette.Orange);
             float l = jetLength * 0.5f, s = jetLength * 0.55f;
             // The Player Light Jet's planform: swept wings, clipped tips, a notched tail.
-            leader = Jet("Light jet", leaderLight, new[] {
+            leader = Jet("Light jet", leaderMaterial, new[] {
                 new Vector3(0f, 0f, l), new Vector3(s * 0.3f, 0f, 0f), new Vector3(s, 0f, -l * 0.7f), new Vector3(s * 0.8f, 0f, -l),
                 new Vector3(0f, 0f, -l * 0.6f), new Vector3(-s * 0.8f, 0f, -l), new Vector3(-s, 0f, -l * 0.7f),
                 new Vector3(-s * 0.3f, 0f, 0f) });
             // A Program's jet: a sharper arrow.
-            chaser = Jet("Program jet", chaserLight, new[] {
+            chaser = Jet("Program jet", chaserMaterial, new[] {
                 new Vector3(0f, 0f, l * 1.2f), new Vector3(s * 0.7f, 0f, -l), new Vector3(0f, 0f, -l * 0.4f),
                 new Vector3(-s * 0.7f, 0f, -l) });
             shots = new LineRenderer[burstShots];
             shotAt = new float[burstShots];
             for (int i = 0; i < burstShots; i++)
             {
-                shots[i] = Line("Shot " + (i + 1), transform, chaserLight, 2, lineWidth * 0.7f, false);
+                shots[i] = Line("Shot " + (i + 1), transform, chaserMaterial, 2, lineWidth * 0.7f, false);
                 shots[i].enabled = false;
                 shotAt[i] = -1f;
             }
             nextBurst = burstEvery;
             flow = FindAnyObjectByType<LevelFlow>();
-        }
-
-        private void OnDestroy()
-        {
-            if (leaderLight != null) Destroy(leaderLight);
-            if (chaserLight != null) Destroy(chaserLight);
         }
 
         private void Update()
@@ -160,16 +150,6 @@ namespace GeometricFlight.Presentation
             Vector3 from = chaser.position + chaser.forward * (jetLength + age * shotSpeed);
             shots[i].SetPosition(0, from);
             shots[i].SetPosition(1, from + chaser.forward * 10f);
-        }
-
-        private Material Tinted(Material source, Color colour)
-        {
-            if (source == null) return null;
-            var tinted = new Material(source) { name = source.name + " (dogfight)", hideFlags = HideFlags.DontSave };
-            Color glowing = AxiomPalette.ShaderColor(colour, glow);
-            if (tinted.HasProperty("_BaseColor")) tinted.SetColor("_BaseColor", glowing);
-            if (tinted.HasProperty("_Color")) tinted.SetColor("_Color", glowing);
-            return tinted;
         }
 
         /// <summary>A jet drawn in light: its outline, closed, and a trail that tapers away.</summary>

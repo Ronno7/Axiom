@@ -28,7 +28,7 @@ LINES = {
     "announcer_arrival": "New contender. Prepare for aerial combat.",
     "announcer_clear": "Sector clear.",
     "announcer_final": "Final round. Engage.",
-    "announcer_complete": "Match complete. The Gate of Life is open.",
+    "announcer_complete": "Match complete. Gate open.",
     "announcer_down": "Contender derezzed.",
 }
 # Loudspeaker band (Hz), presence lift (dB), drive, compressor threshold (dBFS); the hall's pre-delay and decay (s) and

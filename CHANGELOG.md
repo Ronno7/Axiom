@@ -3,8 +3,12 @@
 ## [Unreleased]
 
 ### Changed
+- On the rail, slowing down lets the jet turn more sharply.
+- Lesson prompts are shorter, and painting targets for missiles is now called tracking.
+- The announcer ends a match with "Match complete. Gate open."
+- The menu's two jets fly in the palette's own cyan and orange.
 - The Player Light Jet's hull is dark graphite with a soft edge glow, so its light lines stand out.
-- The stadium's final wave stands about 660 m from the Gate of Life.
+- The stadium's final wave stands about 660 m from the exit gate.
 - Weapon rows rest at half brightness and light up when their weapon is used or changes.
 - A target's distance turns white once it's inside LOCK range.
 - A kill mark swells once and fades, chained kills flash at most every 0.35 s, and TARGETS pulses as each counts.
@@ -21,6 +25,7 @@
 - The cockpit's buzzer tones are all 200 Hz or higher, where every one is heard.
 
 ### Added
+- A light rumble ticks as each ring is scored.
 - A hexagon gun sight, its wings level with the horizon, closes on a target when your shots will hit, with a click and a cockpit tick.
 - The arena has a radar under the jet, with height shown as stalks and ribbons as traces.
 - Enemies off screen get an edge mark with their distance, and V or R3 turns the camera to your target.
@@ -32,7 +37,7 @@
 - A run left alone returns to the title, ready for the next pilot.
 - Light ribbons: hold RIBBON to lay a wall of light that derezzes any jet touching it, and skim beside one to charge boost.
 - The arena teaches the ribbon after EMP: lay it, skim a standing ribbon to charge boost, then lead a Program on your tail into it.
-- The tutorial's first match is inside a great stadium, and you leave it by flying out through the Gate of Life.
+- The tutorial's first match is inside a great stadium, and you leave it by flying out through its exit gate.
 - A stadium announcer calls your arrival, each cleared sector, the final round, a crash and the match won.
 - In the stadium, enemies rise out of the floor on lifts and only fire or fly once they reach their station.
 - The grid floor is black glass that mirrors the world, faintly looking down and almost fully at a low angle.
@@ -48,6 +53,7 @@
 - A hit flashes the edge of the screen on the side the shot came from.
 
 ### Removed
+- The tutorial's second slow weave; a longer glass stretch takes its place.
 - The radar's range label.
 - RETRY and RESTART LEVEL, which did what MAIN MENU does.
 - The par time on the results.
