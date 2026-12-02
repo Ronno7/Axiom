@@ -37,6 +37,9 @@ namespace GeometricFlight.Presentation
         {
             if (flight == null) flight = GetComponentInParent<ShipFlight>();
             jetRenderer = GetComponent<MeshRenderer>();
+            // Visibility is forceRenderingOff, which isn't saved: toggling the saved enabled flag from an ExecuteAlways
+            // script rewrote the scene on every save.
+            jetRenderer.enabled = true;
             jetRenderer.shadowCastingMode = ShadowCastingMode.Off;
             jetRenderer.receiveShadows = false;
             mesh = new Mesh { name = "Geometric engine exhaust", hideFlags = HideFlags.HideAndDontSave };
@@ -59,7 +62,7 @@ namespace GeometricFlight.Presentation
         private void LateUpdate()
         {
             bool running = !Application.isPlaying || (flight != null && flight.isActiveAndEnabled);
-            jetRenderer.enabled = running && !Hidden;
+            jetRenderer.forceRenderingOff = !running || Hidden;
             if (!running) return;
             if (Application.isPlaying)
             {
@@ -131,7 +134,7 @@ namespace GeometricFlight.Presentation
 
         private void OnDisable()
         {
-            if (jetRenderer != null) jetRenderer.enabled = false;
+            if (jetRenderer != null) jetRenderer.forceRenderingOff = true;
             if (mesh == null) return;
             GetComponent<MeshFilter>().sharedMesh = null;
             if (Application.isPlaying) Destroy(mesh);

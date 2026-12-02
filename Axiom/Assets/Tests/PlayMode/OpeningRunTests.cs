@@ -210,7 +210,7 @@ namespace GeometricFlight.Tests
             var hull = (Renderer[])typeof(ShieldDisplay).GetField("blinkRenderers",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(shieldDisplay);
             Renderer jet = game.Flight.GetComponentInChildren<ThrustDisplay>().GetComponent<Renderer>();
-            Assert.That(hull.Length > 0 && jet.enabled, "the hull and the exhaust are showing");
+            Assert.That(hull.Length > 0 && !jet.forceRenderingOff, "the hull and the exhaust are showing");
             var emitter = game.Flight.GetComponentInChildren<RibbonEmitterDisplay>();
             Assert.That(emitter, Is.Not.Null, "the physical ribbon seam is fitted to the aircraft");
             Assert.That(hull, Does.Contain(emitter.GetComponent<Renderer>()), "the seam blinks with the hull");
@@ -228,13 +228,13 @@ namespace GeometricFlight.Tests
             {
                 yield return new WaitForEndOfFrame();
                 if (!hull[0].enabled) hidden++;
-                if (hull[0].enabled != jet.enabled) apart++;
+                if (hull[0].enabled != !jet.forceRenderingOff) apart++;
             }
             Assert.That(hidden, Is.GreaterThan(0), "the hull blinks after a hit");
             Assert.That(apart, Is.Zero, "the exhaust blinks with it, frame for frame");
             yield return game.Until("protection to end", () => !game.Shield.State.IsProtected, 5f);
             yield return game.Wait(0.1f);
-            Assert.That(hull[0].enabled && jet.enabled, "both show again once protection ends");
+            Assert.That(hull[0].enabled && !jet.forceRenderingOff, "both show again once protection ends");
             Assert.That(game.Shield.ApplyHit(), Is.True);
             Material low = center.sharedMaterial;
             Color32 expected = AxiomPalette.MaterialColor(low, "_BaseColor", AxiomPalette.Ember);
