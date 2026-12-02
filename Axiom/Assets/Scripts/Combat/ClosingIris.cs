@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GeometricFlight.Player;
 using UnityEngine;
 
@@ -9,6 +10,8 @@ namespace GeometricFlight.Combat
     /// iris. As the ship passes the iris plane, its hull must fit inside the aperture, otherwise
     /// the shield takes a hit (the ship still flies through, keeping failure forgiving).
     /// At cruise the aperture is shut on arrival; at high throttle it is still open.
+    /// Drawn as a shutter: dark blades with light seams between them, the aperture's rim the brightest line, and, given a
+    /// housing, a plate filling the gate it is set in (judged like the blades) with a lit frame round the blades.
     /// </summary>
     [DefaultExecutionOrder(10)] // Sample the crossing after flight moves, before LevelFlow checks failure.
     [DisallowMultipleComponent]
@@ -20,6 +23,12 @@ namespace GeometricFlight.Combat
         [SerializeField] private Material bladeMaterialA;
         [SerializeField] private Material bladeMaterialB;
         [SerializeField] private Material rimMaterial;
+        [Tooltip("The seams between the blades and the frame round them; the aperture's rim stays the brightest line.")]
+        [SerializeField] private Material edgeMaterial;
+        [SerializeField] private Material housingMaterial;
+        [Tooltip("The opening the iris is set in, world metres (width, height), centred on it: a plate fills it round the "
+               + "frame, and crossing there counts as missing the aperture, like the blades. Zero: no housing.")]
+        [SerializeField] private Vector2 housing;
         [Tooltip("The iris starts closing when the ship is this far before it (Z).")]
         [SerializeField, Min(1f)] private float triggerDistance = 32f;
         [SerializeField, Min(0.1f)] private float closeDuration = 5.2f;
@@ -43,7 +52,10 @@ namespace GeometricFlight.Combat
         /// <summary>Whether that first crossing cleared the aperture; false before any crossing.</summary>
         public bool Passed { get; private set; }
 
-        private Mesh bladeMesh, rimMesh;
+        private const float SeamWidth = 0.14f, FrameWidth = 0.35f;
+
+        private Mesh bladeMesh, rimMesh, edgeMesh, housingMesh;
+        private bool framed;
         private float elapsed;
         private Vector3 previousShipPosition;
         private Vector3 previousHullPosition, previousHullScale;
@@ -53,6 +65,13 @@ namespace GeometricFlight.Combat
         {
             bladeMesh = CreateChild("Blades", new[] { bladeMaterialA, bladeMaterialB }, 0f);
             rimMesh = CreateChild("Rim", new[] { rimMaterial }, -0.03f);
+            edgeMesh = CreateChild("Edges", new[] { edgeMaterial != null ? edgeMaterial : rimMaterial }, -0.02f);
+            if (housingMaterial != null && housing.x > 0f && housing.y > 0f)
+            {
+                // Just behind the blades' plane, so a gate's own face at that plane covers the plate's corners.
+                housingMesh = CreateChild("Housing", new[] { housingMaterial }, 0.05f);
+                BuildHousing();
+            }
             Reopen();
         }
 
@@ -60,6 +79,8 @@ namespace GeometricFlight.Combat
         {
             if (bladeMesh != null) Destroy(bladeMesh);
             if (rimMesh != null) Destroy(rimMesh);
+            if (edgeMesh != null) Destroy(edgeMesh);
+            if (housingMesh != null) Destroy(housingMesh);
         }
 
         /// <summary>Starts a scripted close over <paramref name="seconds"/> (manual irises).</summary>
@@ -156,7 +177,7 @@ namespace GeometricFlight.Combat
             Apothem = openApothem;
             Rotation = 0f;
             RememberPose();
-            if (bladeMesh != null && rimMesh != null) Rebuild();
+            if (bladeMesh != null && rimMesh != null && edgeMesh != null) Rebuild();
         }
 
         private void RememberPose()
@@ -276,6 +297,69 @@ namespace GeometricFlight.Combat
             rimMesh.triangles = rimTriangles;
             rimMesh.RecalculateNormals();
             rimMesh.RecalculateBounds();
+
+            // The seams follow the blades' edges from the aperture to the frame, so they shear as the iris turns.
+            var edgeVertices = new List<Vector3>();
+            var edgeTriangles = new List<int>();
+            for (int i = 0; i < 6; i++)
+            {
+                Vector3 across = Vector3.Cross(outer[i] - inner[i], Vector3.forward).normalized * (SeamWidth * 0.5f);
+                Quad(edgeVertices, edgeTriangles, inner[i] - across, inner[i] + across, outer[i] + across, outer[i] - across);
+            }
+            // The frame lines the housing's hexagon. Without a housing the blades fill their opening edge to edge, and the
+            // opening's own border frames them.
+            float frameRadius = outerRadius + FrameWidth / cos30;
+            for (int i = 0; framed && i < 6; i++)
+            {
+                int n = (i + 1) % 6;
+                Quad(edgeVertices, edgeTriangles, outer[i], outer[n], outer[n] * (frameRadius / outerRadius),
+                    outer[i] * (frameRadius / outerRadius));
+            }
+            edgeMesh.Clear();
+            edgeMesh.SetVertices(edgeVertices);
+            edgeMesh.SetTriangles(edgeTriangles, 0);
+            edgeMesh.RecalculateNormals();
+            edgeMesh.RecalculateBounds();
+        }
+
+        /// <summary>The plate round the frame, out to the housing's rectangle: six quads from the hexagon's edges to the
+        /// rectangle's sides. Built once; it never moves.</summary>
+        private void BuildHousing()
+        {
+            Vector3 scale = transform.lossyScale;
+            float hx = housing.x * 0.5f / Mathf.Max(0.001f, Mathf.Abs(scale.x));
+            float hy = housing.y * 0.5f / Mathf.Max(0.001f, Mathf.Abs(scale.y));
+            float r = (outerApothem + FrameWidth) / Mathf.Cos(30f * Mathf.Deg2Rad), a = outerApothem + FrameWidth;
+            if (hx <= r || hy <= a) return; // the opening is no larger than the frame: nothing to fill
+            Vector3 h0 = new Vector3(r, 0f), h1 = new Vector3(r * 0.5f, a), h2 = new Vector3(-r * 0.5f, a),
+                h3 = new Vector3(-r, 0f), h4 = new Vector3(-r * 0.5f, -a), h5 = new Vector3(r * 0.5f, -a);
+            Vector3 tr = new Vector3(hx, hy), tl = new Vector3(-hx, hy), bl = new Vector3(-hx, -hy), br = new Vector3(hx, -hy),
+                mr = new Vector3(hx, 0f), ml = new Vector3(-hx, 0f);
+            var vertices = new List<Vector3>();
+            var triangles = new List<int>();
+            Quad(vertices, triangles, h1, tr, tl, h2);
+            Quad(vertices, triangles, h0, mr, tr, h1);
+            Quad(vertices, triangles, h5, br, mr, h0);
+            Quad(vertices, triangles, h4, bl, br, h5);
+            Quad(vertices, triangles, h3, ml, bl, h4);
+            Quad(vertices, triangles, h2, tl, ml, h3);
+            housingMesh.SetVertices(vertices);
+            housingMesh.SetTriangles(triangles, 0);
+            housingMesh.RecalculateNormals();
+            housingMesh.RecalculateBounds();
+            framed = true;
+        }
+
+        /// <summary>A convex quad seen from both sides: each side its own vertices, so its normals stay true.</summary>
+        private static void Quad(List<Vector3> vertices, List<int> triangles, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            for (int face = 0; face < 2; face++)
+            {
+                int v = vertices.Count;
+                vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
+                if (face == 0) triangles.AddRange(new[] { v, v + 1, v + 2, v, v + 2, v + 3 });
+                else triangles.AddRange(new[] { v, v + 2, v + 1, v, v + 3, v + 2 });
+            }
         }
     }
 }

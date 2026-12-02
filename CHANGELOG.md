@@ -41,6 +41,8 @@
 - Far off behind the title, two light jets dogfight, and break away out of view when you press PLAY.
 - The rail's last stretch has a glass flank and roof beside a drop, with the stadium ahead.
 - The rail's ribs close up before each slow weave.
+- Each target in the MASTER ARM lesson has its own lit bay in a wide nave.
+- The fast lesson runs through a ribbed drum whose irises are hexagon shutters set in its gates.
 - A hit flashes the edge of the screen on the side the shot came from.
 
 ### Removed

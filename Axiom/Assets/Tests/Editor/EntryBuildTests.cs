@@ -99,6 +99,51 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
+        public void PlacementsStandOnTheirWallOrCeilingAndAWideSectionHasAFloorAcrossIt()
+        {
+            var go = new GameObject("Passage (test)") { hideFlags = HideFlags.DontSave };
+            var bay = new GameObject("Bay") { hideFlags = HideFlags.DontSave };
+            var material = new Material(Shader.Find("Hidden/InternalErrorShader")) { hideFlags = HideFlags.DontSave };
+            try
+            {
+                go.SetActive(false);
+                var passage = go.AddComponent<EnclosedPassage>();
+                var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+                foreach (string field in new[] { "surfaceMaterial", "ribMaterial", "edgeMaterial", "markingMaterial" })
+                    typeof(EnclosedPassage).GetField(field, flags).SetValue(passage, material);
+                var nave = new EnclosedPassage.Section
+                {
+                    name = "Nave", fromZ = -150f, width = 108f, height = 48f, bevel = 16f, ribSpacing = 48f,
+                    placements = new[]
+                    {
+                        new EnclosedPassage.Placement { piece = bay, z = 100f, side = EnclosedPassage.Side.Left },
+                        new EnclosedPassage.Placement { piece = bay, z = 200f, side = EnclosedPassage.Side.Right },
+                        new EnclosedPassage.Placement { piece = bay, z = 300f, side = EnclosedPassage.Side.Roof },
+                    },
+                };
+                typeof(EnclosedPassage).GetField("sections", flags).SetValue(passage, new[] { nave });
+                passage.Rebuild();
+
+                Transform left = go.transform.Find("Bay left 100"), right = go.transform.Find("Bay right 200");
+                Transform roof = go.transform.Find("Bay 300");
+                Assert.That(left.localPosition, Is.EqualTo(new Vector3(-54f, 0f, 100f)));
+                Assert.That(left.localRotation, Is.EqualTo(Quaternion.identity), "+x into the passage as authored");
+                Assert.That(right.localPosition, Is.EqualTo(new Vector3(54f, 0f, 200f)));
+                Assert.That(right.forward.z, Is.EqualTo(-1f).Within(1e-4f), "the right wall's frame turned about y");
+                Assert.That(roof.localPosition, Is.EqualTo(new Vector3(0f, 48f, 300f)));
+                var floor = go.transform.Find("Floor collider Nave").GetComponent<BoxCollider>();
+                Assert.That(floor.size.x, Is.EqualTo(108f).Within(1e-3f), "wall to wall, past the ground's own floor");
+                Assert.That(floor.transform.localPosition.y + floor.size.y * 0.5f, Is.EqualTo(0f).Within(1e-4f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(bay);
+                Object.DestroyImmediate(material);
+            }
+        }
+
+        [Test]
         public void ShadowLightFallsBackToStraightDownUnlessItPointsDownward()
         {
             Assert.That(GroundShadow.LightDirection(Vector3.up), Is.EqualTo(Vector3.down));

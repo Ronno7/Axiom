@@ -22,6 +22,19 @@ namespace GeometricFlight.Presentation
     [SelectionBase] // Clicking a generated (hidden) part selects this object.
     public sealed class EnclosedPassage : MonoBehaviour
     {
+        public enum Side { Left, Right, Both, Roof }
+
+        /// <summary>A kit piece stood at one place in a section: on a wall (its joint frame), both walls, or hung from the
+        /// ceiling's centre.</summary>
+        [Serializable]
+        public sealed class Placement
+        {
+            public GameObject piece;
+            [Tooltip("Local Z.")]
+            public float z;
+            public Side side = Side.Both;
+        }
+
         /// <summary>One chapter of the passage, from <see cref="fromZ"/> to the next section (the last to the far end).</summary>
         [Serializable]
         public sealed class Section
@@ -46,6 +59,8 @@ namespace GeometricFlight.Presentation
             [Tooltip("Local Z where the section closes down to the narrowest envelope: a wall around the passage's usual "
                    + "opening, as each lattice's gate in the trench.")]
             public float[] gates = new float[0];
+            [Tooltip("Pieces stood at particular places (a bay behind each target), besides the regular kit.")]
+            public Placement[] placements = new Placement[0];
             [Tooltip("Surfaces of glass: seen through, and lethal like any wall. A glass wall takes its bevel with it.")]
             public bool glassCeiling, glassLeftWall, glassRightWall;
         }
@@ -378,6 +393,10 @@ namespace GeometricFlight.Presentation
                     Quaternion.Euler(0f, 0f, Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg),
                     new Vector3(Vector2.Distance(a, b), thickness, length));
             }
+            // The floor across the section's full width: a wide section reaches past the ground's own floor.
+            float across = outline[outline.Length - 1].x - outline[0].x;
+            Collider("Floor collider " + label, new Vector3(0f, -thickness * 0.5f, center), Quaternion.identity,
+                new Vector3(across, thickness, length));
         }
 
         /// <summary>The narrowest envelope as a section: the opening every gate frames.</summary>
@@ -431,7 +450,7 @@ namespace GeometricFlight.Presentation
         }
 
         /// <summary>The section's kit: its wall piece on both walls and its roof piece at the ceiling's centre, at every
-        /// Nth rib, standing once the walls are built.</summary>
+        /// Nth rib, and its placements, all standing once the walls are built.</summary>
         private void PlacePieces(Section shape, List<float> ribZ)
         {
             float half = shape.width * 0.5f;
@@ -443,6 +462,15 @@ namespace GeometricFlight.Presentation
             if (shape.roofPiece != null)
                 for (int r = 0; r < ribZ.Count; r += Mathf.Max(1, shape.roofEvery))
                     Stand(shape.roofPiece, " ", new Vector3(0f, shape.height, ribZ[r]), Quaternion.identity);
+            foreach (Placement place in shape.placements)
+            {
+                if (place == null || place.piece == null) continue;
+                if (place.side == Side.Roof) Stand(place.piece, " ", new Vector3(0f, shape.height, place.z), Quaternion.identity);
+                if (place.side == Side.Left || place.side == Side.Both)
+                    Stand(place.piece, " left ", new Vector3(-half, 0f, place.z), Quaternion.identity);
+                if (place.side == Side.Right || place.side == Side.Both)
+                    Stand(place.piece, " right ", new Vector3(half, 0f, place.z), Quaternion.Euler(0f, 180f, 0f));
+            }
         }
 
         private void Stand(GameObject prefab, string where, Vector3 localPosition, Quaternion localRotation)
