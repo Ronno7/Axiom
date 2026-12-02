@@ -35,8 +35,6 @@ namespace GeometricFlight.Core
         [SerializeField] private string menuScene = "Opening";
         [Tooltip("Loaded by Continue. Empty returns to the menu.")]
         [SerializeField] private string nextScene = "";
-        [Tooltip("Target completion time in seconds, shown on results. 0 hides it.")]
-        [SerializeField, Min(0f)] private float parTime;
         [Tooltip("Results title for a completed run.")]
         [SerializeField] private string completedTitle = "LEVEL COMPLETE";
         [Tooltip("The entry: keep input and pause live, but hold flight and run time until admission.")]
@@ -53,8 +51,6 @@ namespace GeometricFlight.Core
         /// <summary>The final numbers, valid once the run is Completed or Failed.</summary>
         public RunResults Results => record.Results;
         public bool HasNextLevel => !string.IsNullOrEmpty(nextScene);
-        public float ParTime => parTime;
-        public bool HasPar => parTime > 0f;
         public string CompletedTitle => completedTitle;
         public bool EntryHeld { get; private set; }
         public bool EntryStarted { get; private set; }

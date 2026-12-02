@@ -29,6 +29,7 @@
 
 ### Removed
 - RETRY and RESTART LEVEL, which did what MAIN MENU does.
+- The par time on the results.
 - Looking around with the right stick; pressing it now turns the camera to your target.
 - The two aim diamonds ahead of the ship, replaced by the sight.
 

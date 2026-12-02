@@ -9,7 +9,7 @@ namespace GeometricFlight.UI
     public sealed class RunMenus
     {
         private readonly LevelFlow flow;
-        private readonly VisualElement root, screen, hud, pausePanel, resultsPanel, helpPanel, parRow, bestRow;
+        private readonly VisualElement root, screen, hud, pausePanel, resultsPanel, helpPanel, bestRow;
         /// <summary>The best completed time on this machine, for the end card.</summary>
         private const string BestKey = "axiom.bestTime";
         private readonly Button resumeButton, nextButton, resultsMenuButton, helpBack;
@@ -33,7 +33,6 @@ namespace GeometricFlight.UI
             pausePanel = root.Q("pause-panel");
             resultsPanel = root.Q("results-panel");
             helpPanel = root.Q("help-panel");
-            parRow = root.Q("par-row");
             bestRow = root.Q("best-row");
             resultsTitle = root.Q<Label>("results-title");
             options = new OptionsPanel(root.Q("options-panel"), ShowPause, ShowCalibration);
@@ -122,11 +121,6 @@ namespace GeometricFlight.UI
             SetStat("result-targets", $"{results.TargetsDestroyed} / {results.TargetsTotal}");
             SetStat("result-accuracy", results.ShotsFired == 0 ? "-" : $"{Mathf.RoundToInt(results.Accuracy * 100f)}%");
             SetStat("result-shield", $"{results.ShieldRemaining} / {results.ShieldMax}");
-            bool showPar = completed && flow.HasPar;
-            parRow.style.display = showPar ? DisplayStyle.Flex : DisplayStyle.None;
-            if (showPar)
-                SetStat("result-par", UiScreens.FormatTime(flow.ParTime)
-                    + (results.Time <= flow.ParTime ? "  BEATEN" : "  MISSED"));
             float best = PlayerPrefs.GetFloat(BestKey, 0f);
             bool newBest = completed && (best <= 0f || results.Time < best);
             if (newBest)

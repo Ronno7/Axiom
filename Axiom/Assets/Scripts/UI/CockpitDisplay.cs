@@ -114,8 +114,6 @@ namespace GeometricFlight.UI
         private List<string> ResultPages(in RunResults results)
         {
             var pages = new List<string> { LcdGlyph.Spread("TIME", UiScreens.FormatTime(results.Time)) };
-            if (results.Completed && flow.HasPar)
-                pages.Add(LcdGlyph.Spread("VS PAR", $"{results.Time - flow.ParTime:+0.0;-0.0} s"));
             pages.Add(LcdGlyph.Spread("TARGETS", $"{results.TargetsDestroyed}/{results.TargetsTotal}"));
             pages.Add(LcdGlyph.Spread("ACCURACY",
                 results.ShotsFired == 0 ? "-" : $"{Mathf.RoundToInt(results.Accuracy * 100f)}%"));

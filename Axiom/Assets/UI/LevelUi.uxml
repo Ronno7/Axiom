@@ -69,10 +69,6 @@
                 <ui:Label text="SHIELD" class="stat-name" />
                 <ui:Label name="result-shield" class="stat-value" />
             </ui:VisualElement>
-            <ui:VisualElement name="par-row" class="stat-row">
-                <ui:Label text="PAR" class="stat-name" />
-                <ui:Label name="result-par" class="stat-value" />
-            </ui:VisualElement>
             <ui:VisualElement name="best-row" class="stat-row">
                 <ui:Label text="BEST" class="stat-name" />
                 <ui:Label name="result-best" class="stat-value" />
