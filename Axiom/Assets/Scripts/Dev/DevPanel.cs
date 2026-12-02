@@ -22,40 +22,6 @@ namespace GeometricFlight.Dev
         private const float Width = 330f;
         private static readonly float[] TimeScales = { 0.1f, 0.25f, 0.5f, 1f, 2f, 4f };
 
-        /// <summary>Turn inertia to compare in flight: build, pitch and yaw settle, roll settle, in seconds
-        /// (<see cref="ArenaFlightTuning"/>). Off is the instant law. Changes last until Play Mode stops.</summary>
-        private static readonly InertiaPreset[] InertiaPresets =
-        {
-            new InertiaPreset("Off", 0f, 0f, 0f),
-            new InertiaPreset("Light", 0.06f, 0.12f, 0.06f),
-            new InertiaPreset("Medium", 0.06f, 0.24f, 0.10f),
-            new InertiaPreset("Heavy", 0.06f, 0.36f, 0.14f),
-        };
-
-        private readonly struct InertiaPreset
-        {
-            public readonly string Name;
-            public readonly float Build, Settle, Roll;
-
-            public InertiaPreset(string name, float build, float settle, float roll)
-            {
-                Name = name;
-                Build = build;
-                Settle = settle;
-                Roll = roll;
-            }
-
-            public bool Matches(ArenaFlightTuning t) => Mathf.Approximately(t.turnBuild, Build)
-                && Mathf.Approximately(t.turnSettle, Settle) && Mathf.Approximately(t.rollSettle, Roll);
-
-            public void Apply(ArenaFlightTuning t)
-            {
-                t.turnBuild = Build;
-                t.turnSettle = Settle;
-                t.rollSettle = Roll;
-            }
-        }
-
         private LevelFlow flow;
         private ShipFlight flight;
         private ShipShield shield;
@@ -64,19 +30,9 @@ namespace GeometricFlight.Dev
         private EmpWeapon emp;
         private TutorialCourse course;
         private ArenaLessons lessons;
-        private ChaseCamera chase;
-
-        /// <summary>Arena camera framings to try: metres behind the ship, metres above it. 7.5 was the rail's.</summary>
-        private static readonly Vector2[] CameraFramings =
-            { new Vector2(7.5f, 2f), new Vector2(12f, 3.5f), new Vector2(17f, 4.5f), new Vector2(24f, 5f) };
-
-        /// <summary>Auto aim windows to try, degrees either side of the firing line. 6 is the scene's.</summary>
-        private static readonly float[] AutoAimCones = { 1.5f, 3f, 4.5f, 6f };
 
         private bool open;
         private float timeScale = 1f;
-        /// <summary>The scene's own turn inertia, so the corner can say when a preset differs from it.</summary>
-        private InertiaPreset sceneInertia;
         private Rect window = new Rect(16f, 16f, Width, 0f);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -96,16 +52,12 @@ namespace GeometricFlight.Dev
         {
             flow = FindAnyObjectByType<LevelFlow>();
             flight = FindAnyObjectByType<ShipFlight>();
-            if (flight != null)
-                sceneInertia = new InertiaPreset("Scene", flight.Tuning.turnBuild, flight.Tuning.turnSettle,
-                    flight.Tuning.rollSettle);
             shield = flight != null ? flight.GetComponent<ShipShield>() : null;
             gun = flight != null ? flight.GetComponent<PlayerWeapon>() : null;
             missiles = flight != null ? flight.GetComponent<LockOnWeapon>() : null;
             emp = flight != null ? flight.GetComponent<EmpWeapon>() : null;
             course = FindAnyObjectByType<TutorialCourse>();
             lessons = FindAnyObjectByType<ArenaLessons>();
-            chase = FindAnyObjectByType<ChaseCamera>();
         }
 
         private void Update()
@@ -146,16 +98,8 @@ namespace GeometricFlight.Dev
             if (DevCheats.InfiniteEmp) parts.Add("∞ EMP");
             if (DevCheats.InfiniteBoost) parts.Add("∞ BOOST");
             if (!Mathf.Approximately(timeScale, 1f)) parts.Add("×" + timeScale);
-            if (flight != null && !sceneInertia.Matches(flight.Tuning)) parts.Add("INERTIA " + InertiaName().ToUpper());
             if (MasteryTest.Current != null) parts.Add("MASTERY TEST");
             return string.Join(" · ", parts);
-        }
-
-        private string InertiaName()
-        {
-            foreach (InertiaPreset preset in InertiaPresets)
-                if (preset.Matches(flight.Tuning)) return preset.Name;
-            return "custom";
         }
 
         private void DrawWindow(int id)
@@ -171,17 +115,6 @@ namespace GeometricFlight.Dev
             foreach (float t in TimeScales)
                 if (GUILayout.Toggle(Mathf.Approximately(timeScale, t), t.ToString("0.##"), GUI.skin.button)
                     && !Mathf.Approximately(timeScale, t)) SetTimeScale(t);
-            GUILayout.EndHorizontal();
-
-            GUILayout.Label("TURN INERTIA", DevGui.Header);
-            GUILayout.BeginHorizontal();
-            GUI.enabled = flight != null;
-            foreach (InertiaPreset preset in InertiaPresets)
-            {
-                bool on = flight != null && preset.Matches(flight.Tuning);
-                if (GUILayout.Toggle(on, preset.Name, GUI.skin.button) && !on) preset.Apply(flight.Tuning);
-            }
-            GUI.enabled = true;
             GUILayout.EndHorizontal();
 
             bool flying = flow != null && flight != null && flow.State == RunState.Playing && !flow.EntryHeld;
@@ -215,25 +148,6 @@ namespace GeometricFlight.Dev
             if (GUILayout.Button("Retry")) flow.Retry();
             GUILayout.EndHorizontal();
             GUI.enabled = true;
-
-            if (chase != null)
-            {
-                GUILayout.BeginHorizontal();
-                GUILayout.Label("Arena camera", GUILayout.Width(96f));
-                foreach (Vector2 framing in CameraFramings)
-                    if (GUILayout.Toggle(Mathf.Approximately(chase.ArenaDistance, framing.x), framing.x + " m", GUI.skin.button)
-                        && !Mathf.Approximately(chase.ArenaDistance, framing.x)) chase.SetArenaFraming(framing.x, framing.y);
-                GUILayout.EndHorizontal();
-            }
-            if (gun != null)
-            {
-                GUILayout.BeginHorizontal();
-                GUILayout.Label("Auto aim", GUILayout.Width(96f));
-                foreach (float cone in AutoAimCones)
-                    if (GUILayout.Toggle(Mathf.Approximately(gun.AimAssistCone, cone), cone + "°", GUI.skin.button)
-                        && !Mathf.Approximately(gun.AimAssistCone, cone)) gun.AimAssistCone = cone;
-                GUILayout.EndHorizontal();
-            }
 
             GUILayout.Label("MASTERY TEST", DevGui.Header);
             MasteryTest test = MasteryTest.Current;

@@ -44,6 +44,16 @@
                 <ui:Label name="store-emp-state" text="READY" class="store-value" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="store-ribbon" class="store-row" picking-mode="Ignore">
+            <ui:Label text="&lt;" class="store-bracket store-open" picking-mode="Ignore" />
+            <ui:VisualElement class="store-name-box" picking-mode="Ignore">
+                <ui:Label text="RIBBON" class="store-name" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label text="&gt;" class="store-bracket store-close" picking-mode="Ignore" />
+            <ui:VisualElement class="store-value-box" picking-mode="Ignore">
+                <ui:Label name="store-ribbon-state" text="STANDBY" class="store-value" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:Label name="weapons-status" class="weapons-status" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

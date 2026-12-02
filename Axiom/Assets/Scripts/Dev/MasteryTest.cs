@@ -47,11 +47,9 @@ namespace GeometricFlight.Dev
         private readonly List<Post> posts = new List<Post>();
         private readonly List<DrawFireTurret> turrets = new List<DrawFireTurret>();
         private Projectile shot;
-        private Material line, dark, white, gray, orange, orangeLine, emberLine, vapour;
-        private Material cyanRibbon, orangeRibbon;
+        private Material line, dark, white, gray, orangeLine, emberLine, vapour;
         private readonly List<Ribbon> programRibbons = new List<Ribbon>();
         private Ribbon playerRibbon;
-        private RibbonContact playerContact;
         /// <summary>The jet's own ribbon gear, shared with the game.</summary>
         private PlayerRibbon shipRibbon;
         private ProgramBuilder programs;
@@ -275,28 +273,10 @@ namespace GeometricFlight.Dev
             white = parts.Length > 0 ? parts[0].sharedMaterial : null;
             gray = parts.Length > 1 ? parts[1].sharedMaterial : white;
             dark = Tint(white, AxiomPalette.Structure, 1f);
-            orange = Tint(white, AxiomPalette.Orange, 1f);
             orangeLine = Tint(line, AxiomPalette.Orange, 3f);
             emberLine = Tint(line, AxiomPalette.Ember, 5f);
             vapour = Tint(line, AxiomPalette.Light, 1.6f);
-            cyanRibbon = RibbonLook(AxiomPalette.Cyan, AxiomPalette.Light);
-            orangeRibbon = RibbonLook(AxiomPalette.Orange, AxiomPalette.Hot);
             if (shot == null) Debug.LogWarning("Mastery test: no enemy turret in the scene to borrow a shot from.", this);
-        }
-
-        /// <summary>A ribbon's glass in <paramref name="color"/>, its edge running hot toward <paramref name="hot"/>. A build
-        /// without the ribbon shader falls back to a plain tinted sheet.</summary>
-        private Material RibbonLook(Color color, Color hot)
-        {
-            Material m = RibbonLooks.Create(color, hot, "Light Ribbon (mastery test)");
-            return m != null ? Owned(m) : Tint(line, color, 1.4f);
-        }
-
-        private Material Owned(Material material)
-        {
-            material.hideFlags = HideFlags.HideAndDontSave;
-            owned.Add(material);
-            return material;
         }
 
         private Material Tint(Material source, Color color, float intensity)
@@ -468,17 +448,6 @@ namespace GeometricFlight.Dev
             owned.Add(go);
         }
 
-        /// <summary>A ribbon on its own object at the origin (its mesh is in world space), following <paramref name="jet"/>.</summary>
-        private Ribbon NewRibbon(string label, Transform jet, Material material)
-        {
-            var go = new GameObject(label);
-            go.transform.SetParent(transform, false);
-            Ribbon ribbon = go.AddComponent<Ribbon>();
-            ribbon.Configure(jet, material);
-            ribbon.Lifetime = ribbonLifetime;
-            return ribbon;
-        }
-
         /// <summary>Your ribbon: the jet's own (<see cref="PlayerRibbon"/>, as in the game), issued now, with the test's
         /// length; the test only counts what it does.</summary>
         private void AddShipRibbon()
@@ -487,7 +456,6 @@ namespace GeometricFlight.Dev
             shipRibbon.Issue();
             shipRibbon.Lifetime = ribbonLifetime;
             playerRibbon = shipRibbon.Ribbon;
-            playerContact = shipRibbon.Contact;
             shipRibbon.Struck += OnShipTouchedRibbon;
         }
 

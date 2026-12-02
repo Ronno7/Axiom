@@ -8,12 +8,6 @@ namespace GeometricFlight.Dev
     /// that play the game set <see cref="Suspended"/>, so saved cheats can't change what a test checks.</summary>
     public static class DevCheats
     {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        public const bool Available = true;
-#else
-        public const bool Available = false;
-#endif
-
         private const string GodModeKey = "axiom.dev.godMode";
         private const string InfiniteMissilesKey = "axiom.dev.infiniteMissiles";
         private const string InfiniteEmpKey = "axiom.dev.infiniteEmp";
@@ -52,8 +46,6 @@ namespace GeometricFlight.Dev
             get => Get(ref infiniteBoost);
             set => Set(ref infiniteBoost, value, InfiniteBoostKey);
         }
-
-        public static bool AnyActive => GodMode || InfiniteMissiles || InfiniteEmp || InfiniteBoost;
 
         public static void ClearAll() => GodMode = InfiniteMissiles = InfiniteEmp = InfiniteBoost = false;
 

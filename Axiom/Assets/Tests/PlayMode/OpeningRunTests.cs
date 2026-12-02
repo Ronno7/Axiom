@@ -453,33 +453,6 @@ namespace GeometricFlight.Tests
             Assert.That(game.HudShows("pause-panel"), Is.False);
         }
 
-        [UnityTest]
-        public IEnumerator TheRightStickLooksAroundInTheArenaOnly()
-        {
-            yield return game.ReachControl();
-            Transform view = Camera.main.transform;
-            float Looked() => Vector3.SignedAngle(game.Flight.transform.forward, view.forward, game.Flight.transform.up);
-
-            game.Look(Vector2.right);
-            yield return game.Wait(0.6f);
-            Assert.That(Mathf.Abs(Looked()), Is.LessThan(15f), "no free look on the rail");
-            game.Look(Vector2.zero);
-
-            game.Jump(NearTheRailEnd);
-            yield return game.Until("the arena", () => game.Flight.RailReleased, 20f);
-            yield return game.Wait(0.5f);
-            Vector3 heading = game.Flight.State.Forward;
-            game.Look(Vector2.right);
-            yield return game.Wait(0.6f);
-            yield return game.Capture("free-look-right");
-            Assert.That(Looked(), Is.GreaterThan(120f), "right stick right swings the view round to the right");
-            Assert.That(Vector3.Angle(game.Flight.State.Forward, heading), Is.LessThan(2f), "the ship flies on unturned");
-
-            game.Look(Vector2.zero);
-            yield return game.Wait(0.8f);
-            Assert.That(Mathf.Abs(Looked()), Is.LessThan(15f), "let go, the view swings back behind the ship");
-        }
-
         private void AssertPausedOn(string shown, string left)
         {
             Assert.That(game.Flow.State, Is.EqualTo(RunState.Paused), $"still paused leaving {left}");

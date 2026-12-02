@@ -72,7 +72,6 @@ namespace GeometricFlight.Core
         public float Elapsed => clock;
         public float Duration => reduced ? 1f : EntrySequence.Duration(tempo);
         public bool Started => started;
-        public bool Admitted => admitted;
         public bool Returning => returning;
         public DepartureSample Current { get; private set; }
 
@@ -454,10 +453,10 @@ namespace GeometricFlight.Core
             levelUi.Announce("WELCOME, USER.", 3.5f);
         }
 
-        /// <summary>A passing message from the system (a lesson's idea, a rebuild) in the HUD's announcement slot.</summary>
         /// <summary>The ship and instrument reveal; a rebuild reuses its construction look.</summary>
         public EntryPresentation Presentation => presentation;
 
+        /// <summary>A passing message from the system (a lesson's idea, a rebuild) in the HUD's announcement slot.</summary>
         public void Announce(string line, float seconds)
         {
             if (flow.State != RunState.Playing || !admitted) return;

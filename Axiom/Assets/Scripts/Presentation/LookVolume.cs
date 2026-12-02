@@ -48,7 +48,6 @@ namespace GeometricFlight.Presentation
             colour.contrast.Override(Mathf.Clamp((g ? grade.contrast : 0f) + (arcadeColour ? arcade.contrast : 0f), -100f, 100f));
             colour.saturation.Override(arcadeColour ? arcade.saturation : 0f);
             // CRT changes value, glow and saturation, not the project's authored hue families.
-            // Legacy profile fields remain serialized for compatibility but no longer recolor the palette.
             colour.colorFilter.Override(Color.white);
             colour.hueShift.Override(0f);
             whiteBalance.active = false;

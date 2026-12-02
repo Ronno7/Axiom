@@ -20,7 +20,6 @@ namespace GeometricFlight.Presentation
         private RenderTexture texture;
         private float curvature;
 
-        public bool Routed => texture != null;
 
         /// <param name="look">Arcade Mode's look while it's on, otherwise null.</param>
         public void Apply(ArcadeProfile look, Camera camera, IEnumerable<UIDocument> uiDocuments)

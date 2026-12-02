@@ -174,21 +174,6 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
-        public void TheForecastFindsTheCrossingAndKnowsWhenAStripWillBeGone()
-        {
-            List<RibbonSample> ribbon = Straight(); // x = 0, laid over the first 3.3 s, 47 to 53 m up
-            var from = new Vector3(-30f, 50f, 40f);
-            float t = RibbonRules.FirstContact(ribbon, 10f, Ribbon.Spared, false, 30f, from, Vector3.right * 30f, 1.5f, 1.4f,
-                out Vector3 point);
-            Assert.That(t, Is.InRange(0.8f, 1.1f), "30 m away at 30 m/s, touching about a second out");
-            Assert.That(point.x, Is.EqualTo(0f).Within(0.01f), "the point is on the ribbon");
-            Assert.That(RibbonRules.FirstContact(ribbon, 10f, Ribbon.Spared, false, 30f, new Vector3(-30f, 50f, 40f),
-                Vector3.forward * 30f, 1.5f, 1.4f, out _), Is.EqualTo(-1f), "flying alongside never meets it");
-            Assert.That(RibbonRules.FirstContact(ribbon, 10f, Ribbon.Spared, false, 9.5f, from, Vector3.right * 30f, 1.5f, 1.4f,
-                out _), Is.EqualTo(-1f), "a strip that will have faded by then is no threat");
-        }
-
-        [Test]
         public void LettingGoLeavesAGap()
         {
             var ribbon = new List<RibbonSample>();

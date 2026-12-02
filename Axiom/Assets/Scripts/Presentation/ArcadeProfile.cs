@@ -43,14 +43,6 @@ namespace GeometricFlight.Presentation
         [Range(-100f, 100f)] public float contrast = 10f;
         [Tooltip("Changes color strength while retaining the palette's cool and warm hue families.")]
         [Range(-100f, 100f)] public float saturation = 15f;
-        [Tooltip("Legacy value retained for asset compatibility. LookVolume uses white to preserve the project palette.")]
-        [ColorUsage(false, true)] public Color colourFilter = Color.white;
-        [Tooltip("Legacy value retained for asset compatibility. Hue rotation is disabled to preserve the project palette.")]
-        [Range(-180f, 180f)] public float hueShift;
-        [Tooltip("Legacy value retained for asset compatibility. White balance is neutral to preserve the project palette.")]
-        [Range(-100f, 100f)] public float temperature;
-        [Tooltip("Legacy value retained for asset compatibility. Tint is neutral to preserve the project palette.")]
-        [Range(-100f, 100f)] public float tint;
 
         [Header("Interface")]
         [Tooltip("The HUD and menus are drawn on the same tube as the game: they bend, scan, fringe, flicker and take " +

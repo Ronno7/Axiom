@@ -837,7 +837,7 @@
 }
 
 .store-name-box {
-    width: 52px;
+    min-width: 52px;
 }
 
 .store-name {

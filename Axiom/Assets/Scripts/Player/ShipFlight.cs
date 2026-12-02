@@ -100,10 +100,10 @@ namespace GeometricFlight.Player
             state.Boost.Delay = 0f;
         }
 
-        /// <summary>Adds boost charge, as flying close beside a light ribbon does. A burst in progress runs on.</summary>
         /// <summary>Spends the whole charge (the ribbon lesson empties it, so skimming visibly fills it again).</summary>
         public void EmptyBoost() => state.Boost.Charge = 0f;
 
+        /// <summary>Adds boost charge, as flying close beside a light ribbon does. A burst in progress runs on.</summary>
         public void AddBoostCharge(float amount) =>
             state.Boost.Charge = Mathf.Clamp01(state.Boost.Charge + Mathf.Max(0f, amount));
 

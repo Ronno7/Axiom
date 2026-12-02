@@ -4,8 +4,7 @@ namespace GeometricFlight.Player
 {
     /// <summary>Third-person chase camera. It sits behind and above the ship and springs after it in position
     /// (clamped, so a fast ship never leaves the frame). It looks a little ahead of the ship, turns with it through
-    /// loops and rolls, easing after it briefly, and widens the field of view above cruise. In the arena, free look
-    /// swings the view around the ship and back behind it when let go; it never turns the ship. Once the ship leaves
+    /// loops and rolls, easing after it briefly, and widens the field of view above cruise. Once the ship leaves
     /// the rail the camera eases further back and up (the arena framing), to show more of the fight around it. A press of
     /// the target view button swings it round to frame the ship and <see cref="Tracked"/> (Ace Combat's target camera),
     /// keeping its side when the target passes close overhead; another press, or a beat after the target derezzes, eases
@@ -46,14 +45,6 @@ namespace GeometricFlight.Player
         [Tooltip("Seconds the target view stays on a target after it derezzes, before swinging back.")]
         [SerializeField, Min(0f)] private float targetViewKillHold = 0.8f;
 
-        [Header("Free look (arena only)")]
-        [Tooltip("How far free look turns the view left or right of the nose, degrees.")]
-        [SerializeField, Range(0f, 180f)] private float lookAcross = 150f;
-        [Tooltip("How far it turns the view up or down, degrees.")]
-        [SerializeField, Range(0f, 85f)] private float lookUpDown = 60f;
-        [Tooltip("Seconds for the view to follow the stick, and to swing back behind the ship when it's let go.")]
-        [SerializeField, Min(0f)] private float lookLag = 0.12f;
-
         /// <summary>The camera stays exactly where it is: it holds on a crash, and still over a rebuild.</summary>
         public bool Held { get; set; }
 
@@ -64,19 +55,13 @@ namespace GeometricFlight.Player
         /// there's none, until the next press. The HUD kit turns it on while it runs.</summary>
         public bool TargetViewEnabled { get; set; }
 
-        /// <summary>The pad's right stick turns the view. The HUD kit turns it off, since the target view replaces it
-        /// (free look made it hard to hold where you want to look).</summary>
-        public bool FreeLookEnabled { get; set; } = true;
-
         /// <summary>The target view is (mostly) on.</summary>
         public bool InTargetView => targetBlend > 0.5f;
 
         private Camera view;
         private Vector3 springVelocity;
-        /// <summary>The chase spring's own position, behind the ship, before free look turns it around the ship.</summary>
+        /// <summary>The chase spring's own position, behind the ship.</summary>
         private Vector3 chase;
-        /// <summary>Free look: degrees right (x) and up (y) of straight ahead.</summary>
-        private Vector2 look, lookVelocity;
         private bool placed;
         private int resetFrame = -1;
         /// <summary>How far the framing has eased from the rail's (0) to the arena's (1).</summary>
@@ -122,7 +107,7 @@ namespace GeometricFlight.Player
             Vector3.ClampMagnitude(-velocity * smoothTime, maxTrail);
 
         /// <summary>Hands the camera back from entry already moving with the ship, so the spring
-        /// continues from its steady state. Free look starts again from straight ahead.</summary>
+        /// continues from its steady state.</summary>
         public void ResetToTarget()
         {
             if (view == null) view = GetComponent<Camera>();
@@ -132,7 +117,6 @@ namespace GeometricFlight.Player
             chase = position;
             springVelocity = target.Velocity;
             framing = target.RailReleased ? 1f : 0f;
-            look = lookVelocity = Vector2.zero;
             chaseRotation = rotation;
             targetBlend = 0f;
             trackDirection = Vector3.zero;
@@ -142,15 +126,6 @@ namespace GeometricFlight.Player
             // The ship hasn't moved yet this frame; integrating now would nudge the camera ahead of it.
             resetFrame = Time.frameCount;
         }
-
-        /// <summary>The arena framing, from the dev panel while a framing is being chosen.</summary>
-        public void SetArenaFraming(float distanceBehind, float heightAbove)
-        {
-            arenaDistance = Mathf.Max(1f, distanceBehind);
-            arenaHeight = heightAbove;
-        }
-
-        public float ArenaDistance => arenaDistance;
 
         /// <summary>The camera's place behind and above the ship, in the ship's frame, eased from the rail's framing
         /// to the arena's.</summary>
@@ -199,20 +174,6 @@ namespace GeometricFlight.Player
             return Quaternion.LookRotation(ahead, s.Attitude * Vector3.up);
         }
 
-        /// <summary>Free look as a turn about the ship: <paramref name="angles"/> degrees right (x) and up (y) in the
-        /// ship's own frame, whichever way up it is.</summary>
-        public static Quaternion Orbit(Quaternion ship, Vector2 angles) =>
-            ship * Quaternion.Euler(-angles.y, angles.x, 0f) * Quaternion.Inverse(ship);
-
-        /// <summary>The view follows the stick in the arena. On the rail, or with the stick let go, it swings back
-        /// behind the ship.</summary>
-        private void FollowLook()
-        {
-            Vector2 stick = FreeLookEnabled && target.enabled && target.RailReleased ? target.CurrentInput.Look : Vector2.zero;
-            var aim = new Vector2(stick.x * lookAcross, stick.y * lookUpDown);
-            look = Vector2.SmoothDamp(look, aim, ref lookVelocity, lookLag, Mathf.Infinity, Time.deltaTime);
-        }
-
         private float FieldOfViewAt(float speed)
         {
             float boost = Mathf.InverseLerp(target.CruiseSpeed, target.MaxSpeed, speed);
@@ -237,10 +198,8 @@ namespace GeometricFlight.Player
                 chase = trail.magnitude > maxLag ? ideal + trail.normalized * maxLag : p;
             }
 
-            FollowLook();
-            Quaternion orbit = Orbit(s.Attitude, look);
-            Vector3 chasePosition = s.Position + orbit * (chase - s.Position);
-            Quaternion goal = orbit * RotationAt(s, chase);
+            Vector3 chasePosition = chase;
+            Quaternion goal = RotationAt(s, chase);
             float share = Time.deltaTime > 0f && rotationLag > 0f ? 1f - Mathf.Exp(-Time.deltaTime / rotationLag) : 1f;
             if (targetBlend <= 0f) chaseRotation = transform.rotation; // anything that moved the camera meanwhile stands
             chaseRotation = Quaternion.Slerp(chaseRotation, goal, share);

@@ -200,25 +200,6 @@ namespace GeometricFlight.Combat
             return true;
         }
 
-        /// <summary>True if an axis-aligned rectangle lies inside a regular hexagon centered at the
-        /// origin with the given apothem, rotated by rotationDegrees (0 = flat top and bottom).
-        /// The hexagon is the intersection of three slabs |p·n| ≤ apothem, n at 30°, 90°, 150°.</summary>
-        public static bool RectFitsAperture(Vector2 center, Vector2 halfExtents, float apothem, float rotationDegrees)
-        {
-            if (apothem <= 0f) return false;
-            for (int corner = 0; corner < 4; corner++)
-            {
-                Vector2 p = center + new Vector2(corner % 2 == 0 ? -halfExtents.x : halfExtents.x,
-                    corner < 2 ? -halfExtents.y : halfExtents.y);
-                for (int side = 0; side < 3; side++)
-                {
-                    float angle = (30f + 60f * side + rotationDegrees) * Mathf.Deg2Rad;
-                    if (Mathf.Abs(p.x * Mathf.Cos(angle) + p.y * Mathf.Sin(angle)) > apothem) return false;
-                }
-            }
-            return true;
-        }
-
         private Mesh CreateChild(string childName, Material[] materials, float zOffset)
         {
             var go = new GameObject(childName, typeof(MeshFilter), typeof(MeshRenderer));

@@ -19,7 +19,7 @@ namespace GeometricFlight.Combat
         }
     }
 
-    /// <summary>The one feed of combat events for what shows them (the ribbon's flare, the scope, the voice), so each reads
+    /// <summary>The one feed of combat events for what shows them (the HUD kit's kill marks and sound, the rumble), so each reads
     /// the same event instead of subscribing to every source.</summary>
     public static class CombatEvents
     {

@@ -15,10 +15,9 @@ namespace GeometricFlight.UI
     /// tick; the SAFE mark sits where it would; the old aim diamonds and the gun's own bracket stand down. In the arena:
     /// the tracked Program's hexagon, distance and hit bars, or one Orange edge mark with the distance while it's off
     /// screen (held above the radar when it's dead astern); the radar under the jet (<see cref="HudRadar"/>, folded away
-    /// on the rail); V or R3 toggles the target view (the stick's free look is off). Any kill: a light derez mark where it
-    /// happened, Cyan for your ribbon, Light for your weapons; a ribbon kill also sounds. A RIBBON row (DEPLOYING or
-    /// STANDBY) on the weapons panel while your jet has a ribbon, and a short tear across the screen when the shield
-    /// drops to its last segment. Reads the scene and owns no gameplay.
+    /// on the rail); V or R3 toggles the target view. Any kill: a light derez mark where it
+    /// happened, Cyan for your ribbon, Light for your weapons; a ribbon kill also sounds and rumbles. A short tear across
+    /// the screen when the shield drops to its last segment. Reads the scene and owns no gameplay.
     /// </summary>
     [DefaultExecutionOrder(200)] // after the ships and the camera have moved
     [DisallowMultipleComponent]
@@ -28,7 +27,8 @@ namespace GeometricFlight.UI
         /// <summary>The last-segment tear: short, and changing its pattern only a few times (photosensitivity: no more than
         /// three flashes a second).</summary>
         private const float GlitchSeconds = 0.22f, GlitchStep = 0.075f;
-        /// <summary>The cockpit's tick as the sight closes: level of 255 and milliseconds.</summary>
+        /// <summary>The off-screen edge mark's smoothing time as it follows its Program round the edge, and its fade
+        /// in, seconds.</summary>
         private const float EdgeGlide = 0.08f, EdgeFadeIn = 0.15f;
         /// <summary>Seconds for the sight to fly onto a target and close, and for an arming pop to settle.</summary>
         private const float LockTime = 0.12f, ArmPop = 0.3f;
@@ -53,8 +53,6 @@ namespace GeometricFlight.UI
         private AudioSource sound;
         private VisualElement root;
         private HudStrokes marks, meta;
-        private VisualElement ribbonRow;
-        private Label ribbonName, ribbonValue, empName;
         private readonly List<ProgramPilot> programs = new List<ProgramPilot>();
         private readonly HashSet<ShootableTarget> watched = new HashSet<ShootableTarget>();
         private readonly List<KillMark> kills = new List<KillMark>();
@@ -101,11 +99,7 @@ namespace GeometricFlight.UI
             weapons = FindAnyObjectByType<WeaponsDisplay>(FindObjectsInactive.Include);
             if (weapons != null && gun != null && gun.AimPoint != null) weapons.KitAimPoint = gun.AimPoint.position;
             chase = FindAnyObjectByType<ChaseCamera>();
-            if (chase != null)
-            {
-                chase.TargetViewEnabled = true;
-                chase.FreeLookEnabled = false;
-            }
+            if (chase != null) chase.TargetViewEnabled = true;
             sound = gameObject.AddComponent<AudioSource>();
             sound.playOnAwake = false;
             sound.spatialBlend = 0f;
@@ -117,7 +111,6 @@ namespace GeometricFlight.UI
             (root.Q("hud") ?? root).Add(marks);
             meta = new HudStrokes();
             root.Add(meta);
-            AddRibbonRow();
         }
 
         private void OnDestroy()
@@ -130,11 +123,9 @@ namespace GeometricFlight.UI
             {
                 chase.Tracked = null;
                 chase.TargetViewEnabled = false;
-                chase.FreeLookEnabled = true;
             }
             marks?.RemoveFromHierarchy();
             meta?.RemoveFromHierarchy();
-            ribbonRow?.RemoveFromHierarchy();
         }
 
         /// <summary>The meta beat: the shield down to its last segment tears the screen once.</summary>
@@ -177,7 +168,6 @@ namespace GeometricFlight.UI
             if (Time.unscaledTime >= nextScan) Scan();
             tracked = flying ? Nearest() : null;
             if (chase != null) chase.Tracked = tracked != null ? tracked.transform : null;
-            ShowRibbon();
             marks.Begin();
             radarKills.Clear();
             foreach (KillMark kill in kills) radarKills.Add((kill.Point, Time.time - kill.Time));
@@ -422,43 +412,6 @@ namespace GeometricFlight.UI
             return flashAt < 0f ? 0f : Mathf.Clamp01(1f - (Time.unscaledTime - flashAt) / HexSight.FlashSeconds);
         }
 
-        /// <summary>A RIBBON row on the weapons panel, styled as its stores, under EMP.</summary>
-        private void AddRibbonRow()
-        {
-            VisualElement emp = root.Q("store-emp");
-            if (emp?.parent == null) return;
-            ribbonRow = Element("store-row");
-            ribbonRow.name = "store-ribbon";
-            ribbonRow.Add(Text(" ", "store-bracket", "store-open"));
-            VisualElement nameBox = Element("store-name-box");
-            ribbonName = Text("RIBBON", "store-name");
-            nameBox.Add(ribbonName);
-            empName = emp.Q<Label>(className: "store-name");
-            ribbonRow.Add(nameBox);
-            ribbonRow.Add(Text(" ", "store-bracket", "store-close"));
-            VisualElement valueBox = Element("store-value-box");
-            ribbonValue = Text("STANDBY", "store-value");
-            valueBox.Add(ribbonValue);
-            ribbonRow.Add(valueBox);
-            emp.parent.Insert(emp.parent.IndexOf(emp) + 1, ribbonRow);
-        }
-
-        private void ShowRibbon()
-        {
-            if (ribbonValue == null) return;
-            bool deploying = false, carried = false;
-            foreach (Ribbon ribbon in Ribbon.All)
-            {
-                if (ribbon.Jet != flight.transform) continue;
-                carried = true;
-                if (ribbon.IsDeploying) deploying = true;
-            }
-            ribbonRow.style.display = carried ? DisplayStyle.Flex : DisplayStyle.None; // only once the jet has a ribbon
-            if (empName != null) ribbonName.style.color = empName.resolvedStyle.color; // lit like its neighbours
-            ribbonValue.text = deploying ? "DEPLOYING" : "STANDBY";
-            ribbonValue.style.color = deploying ? Cyan : AxiomPalette.WithAlpha(AxiomPalette.Text, 0.75f); // STANDBY readable, quieter than live rows
-        }
-
         private void Glitch()
         {
             meta.Begin();
@@ -491,20 +444,6 @@ namespace GeometricFlight.UI
                 }
             }
             meta.End();
-        }
-
-        private static VisualElement Element(string className)
-        {
-            var element = new VisualElement { pickingMode = PickingMode.Ignore };
-            element.AddToClassList(className);
-            return element;
-        }
-
-        private static Label Text(string text, params string[] classes)
-        {
-            var label = new Label(text) { pickingMode = PickingMode.Ignore };
-            foreach (string c in classes) label.AddToClassList(c);
-            return label;
         }
     }
 }

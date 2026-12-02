@@ -35,10 +35,6 @@ namespace GeometricFlight.Tests
             arcade.exposure = 0.3f;
             arcade.contrast = 95f;
             arcade.saturation = 40f;
-            arcade.temperature = -20f;
-            arcade.tint = 80f;
-            arcade.hueShift = 120f;
-            arcade.colourFilter = Color.magenta;
             look.Apply(grade, arcade, null);
 
             look.Profile.TryGet(out ColorAdjustments colour);

@@ -183,7 +183,6 @@ namespace GeometricFlight.Combat
             ribbonWait = ribbonArming = 0f; // a jet on its tail gets a ribbon at once, after its tell
         }
 
-        public void ClearShots() => pool?.Clear();
 
         private void Update()
         {

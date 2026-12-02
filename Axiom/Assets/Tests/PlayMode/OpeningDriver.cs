@@ -283,9 +283,6 @@ namespace GeometricFlight.Tests
             yield return Wait(0.1f);
         }
 
-        /// <summary>Holds the virtual gamepad's right stick where <paramref name="look"/> says; zero lets it go.</summary>
-        public void Look(Vector2 look) => InputSystem.QueueStateEvent(Pad(), new GamepadState { rightStick = look });
-
         private Gamepad Pad()
         {
             if (pad != null) return pad;

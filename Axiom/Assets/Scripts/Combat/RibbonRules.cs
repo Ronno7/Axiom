@@ -160,23 +160,6 @@ namespace GeometricFlight.Combat
             return Mathf.Sqrt(probe.BestSquared);
         }
 
-        /// <summary>Seconds to contact along a straight flight, accounting for expired strips and owner grace.</summary>
-        public static float FirstContact(IReadOnlyList<RibbonSample> samples, float now, float spared, bool own, float lifetime,
-            Vector3 from, Vector3 velocity, float horizon, float radius, out Vector3 point)
-        {
-            const int Steps = 12;
-            Vector3 a = from;
-            for (int k = 1; k <= Steps; k++)
-            {
-                float t = horizon * k / Steps;
-                Vector3 b = from + velocity * t;
-                if (Contact(samples, now + t, spared, own, lifetime, a, b, radius, out point)) return t;
-                a = b;
-            }
-            point = from;
-            return -1f;
-        }
-
         /// <summary>Boost charge per second for flying <paramref name="distance"/> metres beside a ribbon: the most within
         /// <paramref name="close"/>, falling to none at <paramref name="range"/>, twice as much beside an enemy's.</summary>
         public static float SkimRate(float distance, bool enemys, float close = 3f, float range = 10f,
@@ -185,16 +168,6 @@ namespace GeometricFlight.Combat
             if (distance >= range) return 0f;
             float share = 1f - Mathf.InverseLerp(close, range, distance);
             return rate * share * (enemys ? 2f : 1f);
-        }
-
-        public static bool SegmentTouchesPanel(Vector3 from, Vector3 to, float radius, Vector3 low0, Vector3 high0,
-            Vector3 low1, Vector3 high1)
-        {
-            if (SegmentCrossesTriangle(from, to, low0, high0, high1) || SegmentCrossesTriangle(from, to, low0, high1, low1))
-                return true;
-            float r2 = radius * radius;
-            return (ClosestOnTriangle(to, low0, high0, high1) - to).sqrMagnitude < r2
-                || (ClosestOnTriangle(to, low0, high1, low1) - to).sqrMagnitude < r2;
         }
 
         /// <summary>Whether the segment from <paramref name="p"/> to <paramref name="q"/> passes through triangle abc.</summary>

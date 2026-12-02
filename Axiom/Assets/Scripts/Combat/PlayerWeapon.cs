@@ -22,8 +22,6 @@ namespace GeometricFlight.Combat
         [Tooltip("Projectile speed relative to the ship, in world units per second.")]
         [SerializeField, Min(1f)] private float projectileSpeed = 70f;
 
-        /// <summary>Metres per second, relative to the ship (shots carry the ship's own velocity).</summary>
-        public float ProjectileSpeed => projectileSpeed;
         [SerializeField, Min(0.1f)] private float projectileLifetime = 1.5f;
         [Tooltip("Exclude the player's own layer.")]
         [SerializeField] private LayerMask hitLayers = ~0;
@@ -39,13 +37,6 @@ namespace GeometricFlight.Combat
         public Transform AimPoint => aimPoint;
         public Transform[] Muzzles => muzzles;
         public LayerMask HitLayers => hitLayers;
-        /// <summary>Degrees either side of the firing line inside which aim assist takes a target; 0 turns it off.</summary>
-        public float AimAssistCone
-        {
-            get => aimAssistCone;
-            set => aimAssistCone = Mathf.Clamp(value, 0f, 15f);
-        }
-        public float AimAssistRange => aimAssistRange;
         /// <summary>The target aim assist will send shots through this frame, or null (assist off, or nothing
         /// near the firing line). Presentation shows it so the player knows what a shot will hit.</summary>
         public ShootableTarget AssistTarget { get; private set; }

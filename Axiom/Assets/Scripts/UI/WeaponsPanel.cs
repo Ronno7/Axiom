@@ -7,7 +7,8 @@ using UnityEngine.UIElements;
 namespace GeometricFlight.UI
 {
     /// <summary>The weapons panel (WeaponsPanel.uxml), laid out like a stores page. MASTER ARM leads as a bar: hatched SAFE or
-    /// solid ARMED. Below it each weapon is marked x while it can't fire and framed in angle brackets while it can.</summary>
+    /// solid ARMED. Below it each weapon is marked x while it can't fire and framed in angle brackets while it can. The
+    /// RIBBON row appears once its lesson issues the ribbon; MASTER ARM doesn't hold it, so it's never crossed.</summary>
     public sealed class WeaponsPanel
     {
         private static readonly Color Cyan = AxiomPalette.Cyan;
@@ -15,10 +16,11 @@ namespace GeometricFlight.UI
 
         private readonly LockOnWeapon weapon;
         private readonly EmpWeapon emp;
+        private readonly PlayerRibbon ribbon;
         private readonly VisualElement panel, edge;
         private readonly ArmBar armBar;
-        private readonly Label armLabel, count, empState, status;
-        private readonly StoreRow gunRow, missileRow, empRow;
+        private readonly Label armLabel, count, empState, ribbonState, status;
+        private readonly StoreRow gunRow, missileRow, empRow, ribbonRow;
         private readonly VisualElement[] pips;
         private float shownAmmo;
 
@@ -26,6 +28,7 @@ namespace GeometricFlight.UI
         {
             this.weapon = weapon;
             emp = weapon.GetComponent<EmpWeapon>();
+            ribbon = weapon.GetComponent<PlayerRibbon>();
             panel = root.Q("weapons-panel");
             edge = panel.Q("weapons-panel-edge");
             armBar = panel.Q<ArmBar>("arm-bar");
@@ -33,8 +36,10 @@ namespace GeometricFlight.UI
             gunRow = new StoreRow(panel.Q("store-gun"));
             missileRow = new StoreRow(panel.Q("store-msl"));
             empRow = new StoreRow(panel.Q("store-emp"));
+            ribbonRow = new StoreRow(panel.Q("store-ribbon"));
             count = panel.Q<Label>("store-count");
             empState = panel.Q<Label>("store-emp-state");
+            ribbonState = panel.Q<Label>("store-ribbon-state");
             status = panel.Q<Label>("weapons-status");
             pips = panel.Query(className: "store-pip").ToList().ToArray();
         }
@@ -83,6 +88,11 @@ namespace GeometricFlight.UI
             empRow.Show(safe, armed && charged);
             empState.text = emp.Pulsing ? "DISCHARGED" : emp.State.Offline ? "OFFLINE" : charged ? "READY" : "SPENT";
             empState.style.color = charged && armed ? Ready : AxiomPalette.Muted;
+            bool issued = ribbon != null && ribbon.Issued, deploying = issued && ribbon.Ribbon.IsDeploying;
+            ribbonRow.Root.style.display = issued ? DisplayStyle.Flex : DisplayStyle.None;
+            ribbonRow.Show(false, issued);
+            ribbonState.text = deploying ? "DEPLOYING" : "STANDBY";
+            ribbonState.style.color = deploying ? Cyan : Ready;
             status.text = !weapon.Available ? string.Empty : Status(state);
         }
 
@@ -113,6 +123,7 @@ namespace GeometricFlight.UI
             gunRow.Root.style.visibility = Stage(0.35f);
             missileRow.Root.style.visibility = Stage(0.5f);
             empRow.Root.style.visibility = Stage(0.8f);
+            ribbonRow.Root.style.visibility = Stage(0.9f);
             status.style.visibility = Stage(1f);
             if (done)
             {

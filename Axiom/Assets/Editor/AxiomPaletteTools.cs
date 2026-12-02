@@ -210,15 +210,6 @@ namespace GeometricFlight.Editor
                     || AssetDatabase.GetMainAssetTypeAtPath(path) == typeof(Font)) continue;
                 if (!expectedPaths.Contains(path)) pass.Issues.Add("Unmapped authored material needs a palette role: " + path);
             }
-            foreach (string guid in AssetDatabase.FindAssets("t:ArcadeProfile", new[] { "Assets" }))
-            {
-                var profile = AssetDatabase.LoadAssetAtPath<ArcadeProfile>(AssetDatabase.GUIDToAssetPath(guid));
-                var serialized = new SerializedObject(profile);
-                pass.Color(serialized, "colourFilter", AxiomPalette.White);
-                pass.Float(serialized, "hueShift", 0f);
-                pass.Float(serialized, "temperature", 0f);
-                pass.Float(serialized, "tint", 0f);
-            }
             if (!includePrefabs) return;
             foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" }))
             {
@@ -397,14 +388,6 @@ namespace GeometricFlight.Editor
                 if (property == null) { Issues.Add(serialized.targetObject.name + ": missing field " + path); return; }
                 if (!Near(property.colorValue, expected)) Change(serialized.targetObject, path, () =>
                 { property.colorValue = expected; serialized.ApplyModifiedProperties(); });
-            }
-
-            public void Float(SerializedObject serialized, string path, float expected)
-            {
-                SerializedProperty property = serialized.FindProperty(path);
-                if (property == null) { Issues.Add(serialized.targetObject.name + ": missing field " + path); return; }
-                if (!Mathf.Approximately(property.floatValue, expected)) Change(serialized.targetObject, path, () =>
-                { property.floatValue = expected; serialized.ApplyModifiedProperties(); });
             }
 
             public void RenderColor(string name, Color actual, Color expected, Action<Color> assign)

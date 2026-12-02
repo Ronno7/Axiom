@@ -17,8 +17,6 @@ namespace GeometricFlight.Combat
     {
         [Tooltip("Seconds a laid stretch lasts before it fades.")]
         [SerializeField, Min(0.5f)] private float lifetime = 8f;
-        [Tooltip("Issue the ribbon as the arena begins, for runs that skip its lesson.")]
-        [SerializeField] private bool issueInArena = true;
 
         private ShipFlight flight;
         private ShipShield shield;
@@ -26,7 +24,7 @@ namespace GeometricFlight.Combat
 
         public Ribbon Ribbon { get; private set; }
         public RibbonContact Contact { get; private set; }
-        /// <summary>RIBBON lays it: issued by its lesson, or as the arena begins.</summary>
+        /// <summary>RIBBON lays it once issued, by its lesson (or the mastery test).</summary>
         public bool Issued { get; private set; }
         /// <summary>Boost charge per second from skimming right now; 0 when not beside a ribbon.</summary>
         public float SkimRate { get; private set; }
@@ -66,7 +64,6 @@ namespace GeometricFlight.Combat
 
         private void Update()
         {
-            if (!Issued && issueInArena && flight.RailReleased) Issued = true;
             bool flying = flight.enabled;
             Ribbon.Laying = Issued && flying && flight.CurrentInput.RibbonHeld;
             Contact.Armed = flying;
