@@ -48,4 +48,11 @@ build isn't signed, so Windows may show a warning.
 - [Art palette](Axiom/Docs/ART_PALETTE.md)
 - [Project board](https://github.com/users/Ronno7/projects/2) and [issues](https://github.com/Ronno7/Axiom/issues)
 
-Made with Unity, Blender and Arduino.
+## Credits
+
+- Voices: [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) text to speech (Apache 2.0), run locally with
+  [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). Emma speaks for the cockpit, Bella for the stadium.
+- Sound treatment: NumPy, SciPy and SoundFile.
+- Font: [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono) (SIL Open Font License).
+- Cockpit: Arduino, with the [Adafruit NeoPixel](https://github.com/adafruit/Adafruit_NeoPixel) library.
+- Built with Unity and Blender.
