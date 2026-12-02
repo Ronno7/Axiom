@@ -55,6 +55,27 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
+        public void SlowingDownWidensTheHeadingLimitSoTurnsGetTighter()
+        {
+            var tuning = new ArenaFlightTuning();
+            var heading = new RailHeading(45f, 70f);
+            Assert.That(heading.At(tuning.cruiseSpeed, tuning), Is.EqualTo(45f).Within(1e-4f));
+            Assert.That(heading.At(tuning.cruiseSpeed * 1.5f, tuning), Is.EqualTo(45f).Within(1e-4f), "faster keeps it");
+            Assert.That(heading.At(tuning.cruiseSpeed * tuning.throttleMultipliers.x, tuning), Is.EqualTo(70f).Within(1e-4f));
+
+            float widest = 0f;
+            ArenaFlightState state = Start();
+            for (int i = 0; i < 360; i++) // 6 s at the slowest throttle, the nose held hard over
+            {
+                Vector3 velocity = RailFlightModel.Step(ref state, new Vector2(0f, 1f), 0f, -1f, tuning, heading, Dt);
+                widest = Mathf.Max(widest, Vector3.Angle(state.Forward, Vector3.forward));
+                Assert.That(velocity.z, Is.GreaterThan(0f), "always forward");
+            }
+            Assert.That(widest, Is.GreaterThan(60f), "slow, the nose turns well past the cruise limit");
+            Assert.That(widest, Is.LessThanOrEqualTo(70.05f));
+        }
+
+        [Test]
         public void RollAtTheConeEdgeRemainsAFullRollAndNeutralDoesNotRecenter()
         {
             ArenaFlightTuning tuning = Instant();

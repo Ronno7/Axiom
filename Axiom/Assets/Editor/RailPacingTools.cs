@@ -37,7 +37,7 @@ namespace GeometricFlight.Editor
             var report = new StringBuilder($"Rail pacing ({gates.Count} gates):");
             foreach ((string label, float throttle) in new[] { ("LOW", -1f), ("CRUISE", 0f), ("FULL", 1f) })
             {
-                RailCourseCheck.Result r = RailCourseCheck.Fly(gates, throttle, flight.Tuning, flight.RailHeadingLimit,
+                RailCourseCheck.Result r = RailCourseCheck.Fly(gates, throttle, flight.Tuning, flight.RailHeading,
                     start, bounds);
                 report.Append($"\n  {label}: {r.Passed}/{r.Total}");
                 if (r.Crashed) report.Append($", hit the passage near {gates[r.FirstMiss].Name}");

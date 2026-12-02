@@ -64,7 +64,7 @@ namespace GeometricFlight.Core
         /// <param name="start">Where the ship starts, flying straight down +Z at the throttle's speed.</param>
         /// <param name="bounds">Passage half-width and height; leaving it is a crash.</param>
         public static Result Fly(IReadOnlyList<Gate> gates, float throttle, ArenaFlightTuning tuning,
-            float headingLimit, Vector3 start, Vector2 bounds, float step = 1f / 60f)
+            RailHeading heading, Vector3 start, Vector2 bounds, float step = 1f / 60f)
         {
             var sorted = new List<Gate>(gates);
             sorted.Sort((a, b) => a.Center.z.CompareTo(b.Center.z));
@@ -87,7 +87,7 @@ namespace GeometricFlight.Core
                 Gate gate = sorted[next];
                 Vector2 stick = Pilot(state, gate.Center);
                 Vector3 before = state.Position;
-                RailFlightModel.Step(ref state, stick, 0f, throttle, tuning, headingLimit, step);
+                RailFlightModel.Step(ref state, stick, 0f, throttle, tuning, heading, step);
                 Vector3 after = state.Position;
                 time += step;
                 if (Mathf.Abs(after.x) > bounds.x - 1f || after.y < 1f || after.y > bounds.y - 1f)

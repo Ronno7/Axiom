@@ -20,9 +20,11 @@ namespace GeometricFlight.Player
         [SerializeField] private bool pushToDive = true;
         [Tooltip("World Z where the rail ends and the arena's flight takes over.")]
         [SerializeField] private float railEndZ = 900f;
-        [Tooltip("How far the nose can turn from straight ahead on the rail. Wider cones need a separate time-integration "
-               + "check before use.")]
+        [Tooltip("How far the nose can turn from straight ahead on the rail at cruise and above.")]
         [SerializeField, Range(40f, 55f)] private float railHeadingLimit = 45f;
+        [Tooltip("The same at the slowest throttle; the limit widens toward it as the ship slows, so slowing down buys a "
+               + "tighter turn. Below 90, so the ship always travels forward.")]
+        [SerializeField, Range(45f, 80f)] private float railSlowHeadingLimit = 70f;
 
         private ArenaFlightState state;
         private ArenaFlightState spawn;
@@ -36,6 +38,7 @@ namespace GeometricFlight.Player
         public ArenaFlightState State => state;
         public ArenaFlightTuning Tuning => tuning;
         public float RailHeadingLimit => railHeadingLimit;
+        public RailHeading RailHeading => new RailHeading(railHeadingLimit, railSlowHeadingLimit);
         /// <summary>The ship has crossed the rail's end. Nothing else changes at that moment: no input or weapon reset.</summary>
         public bool RailReleased { get; private set; }
         /// <summary>Entry presentation owns the pose; input remains current without advancing flight.</summary>
@@ -140,7 +143,7 @@ namespace GeometricFlight.Player
             Vector2 stick = ApplyOptions(CurrentInput.Steering);
             const float step = 0.05f;
             for (float t = 0f; t < seconds - 1e-4f; t += step)
-                RailFlightModel.Step(ref predicted, stick, CurrentInput.Twist, Throttle, tuning, railHeadingLimit,
+                RailFlightModel.Step(ref predicted, stick, CurrentInput.Twist, Throttle, tuning, RailHeading,
                     Mathf.Min(step, seconds - t));
             return predicted.Position;
         }
@@ -185,7 +188,7 @@ namespace GeometricFlight.Player
             }
             Vector3 from = state.Position;
             RailReleased = RailFlightModel.FlyToRelease(ref state, stick, CurrentInput.Twist, Throttle, tuning,
-                railHeadingLimit, railEndZ, arena.Limits, deltaTime, out Vector3 railEnd);
+                RailHeading, railEndZ, arena.Limits, deltaTime, out Vector3 railEnd);
             RailFlown?.Invoke(from, railEnd);
         }
 

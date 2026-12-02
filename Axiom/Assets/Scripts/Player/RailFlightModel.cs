@@ -2,6 +2,29 @@ using UnityEngine;
 
 namespace GeometricFlight.Player
 {
+    /// <summary>How far the nose may turn from straight ahead on the rail: <see cref="Cruise"/> degrees at cruise and
+    /// above, widening as the ship slows to <see cref="Slowest"/> at the slowest throttle, so slowing down buys a tighter
+    /// turn. A single number is the same limit at every speed.</summary>
+    public readonly struct RailHeading
+    {
+        public readonly float Cruise, Slowest;
+
+        public RailHeading(float cruise, float slowest)
+        {
+            Cruise = cruise;
+            Slowest = Mathf.Max(cruise, slowest);
+        }
+
+        public static implicit operator RailHeading(float degrees) => new RailHeading(degrees, degrees);
+
+        /// <summary>The limit at <paramref name="speed"/>, metres per second.</summary>
+        public float At(float speed, ArenaFlightTuning tuning)
+        {
+            float slowest = tuning.cruiseSpeed * tuning.throttleMultipliers.x;
+            return Mathf.Lerp(Slowest, Cruise, Mathf.InverseLerp(slowest, tuning.cruiseSpeed, speed));
+        }
+    }
+
     /// <summary>
     /// The nose-led straight +Z rail: the arena's rotational controls and speed law, with the nose setting travel inside
     /// a heading limit that also absorbs any turn inertia pushing into it. No wall contact or arena edge assistance is
@@ -19,13 +42,13 @@ namespace GeometricFlight.Player
         /// the rest of the frame, with nothing reset or blended between them. <paramref name="railEnd"/> is where the rail
         /// part of the frame ended. Returns whether the ship was released. A paused frame does nothing, even on the plane.</summary>
         public static bool FlyToRelease(ref ArenaFlightState state, Vector2 stick, float twist, float throttle,
-            ArenaFlightTuning tuning, float headingLimitDegrees, float releaseZ, ArenaLimits arenaLimits, float deltaTime,
+            ArenaFlightTuning tuning, RailHeading heading, float releaseZ, ArenaLimits arenaLimits, float deltaTime,
             out Vector3 railEnd)
         {
             railEnd = state.Position;
             if (deltaTime <= 0f) return false;
-            float railTime = TimeToPlane(state, stick, twist, throttle, tuning, headingLimitDegrees, releaseZ, deltaTime);
-            Step(ref state, stick, twist, throttle, tuning, headingLimitDegrees, railTime);
+            float railTime = TimeToPlane(state, stick, twist, throttle, tuning, heading, releaseZ, deltaTime);
+            Step(ref state, stick, twist, throttle, tuning, heading, railTime);
             railEnd = state.Position;
             if (state.Position.z < releaseZ) return false;
             ArenaFlightModel.Fly(ref state, stick, twist, throttle, tuning, arenaLimits, deltaTime - railTime);
@@ -34,11 +57,11 @@ namespace GeometricFlight.Player
 
         /// <summary>How much of this frame the rail's law flies before the ship reaches the plane; all of it if it doesn't.</summary>
         private static float TimeToPlane(ArenaFlightState state, Vector2 stick, float twist, float throttle,
-            ArenaFlightTuning tuning, float headingLimitDegrees, float planeZ, float deltaTime)
+            ArenaFlightTuning tuning, RailHeading heading, float planeZ, float deltaTime)
         {
             if (state.Position.z >= planeZ) return 0f;
             ArenaFlightState end = state;
-            Step(ref end, stick, twist, throttle, tuning, headingLimitDegrees, deltaTime);
+            Step(ref end, stick, twist, throttle, tuning, heading, deltaTime);
             if (end.Position.z < planeZ) return deltaTime;
             // Monotonic forward travel makes a bounded bisection valid.
             float low = 0f, high = deltaTime;
@@ -46,19 +69,21 @@ namespace GeometricFlight.Player
             {
                 float mid = (low + high) * 0.5f;
                 ArenaFlightState trial = state;
-                Step(ref trial, stick, twist, throttle, tuning, headingLimitDegrees, mid);
+                Step(ref trial, stick, twist, throttle, tuning, heading, mid);
                 if (trial.Position.z < planeZ) low = mid; else high = mid;
             }
             return high;
         }
 
-        /// <summary>Advances the rail's law and returns actual displacement / deltaTime.</summary>
+        /// <summary>Advances the rail's law and returns actual displacement / deltaTime. The heading limit is the one
+        /// for the speed the step starts at.</summary>
         public static Vector3 Step(ref ArenaFlightState state, Vector2 stick, float twist, float throttle,
-            ArenaFlightTuning tuning, float headingLimitDegrees, float deltaTime)
+            ArenaFlightTuning tuning, RailHeading heading, float deltaTime)
         {
             if (deltaTime <= 0f) return Vector3.zero;
 
             ArenaFlightState before = state;
+            float headingLimitDegrees = heading.At(before.Speed, tuning);
             ArenaFlightModel.Fly(ref state, stick, twist, throttle, tuning, DistantLimits, deltaTime);
 
             Vector3 requestedTravel = state.Position - before.Position;
