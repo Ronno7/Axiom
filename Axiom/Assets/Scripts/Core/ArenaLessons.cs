@@ -165,7 +165,8 @@ namespace GeometricFlight.Core
                 case Step.RibbonDuel:
                     if (Current == Step.RibbonSkim)
                     {
-                        Transform mark = ribbon.LaneMark;
+                        // The flag leads onto the lane, then stays out of the way while the jet skims along it.
+                        Transform mark = ribbon.SkimmingClose ? null : ribbon.LaneMark;
                         if (mark != null) guidance.ShowObjective(mark, "SKIM");
                         else guidance.ClearObjective();
                     }

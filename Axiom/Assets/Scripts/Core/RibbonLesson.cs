@@ -64,6 +64,9 @@ namespace GeometricFlight.Core
             }
         }
 
+        /// <summary>The jet is skimming close enough to count toward the skim step.</summary>
+        public bool SkimmingClose => gear != null && gear.SkimShare >= CloseShare;
+
         /// <summary>Said when a gun kill ends the duel instead of the ribbon.</summary>
         public event Action GunKill;
 
@@ -165,7 +168,7 @@ namespace GeometricFlight.Core
             ribbonKill = false;
             Vector3 behind = ship.transform.position - ahead * ProgramBehind; // at your height, on your line
             program = programs.Build(parent, ClearOfRibbons(behind, right), Quaternion.LookRotation(ahead, Vector3.up),
-                ship.Tuning, arena.Limits, ship.transform, Array.Empty<Post>(), Array.Empty<DrawFireTurret>(), ship.CruiseSpeed + ProgramGain, false, // a little faster: it closes
+                ship.Tuning, arena.PilotLimits, ship.transform, Array.Empty<Post>(), Array.Empty<DrawFireTurret>(), ship.CruiseSpeed + ProgramGain, false, // a little faster: it closes
                 strike => ribbonKill = strike.Ribbon == gear.Ribbon);
             program.HoldFire = true;
             program.AvoidsRibbons = false;
