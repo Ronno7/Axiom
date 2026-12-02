@@ -7,6 +7,9 @@ Shader "GeometricFlight/Player Light Jet Surface"
         _EdgeColor("Palette Construction Cyan", Color) = (0.435294118, 0.764705882, 0.874509804, 1)
         _EmissionStrength("Permanent Emission", Float) = 0
         _ShadeStrength("Facet Shading", Range(0, 1)) = 0.65
+        _RimColor("Rim (grazing glint)", Color) = (0.6, 0.9, 1, 1)
+        _RimStrength("Rim Strength", Range(0, 2)) = 0
+        _RimPower("Rim Falloff", Range(1, 8)) = 3
         _BuildProgress("Build Progress", Range(0, 1)) = 1
         _ArrivalMap("Arrival Data (Linear)", 2D) = "white" {}
         [Toggle] _UseArrivalMap("Hull Arrival Map", Float) = 0
@@ -36,6 +39,9 @@ Shader "GeometricFlight/Player Light Jet Surface"
                 half4 _EdgeColor;
                 float _EmissionStrength;
                 float _ShadeStrength;
+                half4 _RimColor;
+                float _RimStrength;
+                float _RimPower;
                 float _BuildProgress;
                 float _UseArrivalMap;
                 float _RetireAt;
@@ -56,11 +62,13 @@ Shader "GeometricFlight/Player Light Jet Surface"
                 float2 uv : TEXCOORD1;
                 float2 reveal : TEXCOORD2;
                 float fogCoord : TEXCOORD3;
+                float3 positionWS : TEXCOORD4;
             };
             Varyings Vert(Attributes input)
             {
                 Varyings o;
-                o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.uv = input.uv;
                 o.reveal = input.reveal;
@@ -80,6 +88,12 @@ Shader "GeometricFlight/Player Light Jet Surface"
                 half light = saturate(dot(normalize(i.normalWS), normalize(float3(-0.4, 0.8, -0.6))));
                 half shade = lerp(1.0h, 0.3h + 0.7h * light, _ShadeStrength);
                 half3 color = _BaseColor.rgb * (shade + _EmissionStrength);
+                // A dark glossy body catches the world's light at grazing angles: a rim that keeps its silhouette.
+                if (_RimStrength > 0.0)
+                {
+                    float facing = saturate(dot(normalize(i.normalWS), normalize(_WorldSpaceCameraPos - i.positionWS)));
+                    color += _RimColor.rgb * (_RimStrength * pow(1.0 - facing, _RimPower));
+                }
                 if (delta < _FrontDuration)
                     color = _EdgeColor.rgb * _FrontStrength;
                 return half4(MixFog(color, ComputeFogFactor(i.fogCoord)), 1);

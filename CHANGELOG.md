@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Changed
+- The Player Light Jet's hull is dark graphite with a soft edge glow, so its light lines stand out.
 - The stadium's final wave stands about 660 m from the Gate of Life.
 - Weapon rows rest at half brightness and light up when their weapon is used or changes.
 - A target's distance turns white once it's inside LOCK range.
