@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GeometricFlight.Combat;
+using GeometricFlight.Player;
 using UnityEngine;
 
 namespace GeometricFlight.Core
@@ -42,12 +43,17 @@ namespace GeometricFlight.Core
         [SerializeField, Min(0f)] private float lingerSeconds = 1f;
         [Tooltip("Gap between constructs stacked on one deck, metres.")]
         [SerializeField, Min(0f)] private float stackGap = 2f;
+        [Tooltip("The ride waits while the jet is this close across the floor to the lift's column, below the top of "
+               + "the climb (or will be within Look Ahead seconds), so nothing rises into it; metres.")]
+        [SerializeField, Min(0f)] private float clearance = 30f;
+        [SerializeField, Min(0f)] private float lookAhead = 1f;
         [Tooltip("Lamp blinks per second while the lift moves.")]
         [SerializeField, Min(0.1f)] private float blinkRate = 2f;
 
         private readonly List<Cargo> cargo = new List<Cargo>();
         private Phase phase = Phase.Closed;
-        private float started, openSeconds = 1f, emptySince = -1f;
+        private float started, openSeconds = 1f, emptySince = -1f, rideTime;
+        private ShipFlight jet;
         private Vector3 leftShut, rightShut, deckUp;
         private float leavesOpen, deckRaised;
 
@@ -114,7 +120,8 @@ namespace GeometricFlight.Core
                     Pose(Mathf.SmoothStep(0f, 1f, t / openSeconds), 0f);
                     break;
                 case Phase.Riding:
-                    Ride(t);
+                    if (!JetOverhead()) rideTime += Time.deltaTime;
+                    Ride(rideTime);
                     break;
                 case Phase.Holding:
                     if (cargo.Exists(c => !c.flies && !c.Gone)) emptySince = -1f;
@@ -181,7 +188,25 @@ namespace GeometricFlight.Core
             phase = next;
             started = Time.time;
             emptySince = -1f;
+            rideTime = 0f;
         }
+
+        /// <summary>The jet is over the lift's column, below the top of the climb plus the clearance, now or within
+        /// Look Ahead seconds.</summary>
+        private bool JetOverhead()
+        {
+            if (jet == null) jet = FindAnyObjectByType<ShipFlight>();
+            if (jet == null || !jet.isActiveAndEnabled) return false;
+            float top = transform.position.y;
+            foreach (Cargo load in cargo) if (!load.Gone) top = Mathf.Max(top, load.station.y + load.height);
+            Vector3 now = jet.transform.position, soon = now + jet.transform.forward * jet.CurrentSpeed * lookAhead;
+            return InColumn(transform.position, now, top, clearance) || InColumn(transform.position, soon, top, clearance);
+        }
+
+        /// <summary>Whether <paramref name="point"/> is within <paramref name="clearance"/> of the column standing on
+        /// <paramref name="foot"/>, across the floor, and below <paramref name="top"/> plus the clearance.</summary>
+        public static bool InColumn(Vector3 foot, Vector3 point, float top, float clearance) =>
+            new Vector2(point.x - foot.x, point.z - foot.z).magnitude < clearance && point.y < top + clearance;
 
         private static void Hold(Cargo load, Behaviour behaviour)
         {

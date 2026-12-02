@@ -395,7 +395,7 @@ namespace GeometricFlight.Dev
         {
             programs ??= new ProgramBuilder(arena.transform);
             Ribbon own = null;
-            ProgramPilot pilot = programs.Build(transform, position, attitude, flight.Tuning, arena.Limits, flight.transform,
+            ProgramPilot pilot = programs.Build(transform, position, attitude, flight.Tuning, arena.PilotLimits, flight.transform,
                 posts, turrets, flight.CruiseSpeed, true, strike =>
                 {
                     if (strike.Ribbon == own) programOnOwnRibbon++;

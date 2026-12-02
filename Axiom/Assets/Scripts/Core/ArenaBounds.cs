@@ -25,6 +25,14 @@ namespace GeometricFlight.Core
         private GameObject edge;
 
         public ArenaLimits Limits => new ArenaLimits(transform.position, radius, minAltitude, ceiling);
+        /// <summary>Where computer pilots keep: the arena's own limits, or a circle inside a stadium's walls
+        /// (<see cref="KeepPilotsWithin"/>), since the walls kill the player but don't stop a Program.</summary>
+        public ArenaLimits PilotLimits => pilotRadius > 0f
+            ? new ArenaLimits(new Vector3(pilotCentre.x, transform.position.y, pilotCentre.z), pilotRadius, minAltitude, ceiling)
+            : Limits;
+
+        private Vector3 pilotCentre;
+        private float pilotRadius;
         public float Radius => radius;
         public float Ceiling => ceiling;
 
@@ -38,6 +46,13 @@ namespace GeometricFlight.Core
             var r = edge.AddComponent<MeshRenderer>();
             r.sharedMaterial = lineMaterial;
             r.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        /// <summary>Keeps computer pilots inside a circle on the floor (a stadium's, clear of its walls).</summary>
+        public void KeepPilotsWithin(Vector3 centre, float circleRadius)
+        {
+            pilotCentre = centre;
+            pilotRadius = Mathf.Max(0f, circleRadius);
         }
 
         /// <summary>Lets walls be the edge instead (a stadium's): the radius moves out to <paramref name="newRadius"/>,

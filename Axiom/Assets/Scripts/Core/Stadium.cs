@@ -19,6 +19,9 @@ namespace GeometricFlight.Core
         [SerializeField] private ArenaBounds arena;
         [Tooltip("Radius from the arena's centre that clears every wall and corner, metres.")]
         [SerializeField, Min(10f)] private float edgeRadius = 1700f;
+        [Tooltip("The walls that kill. Computer pilots keep inside the largest circle clear of them, less the margin.")]
+        [SerializeField] private Transform walls;
+        [SerializeField, Min(0f)] private float pilotMargin = 80f;
         [Tooltip("Old arena pieces the stadium stands in for, hidden while it's on.")]
         [SerializeField] private GameObject[] replaces = new GameObject[0];
         [Header("The lessons' layout inside the stadium")]
@@ -45,10 +48,38 @@ namespace GeometricFlight.Core
         {
             foreach (GameObject piece in replaces)
                 if (piece != null) piece.SetActive(false);
-            if (arena != null) arena.Widen(edgeRadius);
+            if (arena != null)
+            {
+                arena.Widen(edgeRadius);
+                if (walls != null && PilotCircle(walls, arena.Ceiling, out Vector3 centre, out float clear))
+                    arena.KeepPilotsWithin(centre, clear - pilotMargin);
+            }
             if (lessons != null) lessons.Relocate(stations, finalWave, encounterRetry);
             look = FindAnyObjectByType<MenuLook>();
             ship = FindAnyObjectByType<ShipFlight>();
+        }
+
+        /// <summary>The walls' middle on the floor and the distance from it to the nearest lethal surface below
+        /// <paramref name="ceiling"/>: the circle computer pilots can keep inside.</summary>
+        public static bool PilotCircle(Transform walls, float ceiling, out Vector3 centre, out float clear)
+        {
+            centre = Vector3.zero;
+            clear = 0f;
+            var lethal = new System.Collections.Generic.List<Collider>();
+            foreach (Collider wall in walls.GetComponentsInChildren<Collider>(true))
+                if (wall.GetComponentInParent<LethalSurface>() != null) lethal.Add(wall);
+            if (lethal.Count == 0) return false;
+            Bounds all = lethal[0].bounds;
+            foreach (Collider wall in lethal) all.Encapsulate(wall.bounds);
+            centre = new Vector3(all.center.x, 0f, all.center.z);
+            clear = float.PositiveInfinity;
+            foreach (Collider wall in lethal)
+                for (float h = 10f; h <= ceiling; h += 50f)
+                {
+                    Vector3 p = wall.ClosestPoint(new Vector3(centre.x, h, centre.z));
+                    clear = Mathf.Min(clear, new Vector2(p.x - centre.x, p.z - centre.z).magnitude);
+                }
+            return clear < float.PositiveInfinity;
         }
 
         private void Update()
