@@ -13,8 +13,8 @@ namespace GeometricFlight.Editor
     /// dodecagon on 30° lines (apothem 1152 m, centre z 7008), galleries at 20–96 m and 390–470 m, light lines along
     /// the wall's foot and the galleries' lips, a light band at 478 m, glass from 500 to 600 m, a roof rising to a 960 m
     /// crown with a 280 m window, the gate snout around the rail's last 120 m, and the officials' box above the Gate of
-    /// Life in the north wall. Everything it makes is plain boxes, one saved roof mesh and the announcer: after this
-    /// runs, the stadium is ordinary scene objects to move and resize by hand. It refuses to run again while the stadium
+    /// Life in the north wall, with the floor lifts and the announcer. Everything it makes is plain boxes, a saved roof
+    /// mesh and a lift prefab: after this runs, the stadium is ordinary scene objects to move and resize by hand. It refuses to run again while the stadium
     /// exists, so hand edits are never overwritten.
     /// </summary>
     public static class StadiumBlockout
@@ -28,8 +28,11 @@ namespace GeometricFlight.Editor
         /// <summary>The rail passage's opening through the south wall (it is 74 m wide and 35 m tall), and the gate.</summary>
         private static readonly Vector2 PassageOpening = new Vector2(90f, 48f), GateOpening = new Vector2(160f, 100f);
         private const float SnoutLength = 120f;
+        private const string LiftPath = "Assets/Prefabs/Arena/FloorLift.prefab";
+        /// <summary>A lift's deck, metres square: room for a construct and the hatch to read from across the floor.</summary>
+        private const float LiftSize = 24f;
 
-        private static Material glass, lines, lamp;
+        private static Material glass, lines, lamp, black;
 
         [MenuItem("Tools/Axiom/Build Stadium Blockout")]
         public static void Build()
@@ -42,10 +45,7 @@ namespace GeometricFlight.Editor
             }
             var arena = Object.FindAnyObjectByType<ArenaBounds>(FindObjectsInactive.Include);
             var lessons = Object.FindAnyObjectByType<ArenaLessons>(FindObjectsInactive.Include);
-            glass = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/GridGlass.mat");
-            lines = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/LightLineCyan.mat");
-            lamp = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/LightColumnWhite.mat");
-            if (arena == null || lessons == null || glass == null || lines == null || lamp == null)
+            if (arena == null || lessons == null || !LoadMaterials())
             {
                 Debug.LogError("Stadium blockout: open Opening.unity first (it needs the arena, its lessons and the materials).");
                 return;
@@ -63,6 +63,7 @@ namespace GeometricFlight.Editor
             Roof(above);
 
             Announcer(root.transform, lessons);
+            Lifts(root.transform);
 
             var stadium = root.AddComponent<Stadium>();
             var serialized = new SerializedObject(stadium);
@@ -76,6 +77,81 @@ namespace GeometricFlight.Editor
             EditorSceneManager.MarkSceneDirty(root.scene);
             Selection.activeGameObject = root;
             Debug.Log("Stadium blockout built: " + root.transform.GetComponentsInChildren<Transform>().Length + " objects.");
+        }
+
+        /// <summary>Adds the floor lifts to a stadium built before they existed.</summary>
+        [MenuItem("Tools/Axiom/Add Stadium Lifts")]
+        public static void AddLifts()
+        {
+            GameObject root = GameObject.Find(RootName);
+            if (root == null || root.transform.Find("Lifts") != null || !LoadMaterials())
+            {
+                Debug.LogError("Stadium lifts: open Opening.unity with " + RootName + " and no Lifts under it yet.");
+                return;
+            }
+            Lifts(root.transform);
+            EditorSceneManager.MarkSceneDirty(root.scene);
+        }
+
+        private static bool LoadMaterials()
+        {
+            glass = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/GridGlass.mat");
+            lines = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/LightLineCyan.mat");
+            lamp = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/LightColumnWhite.mat");
+            black = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/Black.mat");
+            return glass != null && lines != null && lamp != null && black != null;
+        }
+
+        /// <summary>The floor machinery: every lesson wave rises on lifts in place of its portals.</summary>
+        private static void Lifts(Transform root)
+        {
+            var lifts = Child(root, "Lifts").gameObject;
+            var serialized = new SerializedObject(lifts.AddComponent<StadiumLifts>());
+            serialized.FindProperty("liftPrefab").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<FloorLift>(LiftPath) ?? LiftPrefab();
+            var waves = Object.FindObjectsByType<ArenaEncounter>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID);
+            var portals = Object.FindObjectsByType<ArenaPortalDisplay>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID);
+            SetArray(serialized.FindProperty("waves"), waves);
+            SetArray(serialized.FindProperty("replaces"), portals);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>One lift, saved as a prefab to edit: a dark opening framed in light, two leaves that slide apart, a
+        /// deck that rises flush with the floor and a white work lamp at each corner. Nothing on it collides.</summary>
+        private static FloorLift LiftPrefab()
+        {
+            float h = LiftSize / 2f, rim = 1f, out0 = h + 2f, out1 = h + 3.5f;
+            var lift = new GameObject("FloorLift");
+            var frame = Child(lift.transform, "Frame");
+            Box(frame, "North", -h - rim, h + rim, 0f, 0.2f, h, h + rim, lines, false, edges: false);
+            Box(frame, "South", -h - rim, h + rim, 0f, 0.2f, -h - rim, -h, lines, false, edges: false);
+            Box(frame, "East", h, h + rim, 0f, 0.2f, -h, h, lines, false, edges: false);
+            Box(frame, "West", -h - rim, -h, 0f, 0.2f, -h, h, lines, false, edges: false);
+            Box(lift.transform, "Opening", -h, h, 0.02f, 0.06f, -h, h, black, false, edges: false);
+            var left = Box(lift.transform, "Leaf left", -h, 0f, 0.08f, 0.4f, -h, h, glass, false);
+            var right = Box(lift.transform, "Leaf right", 0f, h, 0.08f, 0.4f, -h, h, glass, false);
+            var deck = Box(lift.transform, "Deck", -h + 0.5f, h - 0.5f, -0.9f, 0.1f, -h + 0.5f, h - 0.5f, glass, false);
+            var lamps = new Renderer[4];
+            for (int i = 0; i < 4; i++)
+            {
+                float sx = (i & 1) == 0 ? -1f : 1f, sz = (i & 2) == 0 ? -1f : 1f;
+                lamps[i] = Box(lift.transform, "Lamp", Mathf.Min(sx * out0, sx * out1), Mathf.Max(sx * out0, sx * out1),
+                    0f, 1.5f, Mathf.Min(sz * out0, sz * out1), Mathf.Max(sz * out0, sz * out1), lamp, false, edges: false)
+                    .GetComponent<Renderer>();
+            }
+            var component = lift.AddComponent<FloorLift>();
+            var serialized = new SerializedObject(component);
+            serialized.FindProperty("leftLeaf").objectReferenceValue = left;
+            serialized.FindProperty("rightLeaf").objectReferenceValue = right;
+            serialized.FindProperty("deck").objectReferenceValue = deck;
+            serialized.FindProperty("leafTravel").floatValue = h;
+            SetArray(serialized.FindProperty("lamps"), lamps);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            if (!AssetDatabase.IsValidFolder("Assets/Prefabs/Arena")) AssetDatabase.CreateFolder("Assets/Prefabs", "Arena");
+            var saved = PrefabUtility.SaveAsPrefabAsset(lift, LiftPath).GetComponent<FloorLift>();
+            Object.DestroyImmediate(lift);
+            return saved;
         }
 
         /// <summary>The 12 faces round the centre: face 0 looks north, face 6 south (the rail's side).</summary>
@@ -311,7 +387,7 @@ namespace GeometricFlight.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void SetArray(SerializedProperty property, GameObject[] items)
+        private static void SetArray(SerializedProperty property, Object[] items)
         {
             property.arraySize = items.Length;
             for (int i = 0; i < items.Length; i++) property.GetArrayElementAtIndex(i).objectReferenceValue = items[i];

@@ -28,6 +28,7 @@
 - The arena teaches the ribbon after EMP: lay it, skim a standing ribbon to charge boost, then lead a Program on your tail into it.
 - The tutorial's first match is inside a great stadium, and you leave it by flying out through the Gate of Life.
 - A stadium announcer calls your arrival, each cleared sector, the final round, a crash and the match won.
+- In the stadium, enemies rise out of the floor on lifts and only fire or fly once they reach their station.
 
 ### Removed
 - RETRY and RESTART LEVEL, which did what MAIN MENU does.

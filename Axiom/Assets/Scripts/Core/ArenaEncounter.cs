@@ -35,6 +35,8 @@ namespace GeometricFlight.Core
         public Transform SpawnPoint(int index) => spawns[index].point;
         /// <summary>This wave's spawned enemies, including ones already destroyed.</summary>
         public IReadOnlyList<ShootableTarget> Live => live;
+        /// <summary>An enemy has just arrived at its spawn point: its slot and itself.</summary>
+        public event Action<int, ShootableTarget> Spawned;
 
         private void Awake()
         {
@@ -90,6 +92,7 @@ namespace GeometricFlight.Core
                 live.Add(target);
                 clone.SetActive(true);
                 clone.transform.position = spawn.point.position;
+                Spawned?.Invoke(slot, target);
             }
         }
 
