@@ -12,9 +12,9 @@ using UnityEngine.SceneManagement;
 namespace GeometricFlight.Dev
 {
     /// <summary>
-    /// Playtest notes: F7 takes a screenshot of the moment, freezes the game and opens a line to type in. Enter adds
-    /// the note to the inbox of DevNotes/THOUGHTS.md with when, where in the run and where in the world it was
-    /// written, and the screenshot; Esc drops it. The keyboard is taken from the game while the line is open, so
+    /// Playtest notes: F7 freezes the game and opens a line to type in; F8 does the same with a screenshot of the
+    /// moment. Enter adds the note to the inbox of DevNotes/THOUGHTS.md with when, where in the run and where in the
+    /// world it was written (and the screenshot); Esc drops it. The keyboard is taken from the game while the line is open, so
     /// typing never flies, fires or presses a menu. Installs itself in the Editor and in Development builds; a build
     /// outside the repository writes to its own THOUGHTS.md in the persistent data folder.
     /// </summary>
@@ -41,11 +41,12 @@ namespace GeometricFlight.Dev
         private void Update()
         {
             Keyboard keys = Keyboard.current;
-            if (!open && openOnFrame < 0 && keys != null && keys.f7Key.wasPressedThisFrame)
+            bool note = keys != null && keys.f7Key.wasPressedThisFrame, withShot = keys != null && keys.f8Key.wasPressedThisFrame;
+            if (!open && openOnFrame < 0 && (note || withShot))
             {
                 place = Place();
-                shot = Shoot();
-                openOnFrame = Time.frameCount + 1; // the screenshot is taken this frame, before the line shows
+                shot = withShot ? Shoot() : null;
+                openOnFrame = Time.frameCount + 1; // a screenshot is taken this frame, before the line shows
             }
             if (!open && openOnFrame >= 0 && Time.frameCount >= openOnFrame) Open();
         }
@@ -103,7 +104,8 @@ namespace GeometricFlight.Dev
 
             var area = new Rect(width * 0.5f - 480f, top, 960f, 110f);
             GUI.Box(area, GUIContent.none, box);
-            GUI.Label(new Rect(area.x + 18f, area.y + 10f, area.width - 36f, 26f), "NOTE  " + place + "   Enter saves, Esc drops", hint);
+            GUI.Label(new Rect(area.x + 18f, area.y + 10f, area.width - 36f, 26f),
+                "NOTE  " + place + (shot != null ? "   + screenshot" : string.Empty) + "   Enter saves, Esc drops", hint);
             GUI.SetNextControlName(Field);
             text = GUI.TextField(new Rect(area.x + 18f, area.y + 44f, area.width - 36f, 48f), text, field);
             if (focus)
