@@ -48,8 +48,8 @@ FADE = 0.01  # seconds at each end, so the trim never clicks
 TAIL = 0.12  # seconds of room after the last word
 
 
-def speak(kokoro, text, voice, speed):
-    samples, rate = kokoro.create(text, voice=voice, speed=speed, lang="en-gb")
+def speak(kokoro, text, voice, speed, lang="en-gb"):
+    samples, rate = kokoro.create(text, voice=voice, speed=speed, lang=lang)
     loud = np.flatnonzero(np.abs(samples) > 0.01)
     if loud.size:
         pad = int(0.04 * rate)

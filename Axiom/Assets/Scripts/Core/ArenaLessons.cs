@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GeometricFlight.Combat;
 using GeometricFlight.Input;
@@ -18,8 +19,8 @@ namespace GeometricFlight.Core
     /// <item>EMP: the guided encounter opens with a small drone group. The prompt appears only once several drones
     /// are surely inside the pulse; pressing EMP while it is spent restarts the group with a fresh charge.</item>
     /// <item>A breather (shield and missiles restored), then the existing encounter wave.</item>
-    /// <item>Its clear cancels the next round, restores the ship and ends the tutorial: "TRAINING COMPLETE", then
-    /// the results.</item>
+    /// <item>Its clear cancels the next round, restores the ship and ends the tutorial: "TRAINING COMPLETE". In the
+    /// stadium its Gate of Life opens and flying out through it ends the match; without one, the results follow.</item>
     /// </list>
     /// Every step with targets is an <see cref="ArenaEncounter"/> (Start On Play off) that these steps start and stop,
     /// so targets arrive through portals. The LOCK and EMP steps arrive at the station that suits where the ship is and
@@ -60,8 +61,13 @@ namespace GeometricFlight.Core
         [SerializeField, Min(1f)] private float breatherSeconds = 8f;
         [Tooltip("The final wave (Start On Play off).")]
         [SerializeField] private ArenaEncounter encounter;
-        [Tooltip("Seconds of \"TRAINING COMPLETE\" in flight before the results.")]
+        [Tooltip("Seconds of \"TRAINING COMPLETE\" in flight before the results, when there is no gate to fly out of.")]
         [SerializeField, Min(0.5f)] private float endingSeconds = 4f;
+        [Tooltip("The stadium's exit: opened when the match is won; flying out through it ends the match. Empty, or "
+               + "switched off with the stadium, and the results follow TRAINING COMPLETE.")]
+        [SerializeField] private GateOfLife gate;
+        [Tooltip("Seconds the open gate waits for the ship before the match ends anyway, so a live demo can't stall.")]
+        [SerializeField, Min(1f)] private float gateWaitSeconds = 120f;
         [Tooltip("Guidance panel and flag on the HUD.")]
         [SerializeField] private GuidanceDisplay guidance;
         [Tooltip("Lights the next ring of the arc.")]
@@ -97,6 +103,10 @@ namespace GeometricFlight.Core
         private RibbonLesson ribbon;
 
         public Step Current { get; private set; } = Step.Waiting;
+        /// <summary>A step has begun, or begun again on a retry.</summary>
+        public event Action<Step> StepBegan;
+        /// <summary>A step's wave has just been cleared.</summary>
+        public event Action WaveCleared;
         public bool Active => Current != Step.Waiting;
         public Vector3 RetryPosition => Current >= Step.EmpGroup && encounterRetryPose != null ? encounterRetryPose.position
             : retryPose != null ? retryPose.position : transform.position;
@@ -159,7 +169,11 @@ namespace GeometricFlight.Core
                     else GuideWave();
                     break;
                 case Step.Ending:
-                    if (Time.time - stepStarted >= endingSeconds && flow != null && flow.State == RunState.Playing)
+                    if (ExitGate != null) ExitGate.Watch(ship.transform.position);
+                    bool over = ExitGate != null
+                        ? ExitGate.Passed || Time.time - stepStarted >= gateWaitSeconds
+                        : Time.time - stepStarted >= endingSeconds;
+                    if (over && flow != null && flow.State == RunState.Playing)
                     {
                         Current = Step.Done;
                         flow.Complete();
@@ -258,9 +272,19 @@ namespace GeometricFlight.Core
                     break;
                 case Step.Ending:
                     Say("TRAINING COMPLETE", endingSeconds);
+                    if (ExitGate != null)
+                    {
+                        ExitGate.Open();
+                        Card("FLY OUT THROUGH THE GATE");
+                        guidance.ShowObjective(ExitGate.transform, "GATE");
+                    }
                     break;
             }
+            StepBegan?.Invoke(step);
         }
+
+        /// <summary>The stadium's exit, while the stadium is on.</summary>
+        private GateOfLife ExitGate => gate != null && gate.isActiveAndEnabled ? gate : null;
 
         /// <summary>Each step issues the weapon it teaches and says so; the instrument's empty stores load as it does.</summary>
         private void IssueWeapons(Step step)
@@ -310,6 +334,7 @@ namespace GeometricFlight.Core
             flow?.CountTargets(wave.SpawnCount, wave.SpawnCount);
             arenaDestroyed += wave.SpawnCount;
             Say("SECTOR CLEAR", 2.5f);
+            WaveCleared?.Invoke();
             return true;
         }
 

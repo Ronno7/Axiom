@@ -26,6 +26,8 @@
 - A run left alone returns to the title, ready for the next pilot.
 - Light ribbons: hold RIBBON to lay a wall of light that derezzes any jet touching it, and skim beside one to charge boost.
 - The arena teaches the ribbon after EMP: lay it, skim a standing ribbon to charge boost, then lead a Program on your tail into it.
+- The tutorial's first match is inside a great stadium, and you leave it by flying out through the Gate of Life.
+- A stadium announcer calls your arrival, each cleared sector, the final round, a crash and the match won.
 
 ### Removed
 - RETRY and RESTART LEVEL, which did what MAIN MENU does.

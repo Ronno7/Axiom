@@ -22,6 +22,7 @@ namespace GeometricFlight.Core
         [SerializeField, Min(0f)] private float ringHeightStep = 25f;
 
         private Mesh mesh;
+        private GameObject edge;
 
         public ArenaLimits Limits => new ArenaLimits(transform.position, radius, minAltitude, ceiling);
         public float Radius => radius;
@@ -31,12 +32,21 @@ namespace GeometricFlight.Core
         {
             if (lineMaterial == null) return;
             mesh = BuildEdge();
-            var go = new GameObject("ArenaEdge");
-            go.transform.SetParent(transform, false);
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var r = go.AddComponent<MeshRenderer>();
+            edge = new GameObject("ArenaEdge");
+            edge.transform.SetParent(transform, false);
+            edge.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = edge.AddComponent<MeshRenderer>();
             r.sharedMaterial = lineMaterial;
             r.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        /// <summary>Lets walls be the edge instead (a stadium's): the radius moves out to <paramref name="newRadius"/>,
+        /// past them, so the edge never turns the ship back first, and the edge lines go.</summary>
+        public void Widen(float newRadius)
+        {
+            radius = Mathf.Max(radius, newRadius);
+            lineMaterial = null;
+            if (edge != null) edge.SetActive(false);
         }
 
         private void OnDestroy()

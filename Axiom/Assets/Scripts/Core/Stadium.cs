@@ -1,0 +1,57 @@
+using GeometricFlight.Player;
+using GeometricFlight.Presentation;
+using UnityEngine;
+
+namespace GeometricFlight.Core
+{
+    /// <summary>
+    /// The great stadium around the arena's lessons. While this root is on, its walls are the arena's edge: they kill,
+    /// as every solid wall does, so the arena's own soft edge moves out past them and its lines go, and the pieces of
+    /// the old arena the stadium replaces (its edge columns, the skyline standing inside the walls) are put away. Once
+    /// the ship leaves the rail, the haze eases out and the view reaches further, so the far walls read across the
+    /// floor. Switch the root off and today's arena returns untouched.
+    /// </summary>
+    [DefaultExecutionOrder(-100)] // Before the arena draws its edge.
+    [DisallowMultipleComponent]
+    public sealed class Stadium : MonoBehaviour
+    {
+        [SerializeField] private ArenaBounds arena;
+        [Tooltip("Radius from the arena's centre that clears every wall and corner, metres.")]
+        [SerializeField, Min(10f)] private float edgeRadius = 1700f;
+        [Tooltip("Old arena pieces the stadium stands in for, hidden while it's on.")]
+        [SerializeField] private GameObject[] replaces = new GameObject[0];
+        [Tooltip("The haze's distance scale inside the stadium; the passage flies at about 1.3.")]
+        [SerializeField, Min(0.1f)] private float hazeScale = 5f;
+        [Tooltip("Seconds for the haze to ease out once the ship leaves the rail.")]
+        [SerializeField, Min(0.1f)] private float hazeSeconds = 4f;
+        [Tooltip("How far the pilot's view reaches inside the stadium, metres: across it and up to the crown.")]
+        [SerializeField, Min(100f)] private float viewDistance = 3200f;
+
+        private MenuLook look;
+        private ShipFlight ship;
+        private float hazeFrom, releasedAt = -1f;
+
+        private void Awake()
+        {
+            foreach (GameObject piece in replaces)
+                if (piece != null) piece.SetActive(false);
+            if (arena != null) arena.Widen(edgeRadius);
+            look = FindAnyObjectByType<MenuLook>();
+            ship = FindAnyObjectByType<ShipFlight>();
+        }
+
+        private void Update()
+        {
+            if (look == null || ship == null || !ship.RailReleased) return;
+            if (releasedAt < 0f)
+            {
+                releasedAt = Time.time;
+                hazeFrom = look.FogDistanceScale;
+                Camera view = Camera.main;
+                if (view != null) view.farClipPlane = Mathf.Max(view.farClipPlane, viewDistance);
+            }
+            float share = Mathf.SmoothStep(0f, 1f, (Time.time - releasedAt) / hazeSeconds);
+            look.FogDistanceScale = Mathf.Lerp(hazeFrom, hazeScale, share);
+        }
+    }
+}
