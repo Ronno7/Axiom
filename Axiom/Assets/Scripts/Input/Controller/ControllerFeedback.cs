@@ -7,7 +7,8 @@ namespace GeometricFlight.Input
 {
     /// <summary>Buzzer and rumble cues for level events. Each pairs with an on-screen cue: a shield hit with the
     /// ship's blink and dark segment, a throttle zone with the gauge's band, a wave's arrival and clearing with
-    /// its portals and the guidance panel, MASTER ARM and missile locks with the weapons panel. The sensor-lost tone comes
+    /// its portals and the guidance panel, MASTER ARM and missile locks with the weapons panel, a ring scored with its
+    /// flash (a light tick). The sensor-lost tone comes
     /// from ControllerService, paired with the HUD warning. Every tone is 200 Hz or higher, where the passive buzzer is
     /// clearly heard. Silent without a controller or when muted; the rumble also reaches a pad in use.</summary>
     [DisallowMultipleComponent]
@@ -18,6 +19,7 @@ namespace GeometricFlight.Input
         [Tooltip("Waves whose arrival and clearing sound on the cockpit.")]
         [SerializeField] private ArenaEncounter[] waves = new ArenaEncounter[0];
 
+        private RailRings rings;
         private ThrottleZone[] zones;
         private ThrottleZone currentZone;
         private MasterArmInput authority;
@@ -30,16 +32,19 @@ namespace GeometricFlight.Input
             zones = FindObjectsByType<ThrottleZone>(FindObjectsSortMode.None);
             authority = flight.GetComponent<MasterArmInput>();
             missiles = flight.GetComponent<LockOnWeapon>();
+            rings = flight.GetComponent<RailRings>();
         }
 
         private void OnEnable()
         {
             if (shield != null) shield.Hit += OnShieldHit;
+            if (rings != null) rings.Scored += OnRingScored;
         }
 
         private void OnDisable()
         {
             if (shield != null) shield.Hit -= OnShieldHit;
+            if (rings != null) rings.Scored -= OnRingScored;
         }
 
         // Each wave builds its state in Awake, so the phases are followed from Start.
@@ -59,6 +64,8 @@ namespace GeometricFlight.Input
             if (phase == ArenaWavePhase.Incoming) ControllerService.Instance.PlayTone(440, 180);
             else if (phase == ArenaWavePhase.Cleared) ControllerService.Instance.PlayTone(1320, 220);
         }
+
+        private static void OnRingScored(int ring) => Rumble.Play(Rumble.Event.RingPass);
 
         // The crash has its own rumble when the ship breaks up (ShipRebuild).
         private void OnShieldHit(int remaining)

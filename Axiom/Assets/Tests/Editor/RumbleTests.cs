@@ -8,7 +8,8 @@ namespace GeometricFlight.Tests
     public sealed class RumbleTests
     {
         private static readonly Rumble.Event[] Success =
-            { Rumble.Event.SightClose, Rumble.Event.LockComplete, Rumble.Event.Kill, Rumble.Event.CruiseNotch };
+            { Rumble.Event.SightClose, Rumble.Event.LockComplete, Rumble.Event.Kill, Rumble.Event.CruiseNotch,
+              Rumble.Event.RingPass };
         private static readonly Rumble.Event[] Stop =
             { Rumble.Event.ShieldHit, Rumble.Event.LastShieldCell, Rumble.Event.Crash };
 

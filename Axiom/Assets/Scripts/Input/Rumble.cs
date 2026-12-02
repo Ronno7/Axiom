@@ -12,7 +12,8 @@ namespace GeometricFlight.Input
     /// </summary>
     public static class Rumble
     {
-        public enum Event { SightClose, LockComplete, Kill, ShieldHit, LastShieldCell, Armed, CruiseNotch, BoostStart, Emp, Crash }
+        public enum Event { SightClose, LockComplete, Kill, ShieldHit, LastShieldCell, Armed, CruiseNotch, BoostStart, Emp, Crash,
+            RingPass }
 
         public readonly struct Pattern
         {
@@ -51,6 +52,7 @@ namespace GeometricFlight.Input
             [Event.BoostStart] = new Pattern(255, 220, 0.4f, 0f),
             [Event.Emp] = new Pattern(230, 900, 0.6f, 0.3f),
             [Event.Crash] = new Pattern(255, 300, 1f, 0.6f),
+            [Event.RingPass] = new Pattern(80, 30, 0f, 0.2f), // the lightest: a tick as a ring is scored
         };
 
         private static Pattern running;
