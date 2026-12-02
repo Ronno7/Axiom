@@ -46,7 +46,7 @@ namespace GeometricFlight.Presentation
             [Tooltip("Local Z where the section closes down to the narrowest envelope: a wall around the passage's usual "
                    + "opening, as each lattice's gate in the trench.")]
             public float[] gates = new float[0];
-            [Tooltip("Surfaces of glass: seen through, and lethal like any wall.")]
+            [Tooltip("Surfaces of glass: seen through, and lethal like any wall. A glass wall takes its bevel with it.")]
             public bool glassCeiling, glassLeftWall, glassRightWall;
         }
 
@@ -289,8 +289,9 @@ namespace GeometricFlight.Presentation
                 Vector2 a = outline[s], b = outline[s + 1];
                 bool isRoof = a.y > 0.01f && b.y > 0.01f;
                 bool ceiling = Mathf.Approximately(a.y, shape.height) && Mathf.Approximately(b.y, shape.height);
-                bool isGlass = ceiling && shape.glassCeiling || s == 0 && shape.glassLeftWall
-                    || s == outline.Length - 2 && shape.glassRightWall;
+                // A glass flank is its wall and the bevel above it, so the view out reaches up to the ceiling.
+                bool isGlass = ceiling && shape.glassCeiling || s <= 1 && shape.glassLeftWall
+                    || s >= outline.Length - 3 && shape.glassRightWall;
                 if (glass != isGlass || !glass && isRoof != roofOnly) continue;
                 for (int r = 0; r < ribZ.Count - 1; r++)
                 {

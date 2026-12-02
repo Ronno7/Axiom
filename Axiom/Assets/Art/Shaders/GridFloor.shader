@@ -21,6 +21,7 @@ Shader "GeometricFlight/Grid Floor"
         _Reflection ("Reflection strength", Range(0, 1)) = 0.85
         _ReflectionF0 ("Reflectance looking straight down", Range(0, 1)) = 0.04
         _Gloss ("Gloss softening in texels: across, up and down", Vector) = (0.75, 2, 0, 0)
+        [Toggle] _Below ("Lies below the ground (a floor seen through an opening)", Float) = 0
     }
     SubShader
     {
@@ -51,6 +52,7 @@ Shader "GeometricFlight/Grid Floor"
                 half _Reflection;
                 half _ReflectionF0;
                 float4 _Gloss;
+                half _Below;
             CBUFFER_END
 
             // Set by FloorReflection, for the camera it mirrors; unset (0) everywhere else.
@@ -58,6 +60,9 @@ Shader "GeometricFlight/Grid Floor"
             SAMPLER(sampler_FloorReflection);
             float4 _FloorReflectionTexel;
             half _FloorReflectionOn;
+            // Set by GroundOpening: where the ground is cut away (x min, x max, z min, z max), and whether it is.
+            float4 _GroundOpening;
+            half _GroundOpeningOn;
 
             Varyings Vert(Attributes i)
             {
@@ -96,6 +101,9 @@ Shader "GeometricFlight/Grid Floor"
             half4 Frag(Varyings i) : SV_Target
             {
                 float2 p = i.positionWS.xz;
+                // The ground is cut away over an opening, where a floor below shows through.
+                if (_GroundOpeningOn > 0.5 && _Below < 0.5 && p.x > _GroundOpening.x && p.x < _GroundOpening.y
+                    && p.y > _GroundOpening.z && p.y < _GroundOpening.w) discard;
                 float major = Grid(p, _MajorSpacing, _MajorWidth);
                 float minor = Grid(p, _MinorSpacing, _MinorWidth) * _MinorStrength;
                 float distance = length(i.positionWS - _WorldSpaceCameraPos);
@@ -104,7 +112,7 @@ Shader "GeometricFlight/Grid Floor"
                 float minorFade = 1.0 - smoothstep(_Fade.x * 0.5, _Fade.y * 0.6, distance);
                 float lines = max(major * fade, minor * minorFade);
                 half3 color = _BaseColor.rgb + _LineColor.rgb * lines;
-                if (_FloorReflectionOn > 0.5)
+                if (_FloorReflectionOn > 0.5 && _Below < 0.5)
                 {
                     float up = saturate(normalize(_WorldSpaceCameraPos - i.positionWS).y);
                     half fresnel = _ReflectionF0 + (1.0h - _ReflectionF0) * pow(1.0h - up, 5.0h);

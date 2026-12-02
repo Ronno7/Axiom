@@ -37696,6 +37696,21 @@ MonoBehaviour:
     glassCeiling: 0
     glassLeftWall: 0
     glassRightWall: 0
+  - name: Approach
+    fromZ: 5568
+    width: 72
+    height: 34
+    bevel: 10
+    ribSpacing: 24
+    denseRibs: []
+    wallPiece: {fileID: 0}
+    pieceEvery: 1
+    roofPiece: {fileID: 0}
+    roofEvery: 1
+    gates: []
+    glassCeiling: 1
+    glassLeftWall: 1
+    glassRightWall: 0
   chunkRibs: 20
   seamOffset: 12
   markerSpacing: 12
@@ -48842,6 +48857,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GeometricFlight.Runtime::GeometricFlight.Presentation.MenuDogfight
   leaderMaterial: {fileID: 2100000, guid: 6c8c2087bdac42e449afb2c0e912deaf, type: 2}
   chaserMaterial: {fileID: 2100000, guid: 92f718347842b68438f1a501a22680b0, type: 2}
+  glow: 1.1
   reach: {x: 170, y: 45, z: 110}
   period: 17
   lag: 0.8
@@ -48851,6 +48867,9 @@ MonoBehaviour:
   burstEvery: 3
   burstShots: 3
   shotSpeed: 260
+  rollEvery: 7
+  rollSeconds: 1.1
+  breakSpeed: 320
 --- !u!1 &1121792915
 GameObject:
   m_ObjectHideFlags: 0
@@ -71650,6 +71669,56 @@ Transform:
   m_Children: []
   m_Father: {fileID: 729798900}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1723231882
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1723231884}
+  - component: {fileID: 1723231883}
+  m_Layer: 0
+  m_Name: 26_GroundOpening
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1723231883
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1723231882}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88fc9c5d4deb7244682ed98781346f49, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GeometricFlight.Runtime::GeometricFlight.Presentation.GroundOpening
+  size: {x: 360, y: 430}
+  depth: 60
+  belowMaterial: {fileID: 2100000, guid: 1f72da21db5047e46868d91d8c49c41e, type: 2}
+  cliffMaterial: {fileID: 2100000, guid: e58bd7a49938a03409ceadb5072a7dfb, type: 2}
+  lipMaterial: {fileID: 2100000, guid: 6c8c2087bdac42e449afb2c0e912deaf, type: 2}
+  lipWidth: 0.6
+--- !u!4 &1723231884
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1723231882}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -220, y: 0, z: 5595}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1724021366
 GameObject:
   m_ObjectHideFlags: 0
@@ -88657,3 +88726,4 @@ SceneRoots:
   - {fileID: 1913234851}
   - {fileID: 742470722}
   - {fileID: 2100789098}
+  - {fileID: 1723231884}
