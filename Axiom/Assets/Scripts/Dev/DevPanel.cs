@@ -11,9 +11,9 @@ namespace GeometricFlight.Dev
 {
     /// <summary>
     /// A developer overlay for testing: <see cref="DevCheats"/> toggles, time scale, ship and course shortcuts, the
-    /// <see cref="MasteryTest"/> and a live readout. F4 shows or hides it (F2 hides the HUD, F3 shows diagnostics and F1 is free). It installs itself in the
-    /// Editor and in Development builds,
-    /// so the scene carries nothing, and a release build doesn't contain it. While any cheat or time scale is on, a line in
+    /// <see cref="MasteryTest"/> and a live readout. F4 shows or hides it (F2 hides the HUD, F3 shows diagnostics, F7 takes a
+    /// playtest note (<see cref="PlaytestNotes"/>) and F1 is free). It installs itself in the Editor and in Development
+    /// builds, so the scene carries nothing, and a release build doesn't contain it. While any cheat or time scale is on, a line in
     /// the top right corner says so, except during a film render.
     /// </summary>
     [DefaultExecutionOrder(50)] // After the weapons and flight have spent this frame, so refills land the same frame.
