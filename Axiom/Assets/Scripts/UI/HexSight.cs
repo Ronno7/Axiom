@@ -13,7 +13,8 @@ namespace GeometricFlight.UI
     /// </summary>
     public sealed class HexSight
     {
-        public const float Radius = 24f, TargetRadius = 21f, FlashSeconds = 0.18f;
+        /// <summary>A hit's flash holds full for <see cref="FlashHold"/> and is gone by <see cref="FlashSeconds"/>.</summary>
+        public const float Radius = 24f, TargetRadius = 21f, FlashHold = 0.1f, FlashSeconds = 0.35f;
 
         private static readonly Color Cyan = AxiomPalette.Cyan, Light = AxiomPalette.Light, Orange = AxiomPalette.Orange;
         private static readonly Color Hot = AxiomPalette.Hot;
@@ -64,15 +65,16 @@ namespace GeometricFlight.UI
         }
 
         /// <summary>A target at <paramref name="at"/>: its broken Orange hexagon (fading as the sight closes round it), its
-        /// distance, and a bar per hit it can take, filled for those left. <paramref name="flash"/> 1 just after a hit.</summary>
-        public void DrawTarget(HudStrokes marks, Vector2 at, float locked, string distance, int hitsLeft, int hitsTotal,
-            float flash)
+        /// distance, and a bar per hit it can take, filled for those left. The distance reads Light while the target is in
+        /// LOCK range (<paramref name="lockable"/>). <paramref name="flash"/> 1 just after a hit.</summary>
+        public void DrawTarget(HudStrokes marks, Vector2 at, float locked, string distance, bool lockable, int hitsLeft,
+            int hitsTotal, float flash)
         {
             float k = Mathf.SmoothStep(0f, 1f, locked);
             Color ring = Orange;
             ring.a = 1f - k;
             if (ring.a > 0.01f) marks.Hexagon(at, TargetRadius, 30f, 0.25f, ring, 2f);
-            Color text = Color.Lerp(Orange, Light, k);
+            Color text = lockable ? Light : Color.Lerp(Orange, Light, k);
             marks.Label(at + new Vector2(Mathf.Lerp(32f, 62f, k), Mathf.Lerp(-22f, -24f, k)), distance, text, 20f);
             float y = Mathf.Lerp(36f, 50f, k);
             hitsTotal = Mathf.Clamp(hitsTotal, 0, 8);

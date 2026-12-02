@@ -55,6 +55,7 @@ namespace GeometricFlight.Combat
                 IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
                 if (damageable != null)
                 {
+                    CombatEvents.Raise(new ShotStrike(hit.collider.transform, velocity.normalized, hit.point));
                     onStruck?.Invoke(hit.collider);
                     if (damageable.ApplyHit()) onDamageDealt?.Invoke();
                 }

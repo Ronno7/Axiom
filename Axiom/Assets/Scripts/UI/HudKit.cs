@@ -23,7 +23,11 @@ namespace GeometricFlight.UI
     [DisallowMultipleComponent]
     public sealed class HudKit : MonoBehaviour
     {
-        private const float Rescan = 0.5f, TrackRange = 1500f, KillSeconds = 0.6f;
+        /// <summary>A kill mark's life, its one expand (100 to 120%), and the least time between two bright ones, seconds;
+        /// a kill sooner than that marks at half brightness, so chained kills never strobe.</summary>
+        private const float Rescan = 0.5f, TrackRange = 1500f, KillSeconds = 0.6f, KillGrow = 0.15f, KillGap = 0.35f;
+        /// <summary>A kill mark's radius before its expand, pixels: about half again the target's hexagon.</summary>
+        private const float KillRadius = 32f;
         /// <summary>The last-segment tear: short, and changing its pattern only a few times (photosensitivity: no more than
         /// three flashes a second).</summary>
         private const float GlitchSeconds = 0.22f, GlitchStep = 0.075f;
@@ -46,6 +50,7 @@ namespace GeometricFlight.UI
         private ShipFlight flight;
         private ShipShield shield;
         private PlayerWeapon gun;
+        private LockOnWeapon missiles;
         private PlayerRibbon ribbonGear;
         private MasterArmInput arm;
         private WeaponsDisplay weapons;
@@ -58,7 +63,7 @@ namespace GeometricFlight.UI
         private readonly List<KillMark> kills = new List<KillMark>();
         private ProgramPilot tracked;
         private Transform ribbonStruck;
-        private float ribbonStruckAt, nextScan, glitchUntil;
+        private float ribbonStruckAt, nextScan, glitchUntil, lastBrightKill = float.NegativeInfinity;
         private int glitchSeed;
         /// <summary>The edge mark as drawn: it glides toward where it belongs rather than jumping, and fades in.</summary>
         private Vector2 edgeAt, edgeOut;
@@ -93,6 +98,7 @@ namespace GeometricFlight.UI
             shield = jet.GetComponent<ShipShield>();
             if (shield != null) shield.Hit += OnHit;
             gun = jet.GetComponent<PlayerWeapon>();
+            missiles = jet.GetComponent<LockOnWeapon>();
             ribbonGear = jet.GetComponent<PlayerRibbon>();
             arm = jet.GetComponent<MasterArmInput>();
             wasArmed = arm == null || arm.Armed;
@@ -142,7 +148,7 @@ namespace GeometricFlight.UI
         {
             if (strike.Struck == null || strike.Struck == flight.transform) return;
             bool yours = strike.Ribbon != null && strike.Ribbon.Jet == flight.transform;
-            kills.Add(new KillMark { Point = strike.Point, Time = Time.time, Colour = yours ? Cyan : Orange });
+            AddKill(strike.Point, yours ? Cyan : Orange);
             ribbonStruck = strike.Struck;
             ribbonStruckAt = Time.time;
             sound.PlayOneShot(PlaceholderSounds.RibbonDerez, 0.8f);
@@ -153,8 +159,15 @@ namespace GeometricFlight.UI
         private void OnTargetDestroyed(ShootableTarget target)
         {
             if (target.transform == ribbonStruck && Time.time - ribbonStruckAt < 0.2f) return;
-            kills.Add(new KillMark { Point = target.transform.position, Time = Time.time, Colour = Light });
+            AddKill(target.transform.position, Light);
             Rumble.Play(Rumble.Event.Kill);
+        }
+
+        private void AddKill(Vector3 point, Color colour)
+        {
+            if (Time.time - lastBrightKill >= KillGap) lastBrightKill = Time.time;
+            else colour.a *= 0.5f;
+            kills.Add(new KillMark { Point = point, Time = Time.time, Colour = colour });
         }
 
         private void LateUpdate()
@@ -221,7 +234,8 @@ namespace GeometricFlight.UI
                 edgeAlpha = 0f;
                 ShootableTarget body = program.GetComponent<ShootableTarget>();
                 sight.DrawTarget(marks, at, LockedOn(program.transform) ? lockShare : 0f, distance,
-                    body != null ? body.RemainingHitPoints : 0, body != null ? body.HitPoints : 0, body != null ? Flash(body) : 0f);
+                    InLockRange(toTarget.magnitude), body != null ? body.RemainingHitPoints : 0,
+                    body != null ? body.HitPoints : 0, body != null ? Flash(body) : 0f);
                 return;
             }
             if (!EdgePlace(view, position, ref targetAft, out Vector2 edge, out Vector2 outward)) return;
@@ -274,8 +288,8 @@ namespace GeometricFlight.UI
             marks.Fill(colour, true, edge + outward * 14f, edge - outward * 6f + across * 13f, edge - outward * 6f - across * 13f);
         }
 
-        /// <summary>A kill, of anything: a hexagon of light opening and fading where it happened, with a few shards; off
-        /// screen, the edge mark toward it flashes once.</summary>
+        /// <summary>A kill, of anything: a hexagon of light where it happened, with a few shards, expanding once from 100 to
+        /// 120% and then fading; off screen, the edge mark toward it flashes once.</summary>
         private void MarkKills(Camera view)
         {
             for (int i = kills.Count - 1; i >= 0; i--)
@@ -283,16 +297,17 @@ namespace GeometricFlight.UI
                 KillMark kill = kills[i];
                 float age = Time.time - kill.Time;
                 if (age > KillSeconds || age < 0f) { kills.RemoveAt(i); continue; }
-                float share = age / KillSeconds, fade = 1f - share * share;
+                float grow = 1f - Mathf.Pow(1f - Mathf.Clamp01(age / KillGrow), 2f); // ease out
+                float share = Mathf.Clamp01((age - KillGrow) / (KillSeconds - KillGrow)), fade = 1f - share * share;
                 Color colour = kill.Colour;
-                colour.a = fade;
+                colour.a *= fade;
                 if (!OnScreen(view, kill.Point, out Vector2 at))
                 {
                     bool aft = false;
                     if (EdgePlace(view, kill.Point, ref aft, out Vector2 edge, out Vector2 outward)) DrawEdgeMark(edge, outward, colour);
                     continue;
                 }
-                float radius = Mathf.Lerp(12f, 40f, Mathf.Sqrt(share));
+                float radius = KillRadius * Mathf.Lerp(1f, 1.2f, grow);
                 for (int k = 0; k < 6; k++)
                 {
                     float a0 = k * Mathf.PI / 3f + Mathf.PI / 6f, a1 = a0 + Mathf.PI / 3f;
@@ -343,6 +358,10 @@ namespace GeometricFlight.UI
 
         private bool LockedOn(Transform target) => lockTarget != null && lockTarget.transform == target;
 
+        /// <summary>Whether missiles are issued and a target this far away could be locked.</summary>
+        private bool InLockRange(float metres) => missiles != null && !missiles.State.Unloaded
+            && metres >= missiles.MinimumRange && metres <= missiles.MaximumRange;
+
         /// <summary>The hexagon sight on the firing line, popping briefly on arming. With the auto aim on a target it flies
         /// onto it and closes; a target the kit doesn't mark gets its own hexagon and hit bars. While nothing is taken, the
         /// corner nearest the tracked Program points to it.</summary>
@@ -356,8 +375,8 @@ namespace GeometricFlight.UI
                 if (tracked == null || !LockedOn(tracked.transform))
                 {
                     float metres = (lockTarget.transform.position - flight.transform.position).magnitude;
-                    sight.DrawTarget(marks, on, lockShare, Mathf.RoundToInt(metres) + " m", lockTarget.RemainingHitPoints,
-                        lockTarget.HitPoints, Flash(lockTarget));
+                    sight.DrawTarget(marks, on, lockShare, Mathf.RoundToInt(metres) + " m", InLockRange(metres),
+                        lockTarget.RemainingHitPoints, lockTarget.HitPoints, Flash(lockTarget));
                 }
             }
             float? steer = null;
@@ -398,8 +417,8 @@ namespace GeometricFlight.UI
             marks.Label((a + b) * 0.5f + new Vector2(-14f, -30f), Mathf.RoundToInt(gap) + " m", colour, 20f);
         }
 
-        /// <summary>How brightly a hit on <paramref name="target"/> still shows: 1 as it loses a hit, fading over
-        /// <see cref="HexSight.FlashSeconds"/>.</summary>
+        /// <summary>How brightly a hit on <paramref name="target"/> still shows: 1 as it loses a hit and for
+        /// <see cref="HexSight.FlashHold"/>, then fading until <see cref="HexSight.FlashSeconds"/>.</summary>
         private float Flash(ShootableTarget target)
         {
             if (target != flashTarget)
@@ -409,7 +428,9 @@ namespace GeometricFlight.UI
             }
             else if (target.RemainingHitPoints < flashHits) flashAt = Time.unscaledTime;
             flashHits = target.RemainingHitPoints;
-            return flashAt < 0f ? 0f : Mathf.Clamp01(1f - (Time.unscaledTime - flashAt) / HexSight.FlashSeconds);
+            float age = Time.unscaledTime - flashAt;
+            return flashAt < 0f ? 0f
+                : Mathf.Clamp01(1f - (age - HexSight.FlashHold) / (HexSight.FlashSeconds - HexSight.FlashHold));
         }
 
         private void Glitch()

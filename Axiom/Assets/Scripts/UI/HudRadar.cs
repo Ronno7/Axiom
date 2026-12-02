@@ -7,8 +7,8 @@ namespace GeometricFlight.UI
 {
     /// <summary>
     /// The HUD kit's radar: a tilted disc under the jet in the HUD's own dress (the panels' Void
-    /// backing, thin Cyan rules, a RADAR caption like SHIELD and THROTTLE), heading up, 250 m at the rim and a true 100 m
-    /// ring inside, near things given more room (<see cref="HudRules.RadarPoint"/>). You are the chevron at its centre and
+    /// backing, thin Cyan rules, a RADAR caption like SHIELD and THROTTLE, and no range label: the rim is always 250 m),
+    /// heading up, with a true 100 m ring inside, near things given more room (<see cref="HudRules.RadarPoint"/>). You are the chevron at its centre and
     /// the wedge is what the camera sees. Programs are Orange arrows pointing where they fly, on stalks for height, filled
     /// when above you and hollow when below; the one you track is larger and carries its distance. Targets are Light
     /// diamonds, filled or hollow the same way; anything out of reach is a tick on the rim. Ribbons are traces: yours Cyan,
@@ -22,7 +22,7 @@ namespace GeometricFlight.UI
         private const int RimPoints = 48;
 
         private static readonly Color Cyan = AxiomPalette.Cyan, Light = AxiomPalette.Light, Orange = AxiomPalette.Orange;
-        private static readonly Color Text = AxiomPalette.Text, Muted = AxiomPalette.Muted;
+        private static readonly Color Text = AxiomPalette.Text;
 
         private readonly Vector2[] rim = new Vector2[RimPoints + 1];
         private readonly Vector2[] disc = new Vector2[RimPoints];
@@ -72,7 +72,6 @@ namespace GeometricFlight.UI
             for (int i = 0; i < 9; i++) wedge[i + 1] = c + Disc(Unit(-Wedge + i * Wedge / 4f), rx, ry);
             marks.Fill(Alpha(Cyan, 0.07f * body), false, wedge);
             marks.Label(new Vector2(c.x - rx, c.y - ry - 16f), "RADAR", Alpha(Text, body), 20f, false, 6f);
-            marks.Label(new Vector2(c.x + rx - 54f, c.y - ry - 16f), Mathf.RoundToInt(HudRules.RadarReach) + " M", Alpha(Muted, body), 18f, false, 2f);
             marks.Fill(Alpha(Light, body), true, c + new Vector2(0f, -9f), c + new Vector2(7f, 6f), c + new Vector2(0f, 2f), c + new Vector2(-7f, 6f));
             if (contacts <= 0.01f) return;
 

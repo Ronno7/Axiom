@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Changed
+- Weapon rows rest at half brightness and light up when their weapon is used or changes.
+- A target's distance turns white once it's inside LOCK range.
+- A kill mark swells once and fades, chained kills flash at most every 0.35 s, and TARGETS pulses as each counts.
+- A hit's flash on the sight holds a moment longer, then fades.
 - The Player Light Jet is redesigned, with light lines along its contours, throttle at the wingtips and three shield lights on the stern.
 - The ship takes a little longer to materialize at the start of a run.
 - The ship's turns carry inertia: they build quickly and ease off after the stick is released.
@@ -29,8 +33,10 @@
 - The tutorial's first match is inside a great stadium, and you leave it by flying out through the Gate of Life.
 - A stadium announcer calls your arrival, each cleared sector, the final round, a crash and the match won.
 - In the stadium, enemies rise out of the floor on lifts and only fire or fly once they reach their station.
+- A hit flashes the edge of the screen on the side the shot came from.
 
 ### Removed
+- The radar's range label.
 - RETRY and RESTART LEVEL, which did what MAIN MENU does.
 - The par time on the results.
 - Looking around with the right stick; pressing it now turns the camera to your target.

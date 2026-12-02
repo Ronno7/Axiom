@@ -1,3 +1,4 @@
+using GeometricFlight.Combat;
 using GeometricFlight.Core;
 using GeometricFlight.Input;
 using GeometricFlight.Player;
@@ -38,6 +39,12 @@ namespace GeometricFlight.UI
         private IVisualElementScheduledItem hideBanner, hideShieldNote;
         private string shownController;
         private int shownTenths = -1, shownTargets = -1, shownTargetTotal = -1, courseDestroyed = -1, courseTotal;
+        /// <summary>TARGETS pulses once to 1.1× and back as a kill counts, over this many seconds.</summary>
+        private const float TargetsPulse = 0.14f;
+        private float targetsPulseAt = float.NegativeInfinity;
+        private Vector3 struckFrom;
+        private int struckFrame = -1;
+        private bool targetsPulsing;
         private float entryVisibility = 1f, controllerBuild = 1f;
 
         /// <summary>The level's announcement panel (null clears it). Its lessons also speak for the throttle zones, so
@@ -138,6 +145,7 @@ namespace GeometricFlight.UI
             damageFeedback.ResetPulse();
             shield = flight.GetComponent<ShipShield>();
             if (shield != null) shield.Hit += OnShieldHit;
+            CombatEvents.ShotStruck += OnShotStruck;
             timeLabel = root.Q<Label>("hud-time");
             targetsLabel = root.Q<Label>("hud-targets");
             shieldRow = root.Q("shield");
@@ -146,6 +154,7 @@ namespace GeometricFlight.UI
             controllerStatus = root.Q<Label>("hud-controller");
             timeBuild = new InstrumentBuild(timeLabel, false);
             targetsBuild = new InstrumentBuild(targetsLabel, true);
+            targetsLabel.style.transformOrigin = new TransformOrigin(Length.Percent(100f), Length.Percent(50f)); // it grows from its corner
             ringsLabel = root.Q<Label>("hud-rings");
             ringsBuild = new InstrumentBuild(ringsLabel, true);
             controllerTag = new InstrumentBuild(controllerStatus, true);
@@ -171,6 +180,7 @@ namespace GeometricFlight.UI
                 menus?.Detach();
             }
             if (shield != null) shield.Hit -= OnShieldHit;
+            CombatEvents.ShotStruck -= OnShotStruck;
             damageFeedback?.ResetPulse();
         }
 
@@ -179,7 +189,39 @@ namespace GeometricFlight.UI
             if (state == RunState.Completed || state == RunState.Failed) SetBanner(null);
         }
 
-        private void OnShieldHit(int remaining) => damageFeedback.Pulse(remaining == 0);
+        private void OnShieldHit(int remaining) =>
+            damageFeedback.Pulse(remaining == 0, struckFrame == Time.frameCount ? TowardOnScreen(struckFrom) : null);
+
+        /// <summary>A shot striking the jet, just before its hit lands: which way it came from, for the damage pulse.</summary>
+        private void OnShotStruck(ShotStrike strike)
+        {
+            if (strike.Struck == null || !strike.Struck.IsChildOf(flight.transform)) return;
+            struckFrom = -strike.Direction;
+            struckFrame = Time.frameCount;
+        }
+
+        /// <summary>The screen angle toward a world direction, degrees anticlockwise from the right. Behind the camera
+        /// leans to the bottom edge, so a shot from dead astern reads at the bottom.</summary>
+        private static float? TowardOnScreen(Vector3 direction)
+        {
+            Camera view = Camera.main;
+            if (view == null) return null;
+            Vector3 v = view.transform.InverseTransformDirection(direction);
+            var flat = new Vector2(v.x, v.z < 0f ? v.y + v.z : v.y);
+            if (flat.sqrMagnitude < 0.01f) return 90f; // straight ahead: the top
+            return Mathf.Atan2(flat.y, flat.x) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>TARGETS swells to 1.1× and back as a kill counts, on the same frame as the kill's mark.</summary>
+        private void PulseTargets()
+        {
+            float t = (UiClock.Now - targetsPulseAt) / TargetsPulse;
+            bool pulsing = t >= 0f && t < 1f;
+            if (!pulsing && !targetsPulsing) return;
+            targetsPulsing = pulsing;
+            float scale = pulsing ? 1f + 0.1f * Mathf.Sin(Mathf.PI * t) : 1f;
+            targetsLabel.style.scale = new Scale(new Vector3(scale, scale, 1f));
+        }
 
         private void UpdateShield()
         {
@@ -207,10 +249,12 @@ namespace GeometricFlight.UI
             int total = courseDestroyed >= 0 ? courseTotal : flow.TargetsTotal;
             if (destroyed != shownTargets || total != shownTargetTotal)
             {
+                if (destroyed > shownTargets && shownTargets >= 0 && total == shownTargetTotal) targetsPulseAt = UiClock.Now;
                 shownTargets = destroyed;
                 shownTargetTotal = total;
                 targetsBuild.Text = $"TARGETS {destroyed}/{total}";
             }
+            PulseTargets();
             UpdateShield();
             throttle.Tick();
             UpdateControllerStatus();

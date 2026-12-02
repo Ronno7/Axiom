@@ -31,6 +31,8 @@ namespace GeometricFlight.Core
         [Tooltip("Plays from PLAY. The temporary score is written to the default tempo.")]
         [SerializeField] private AudioSource music;
         [SerializeField] private AudioClip buildTheme;
+        [Tooltip("The theme's level while the ship's voice speaks, as a share of its own (0.5 is about 6 dB down).")]
+        [SerializeField, Range(0f, 1f)] private float voiceDuck = 0.5f;
         [Tooltip("Sixteen beats from PLAY to control: 96-120 BPM keeps the entry within 8-10 seconds.")]
         [SerializeField, Range(96f, 120f)] private float tempo = EntrySequence.DefaultTempo;
         [Tooltip("How far the menu's close haze opens up once the passage forms.")]
@@ -47,6 +49,7 @@ namespace GeometricFlight.Core
         [SerializeField] private bool returning;
 
         private Camera view;
+        private float musicVolume;
         private MasterArmInput authority;
         private ShipHull hull;
         private ShipShield shield;
@@ -93,6 +96,7 @@ namespace GeometricFlight.Core
                 return;
             }
             view = chase.GetComponent<Camera>();
+            if (music != null) musicVolume = music.volume;
             authority = flight.GetComponent<MasterArmInput>();
             hull = flight.GetComponent<ShipHull>();
             shield = flight.GetComponent<ShipShield>();
@@ -203,6 +207,7 @@ namespace GeometricFlight.Core
                 }
                 audioPaused = paused;
             }
+            DuckUnderVoice();
             if (flow.State != RunState.Playing)
             {
                 if (paused && transferred) presentation.Sample(clock, Duration);
@@ -375,6 +380,15 @@ namespace GeometricFlight.Core
 
         /// <summary>A construction front that starts just behind the camera on its row's beat (so the part forms
         /// around the viewer as it is announced) and then races ahead. -infinity before its beat.</summary>
+        /// <summary>The theme steps down under the ship's voice while it speaks (a sixth of a second each way), so the
+        /// words always carry.</summary>
+        private void DuckUnderVoice()
+        {
+            if (music == null || !music.isPlaying) return;
+            float target = voice != null && voice.isPlaying ? musicVolume * voiceDuck : musicVolume;
+            music.volume = Mathf.MoveTowards(music.volume, target, musicVolume * Time.unscaledDeltaTime * 6f);
+        }
+
         private float FrontFromCamera(ref float from, float beat, float speed)
         {
             float start = beat * EntrySequence.BeatLength(tempo);

@@ -8,13 +8,16 @@ namespace GeometricFlight.UI
 {
     /// <summary>The weapons panel (WeaponsPanel.uxml), laid out like a stores page. MASTER ARM leads as a bar: hatched SAFE or
     /// solid ARMED. Below it each weapon is marked x while it can't fire and framed in angle brackets while it can. The
-    /// RIBBON row appears once its lesson issues the ribbon; MASTER ARM doesn't hold it, so it's never crossed.</summary>
+    /// RIBBON row appears once its lesson issues the ribbon; MASTER ARM doesn't hold it, so it's never crossed. A row
+    /// rests at half brightness while its weapon is idle, and shows full while it's in use and for a second after
+    /// anything on it changes, so the eye goes to the weapon that just did something.</summary>
     public sealed class WeaponsPanel
     {
         private static readonly Color Cyan = AxiomPalette.Cyan;
         private static readonly Color Ready = AxiomPalette.Light;
 
         private readonly LockOnWeapon weapon;
+        private readonly PlayerWeapon gun;
         private readonly EmpWeapon emp;
         private readonly PlayerRibbon ribbon;
         private readonly VisualElement panel, edge;
@@ -27,6 +30,7 @@ namespace GeometricFlight.UI
         public WeaponsPanel(VisualElement root, LockOnWeapon weapon)
         {
             this.weapon = weapon;
+            gun = weapon.GetComponent<PlayerWeapon>();
             emp = weapon.GetComponent<EmpWeapon>();
             ribbon = weapon.GetComponent<PlayerRibbon>();
             panel = root.Q("weapons-panel");
@@ -70,7 +74,9 @@ namespace GeometricFlight.UI
         {
             bool safe = !armed;
             gunRow.Show(safe, armed);
+            gunRow.Rest(false, gun != null ? gun.ShotsFired : 0, armed);
             missileRow.Show(safe, armed && state.Ammo > 0);
+            missileRow.Rest(state.IsPainting, state.Ammo * 100 + state.Locks.Count, armed);
             shownAmmo = state.Ammo < shownAmmo ? state.Ammo : Mathf.MoveTowards(shownAmmo, state.Ammo, UiClock.Delta * 6f);
             count.text = state.Ammo + "/" + state.Capacity;
             count.style.color = state.Ammo > 0 && armed ? Ready : AxiomPalette.Muted;
@@ -88,11 +94,13 @@ namespace GeometricFlight.UI
             empRow.Show(safe, armed && charged);
             empState.text = emp.Pulsing ? "DISCHARGED" : emp.State.Offline ? "OFFLINE" : charged ? "READY" : "SPENT";
             empState.style.color = charged && armed ? Ready : AxiomPalette.Muted;
+            empRow.Rest(emp.Pulsing, emp.Pulsing ? 3 : emp.State.Offline ? 2 : charged ? 1 : 0, armed);
             bool issued = ribbon != null && ribbon.Issued, deploying = issued && ribbon.Ribbon.IsDeploying;
             ribbonRow.Root.style.display = issued ? DisplayStyle.Flex : DisplayStyle.None;
             ribbonRow.Show(false, issued);
             ribbonState.text = deploying ? "DEPLOYING" : "STANDBY";
             ribbonState.style.color = deploying ? Cyan : Ready;
+            ribbonRow.Rest(deploying, issued ? 1 : 0, true);
             status.text = !weapon.Available ? string.Empty : Status(state);
         }
 
@@ -140,8 +148,14 @@ namespace GeometricFlight.UI
         /// <summary>One weapon's row: marked x while it can't fire, framed in angle brackets while it can.</summary>
         private sealed class StoreRow
         {
+            /// <summary>An idle row's brightness, and how long a change keeps it bright, seconds.</summary>
+            private const float IdleOpacity = 0.5f, ChangeSeconds = 1f;
+
             public readonly VisualElement Root;
             private readonly Label open, name, close;
+            private int shown = int.MinValue;
+            private bool wasArmed;
+            private float brightUntil = float.NegativeInfinity;
 
             public StoreRow(VisualElement root)
             {
@@ -149,6 +163,17 @@ namespace GeometricFlight.UI
                 open = root.Q<Label>(className: "store-open");
                 name = root.Q<Label>(className: "store-name");
                 close = root.Q<Label>(className: "store-close");
+            }
+
+            /// <summary>Full while <paramref name="inUse"/> and for a second after <paramref name="what"/> (what the row
+            /// shows) or the arming changes; half otherwise.</summary>
+            public void Rest(bool inUse, int what, bool armed)
+            {
+                float now = UiClock.Now;
+                if (what != shown || armed != wasArmed) brightUntil = now + ChangeSeconds;
+                shown = what;
+                wasArmed = armed;
+                Root.style.opacity = inUse || now < brightUntil ? 1f : IdleOpacity;
             }
 
             public void Show(bool crossed, bool ready)
