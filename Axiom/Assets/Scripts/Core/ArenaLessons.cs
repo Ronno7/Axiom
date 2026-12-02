@@ -74,6 +74,8 @@ namespace GeometricFlight.Core
         [SerializeField] private RingPassFlash rings;
         [Tooltip("Where the LOCK and EMP steps can arrive, spread around the arena clear of its towers.")]
         [SerializeField] private Transform[] stations = new Transform[0];
+        [Tooltip("Optional: where the final wave's middle stands. Empty keeps the wave where it was authored.")]
+        [SerializeField] private Transform finalWave;
         [Tooltip("The distance a step prefers to arrive at, in metres.")]
         [SerializeField, Min(1f)] private float stationDistance = 520f;
         [Tooltip("A LOCK step never arrives closer than this while a farther station exists, in metres: painting needs "
@@ -220,6 +222,16 @@ namespace GeometricFlight.Core
             return true;
         }
 
+        /// <summary>Lays the lessons out for another venue (the stadium): where the LOCK and EMP steps can arrive, where
+        /// the final wave stands, and where a retry from the EMP on rebuilds the ship. Null keeps what's there.</summary>
+        public void Relocate(Transform[] arrivals, Transform finalWaveAt, Transform encounterRetry)
+        {
+            if (arrivals != null && arrivals.Length > 0) stations = arrivals;
+            if (finalWaveAt != null) finalWave = finalWaveAt;
+            if (encounterRetry != null) encounterRetryPose = encounterRetry;
+            lastStation = -1;
+        }
+
         private ArenaEncounter WaveFor(Step step) => step == Step.LockSingle ? lockSingleWave
             : step == Step.LockPair ? lockPairWave : step == Step.EmpGroup ? empGroup
             : step == Step.Encounter ? encounter : null;
@@ -247,7 +259,11 @@ namespace GeometricFlight.Core
                 next?.Stop(); // A retry of this step: nothing stays while its new arrival is chosen.
                 TryPlaceWave();
             }
-            else next?.Restart();
+            else
+            {
+                if (step == Step.Encounter && finalWave != null) next?.PlaceAt(finalWave.position);
+                next?.Restart();
+            }
             switch (step)
             {
                 case Step.FreeFlight:

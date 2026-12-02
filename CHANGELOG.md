@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Changed
+- The stadium's final wave stands about 660 m from the Gate of Life.
 - Weapon rows rest at half brightness and light up when their weapon is used or changes.
 - A target's distance turns white once it's inside LOCK range.
 - A kill mark swells once and fades, chained kills flash at most every 0.35 s, and TARGETS pulses as each counts.
@@ -45,6 +46,8 @@
 
 ### Fixed
 - After a crash on the rail, the targets ahead come back, and each still counts once.
+- The first LOCK target arrives ahead of you even when you skip the rings.
+- After a crash in a LOCK lesson, the target arrives about 500 m ahead instead of 900.
 
 ## [0.2.2] - 2026-11-23
 

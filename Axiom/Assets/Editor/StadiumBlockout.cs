@@ -70,6 +70,8 @@ namespace GeometricFlight.Editor
             serialized.FindProperty("arena").objectReferenceValue = arena;
             SetArray(serialized.FindProperty("replaces"), Replaced(arena));
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            Layout(root.transform, lessons, stadium);
+            SetPieces(root.transform);
             var lessonsSerialized = new SerializedObject(lessons);
             lessonsSerialized.FindProperty("gate").objectReferenceValue = gate;
             lessonsSerialized.ApplyModifiedProperties();
@@ -79,18 +81,169 @@ namespace GeometricFlight.Editor
             Debug.Log("Stadium blockout built: " + root.transform.GetComponentsInChildren<Transform>().Length + " objects.");
         }
 
-        /// <summary>Adds the floor lifts to a stadium built before they existed.</summary>
-        [MenuItem("Tools/Axiom/Add Stadium Lifts")]
-        public static void AddLifts()
+        /// <summary>Adds the parts a stadium built before them lacks (the lifts, the lessons' layout), leaving everything
+        /// already there, hand edits included, as it is.</summary>
+        [MenuItem("Tools/Axiom/Add Missing Stadium Parts")]
+        public static void AddMissing()
         {
             GameObject root = GameObject.Find(RootName);
-            if (root == null || root.transform.Find("Lifts") != null || !LoadMaterials())
+            var lessons = Object.FindAnyObjectByType<ArenaLessons>(FindObjectsInactive.Include);
+            var stadium = root != null ? root.GetComponent<Stadium>() : null;
+            if (stadium == null || lessons == null || !LoadMaterials())
             {
-                Debug.LogError("Stadium lifts: open Opening.unity with " + RootName + " and no Lifts under it yet.");
+                Debug.LogError("Stadium parts: open Opening.unity with " + RootName + " in it.");
                 return;
             }
-            Lifts(root.transform);
+            var added = new List<string>();
+            if (root.transform.Find("Lifts") == null)
+            {
+                Lifts(root.transform);
+                added.Add("Lifts");
+            }
+            if (root.transform.Find("Lesson layout") == null)
+            {
+                Layout(root.transform, lessons, stadium);
+                added.Add("Lesson layout");
+            }
+            if (root.transform.Find("Set pieces") == null)
+            {
+                SetPieces(root.transform);
+                added.Add("Set pieces");
+            }
             EditorSceneManager.MarkSceneDirty(root.scene);
+            Debug.Log(added.Count == 0 ? "Stadium parts: nothing missing." : "Stadium parts added: " + string.Join(", ", added));
+        }
+
+        /// <summary>
+        /// The six sectors' landmarks and the stadium-wide pieces, each in a slot named for it: an empty placed on its face
+        /// (local +z out of the stadium, x along the face, y up from the floor) whose children named "Blockout" are
+        /// placeholders for the real set piece to replace. Solid parts kill, as walls do; light lines and glyphs don't
+        /// collide. Sectors, clockwise from the gate: the Gate (S, the snout and seal, already in the walls), the
+        /// Foundry (SE, a tall window onto an upright lift), the Programme board (ENE), the Officials' box (N, its five
+        /// start lamps), the Hangars (NW, six launch mouths) and the Berth (SW, a docking arm with a Recognizer).
+        /// </summary>
+        private static void SetPieces(Transform root)
+        {
+            var pieces = Child(root, "Set pieces");
+            pieces.gameObject.AddComponent<LethalSurface>();
+
+            var officials = Slot(pieces, "Officials' box", 0); // the box itself is part of the north wall
+            for (int i = 0; i < 5; i++)
+            {
+                float x = (i - 2) * 30f;
+                Box(officials, "Blockout start lamp " + (i + 1), x - 7f, x + 7f, 143f, 157f, -51f, -50f, lamp, false, edges: false);
+            }
+
+            var board = Slot(pieces, "Programme board", 2);
+            Box(board, "Blockout board", -75f, 75f, 110f, 380f, -4f, 0f, glass, true);
+            for (int row = 0; row < 8; row++)
+            {
+                float y = 350f - row * 30f;
+                Box(board, "Blockout event " + (row + 1), -62f, 62f, y - 3f, y + 3f, -5f, -4f, row == 2 ? lamp : lines, false,
+                    edges: false);
+            }
+
+            var foundry = Slot(pieces, "Foundry", 4);
+            Box(foundry, "Blockout window", -60f, 60f, 100f, 380f, -1f, 0f, black, false, edges: false);
+            Box(foundry, "Blockout window frame left", -66f, -60f, 94f, 386f, -3f, 0f, glass, true);
+            Box(foundry, "Blockout window frame right", 60f, 66f, 94f, 386f, -3f, 0f, glass, true);
+            Box(foundry, "Blockout window frame foot", -66f, 66f, 94f, 100f, -3f, 0f, glass, true);
+            Box(foundry, "Blockout window frame head", -66f, 66f, 380f, 386f, -3f, 0f, glass, true);
+            Box(foundry, "Blockout upright lift", -4f, 4f, 100f, 380f, -2f, -1f, lines, false, edges: false);
+            for (int stage = 0; stage < 3; stage++)
+            {
+                float y = 160f + stage * 80f;
+                Box(foundry, "Blockout stage " + (stage + 1), -40f, 40f, y - 1.5f, y + 1.5f, -2f, -1f, lamp, false, edges: false);
+            }
+
+            var hangars = Slot(pieces, "Hangars", 10);
+            for (int i = 0; i < 6; i++)
+            {
+                float x = (i - 2.5f) * 95f;
+                Box(hangars, "Blockout mouth " + (i + 1), x - 32f, x + 32f, 137f, 193f, -1f, 0f, black, false); // dark, light-edged
+            }
+
+            var berth = Slot(pieces, "Berth", 8);
+            Box(berth, "Blockout docking arm", -10f, 10f, 280f, 300f, -220f, 0f, glass, true);
+            Box(berth, "Blockout Recognizer top", -24f, 24f, 274f, 280f, -206f, -194f, glass, true);
+            Box(berth, "Blockout Recognizer leg left", -24f, -18f, 253f, 274f, -203f, -197f, glass, true);
+            Box(berth, "Blockout Recognizer leg right", 18f, 24f, 253f, 274f, -203f, -197f, glass, true);
+
+            // The circuit: a level fast lane on every face at 232–268 m, its joints ticked every 154 m module.
+            var lane = Child(pieces, "Circuit lane");
+            float half = Width(Apothem) / 2f;
+            for (int k = 0; k < 12; k++)
+            {
+                var face = Child(lane, "Face " + k);
+                Place(face, k);
+                float gap = k == 0 ? 66f : k == 2 ? 81f : k == 4 ? 72f : 0f; // round the window, the board and the Foundry
+                Strip(face, "Blockout lane foot", half, gap, 230f, 234f, 0f);
+                Strip(face, "Blockout lane head", half, gap, 266f, 270f, 0f);
+                foreach (float x in new[] { -154f, 154f })
+                    Box(face, "Blockout lane tick", x - 1.5f, x + 1.5f, 234f, 266f, -1f, 0f, lines, false, edges: false);
+            }
+
+            // A glyph for each sector on the glass band: a 60 m hexagon with as many sides lit as the sector's number.
+            var glyphs = Child(pieces, "Sector glyphs");
+            int[] faces = { 6, 4, 2, 0, 10, 8 };
+            string[] names = { "Gate", "Foundry", "Programme board", "Officials' box", "Hangars", "Berth" };
+            for (int sector = 0; sector < 6; sector++)
+            {
+                var glyph = Child(glyphs, names[sector] + " glyph");
+                Place(glyph, faces[sector]);
+                for (int side = 0; side < 6; side++)
+                {
+                    var edge = Child(glyph, "Blockout side " + (side + 1));
+                    float a = (90f + side * 60f) * Mathf.Deg2Rad; // the side's middle, round the hexagon from the top
+                    edge.localPosition = new Vector3(Mathf.Cos(a) * 26f, 550f + Mathf.Sin(a) * 26f, 10f);
+                    edge.localRotation = Quaternion.Euler(0f, 0f, side * 60f);
+                    Box(edge, "Side", -15f, 15f, -1.5f, 1.5f, -0.5f, 0.5f, side <= sector ? lamp : glass, false, edges: false);
+                }
+            }
+        }
+
+        /// <summary>A set piece's slot: an empty on face <paramref name="k"/>, at the floor in the middle of its inner face.</summary>
+        private static Transform Slot(Transform pieces, string name, int k)
+        {
+            var slot = Child(pieces, name);
+            Place(slot, k);
+            return slot;
+        }
+
+        /// <summary>The lessons' layout inside the stadium: arrival stations on two rings round the centre (6 at 450 m and
+        /// 12 at 820 m, between 110 and 150 m up, named by bearing), the final wave's middle 660 m short of the Gate of
+        /// Life, and where a retry from the EMP on rebuilds the ship, facing the gate. Plain transforms, to move by hand.</summary>
+        private static void Layout(Transform root, ArenaLessons lessons, Stadium stadium)
+        {
+            var layout = Child(root, "Lesson layout");
+            var stations = new List<Transform>();
+            Ring(layout, stations, "Inner", 6, 450f, 0f, 120f, 140f);
+            Ring(layout, stations, "Outer", 12, 820f, 15f, 110f, 150f);
+            var finalWave = Child(layout, "Final wave");
+            finalWave.position = new Vector3(0f, 120f, CentreZ + Apothem - 660f);
+            var retry = Child(layout, "Final wave retry");
+            retry.position = new Vector3(0f, 60f, CentreZ - 100f);
+            var serialized = new SerializedObject(stadium);
+            serialized.FindProperty("lessons").objectReferenceValue = lessons;
+            SetArray(serialized.FindProperty("stations"), stations.ToArray());
+            serialized.FindProperty("finalWave").objectReferenceValue = finalWave;
+            serialized.FindProperty("encounterRetry").objectReferenceValue = retry;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>A ring of stations round the centre, every 360/<paramref name="count"/> degrees from
+        /// <paramref name="from"/> (clockwise from north), alternating between two heights.</summary>
+        private static void Ring(Transform parent, List<Transform> into, string name, int count, float radius, float from,
+            float low, float high)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float bearing = from + i * 360f / count;
+                var station = Child(parent, name + " " + Mathf.RoundToInt(bearing) + "°");
+                float r = bearing * Mathf.Deg2Rad;
+                station.position = new Vector3(Mathf.Sin(r) * radius, i % 2 == 0 ? low : high, CentreZ + Mathf.Cos(r) * radius);
+                into.Add(station);
+            }
         }
 
         private static bool LoadMaterials()

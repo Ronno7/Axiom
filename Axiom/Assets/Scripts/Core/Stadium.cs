@@ -7,9 +7,10 @@ namespace GeometricFlight.Core
     /// <summary>
     /// The great stadium around the arena's lessons. While this root is on, its walls are the arena's edge: they kill,
     /// as every solid wall does, so the arena's own soft edge moves out past them and its lines go, and the pieces of
-    /// the old arena the stadium replaces (its edge columns, the skyline standing inside the walls) are put away. Once
-    /// the ship leaves the rail, the haze eases out and the view reaches further, so the far walls read across the
-    /// floor. Switch the root off and today's arena returns untouched.
+    /// the old arena the stadium replaces (its edge columns, the skyline standing inside the walls) are put away. The
+    /// lessons take the stadium's own layout: its arrival stations, the final wave toward the gate and a retry point.
+    /// Once the ship leaves the rail, the haze eases out and the view reaches further, so the far walls read across
+    /// the floor. Switch the root off and today's arena returns untouched.
     /// </summary>
     [DefaultExecutionOrder(-100)] // Before the arena draws its edge.
     [DisallowMultipleComponent]
@@ -20,6 +21,15 @@ namespace GeometricFlight.Core
         [SerializeField, Min(10f)] private float edgeRadius = 1700f;
         [Tooltip("Old arena pieces the stadium stands in for, hidden while it's on.")]
         [SerializeField] private GameObject[] replaces = new GameObject[0];
+        [Header("The lessons' layout inside the stadium")]
+        [SerializeField] private ArenaLessons lessons;
+        [Tooltip("Where the LOCK and EMP steps can arrive.")]
+        [SerializeField] private Transform[] stations = new Transform[0];
+        [Tooltip("Where the final wave's middle stands, toward the Gate of Life.")]
+        [SerializeField] private Transform finalWave;
+        [Tooltip("Where a retry from the EMP on rebuilds the ship.")]
+        [SerializeField] private Transform encounterRetry;
+        [Header("The view inside the stadium")]
         [Tooltip("The haze's distance scale inside the stadium; the passage flies at about 1.3.")]
         [SerializeField, Min(0.1f)] private float hazeScale = 5f;
         [Tooltip("Seconds for the haze to ease out once the ship leaves the rail.")]
@@ -36,6 +46,7 @@ namespace GeometricFlight.Core
             foreach (GameObject piece in replaces)
                 if (piece != null) piece.SetActive(false);
             if (arena != null) arena.Widen(edgeRadius);
+            if (lessons != null) lessons.Relocate(stations, finalWave, encounterRetry);
             look = FindAnyObjectByType<MenuLook>();
             ship = FindAnyObjectByType<ShipFlight>();
         }
