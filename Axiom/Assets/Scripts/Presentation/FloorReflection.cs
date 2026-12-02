@@ -29,6 +29,8 @@ namespace GeometricFlight.Presentation
 
         private InfiniteGround ground;
         private Camera mirror;
+        private readonly float[] cullDistances = new float[32];
+        private float culledAt = -1f;
         private RenderTexture image;
 
         private void Awake() => ground = GetComponent<InfiniteGround>();
@@ -110,6 +112,16 @@ namespace GeometricFlight.Presentation
             mirror.aspect = viewer.aspect;
             mirror.nearClipPlane = viewer.nearClipPlane;
             mirror.farClipPlane = viewer.farClipPlane;
+            // The oblique near plane below bends the far plane, so the mirror would draw what lies far beyond the
+            // viewer's view (the city, kilometres off, seen from the menu). Cull by distance instead: nothing past the
+            // viewer's far plane is reflected.
+            if (!Mathf.Approximately(culledAt, viewer.farClipPlane))
+            {
+                culledAt = viewer.farClipPlane;
+                for (int i = 0; i < cullDistances.Length; i++) cullDistances[i] = culledAt;
+                mirror.layerCullDistances = cullDistances;
+                mirror.layerCullSpherical = true;
+            }
             mirror.clearFlags = viewer.clearFlags;
             mirror.backgroundColor = viewer.backgroundColor;
             mirror.cullingMask = reflected & viewer.cullingMask;

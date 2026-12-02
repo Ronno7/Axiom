@@ -68,6 +68,7 @@
 - The two aim diamonds ahead of the ship, replaced by the sight.
 
 ### Fixed
+- The floor's reflection no longer shows the distant city from the title screen.
 - A floor lift waits while you fly low over it, so nothing rises into your jet.
 - The ribbon duel's Program stays inside the stadium's walls.
 - After a crash on the rail, the targets ahead come back, and each still counts once.
