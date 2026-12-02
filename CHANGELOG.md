@@ -33,6 +33,7 @@
 - The tutorial's first match is inside a great stadium, and you leave it by flying out through the Gate of Life.
 - A stadium announcer calls your arrival, each cleared sector, the final round, a crash and the match won.
 - In the stadium, enemies rise out of the floor on lifts and only fire or fly once they reach their station.
+- The grid floor is black glass that mirrors the world, faintly looking down and almost fully at a low angle.
 - A hit flashes the edge of the screen on the side the shot came from.
 
 ### Removed

@@ -26,6 +26,11 @@ namespace GeometricFlight.Presentation
         private GameObject plane;
         private Mesh mesh;
 
+        /// <summary>The camera the ground stays under, or null for the main camera.</summary>
+        public Camera View => view;
+        /// <summary>The ground's height, world metres.</summary>
+        public float Height => height;
+
         /// <summary>Distance after which the grid repeats exactly (its major spacing), or 0 without a grid material.</summary>
         public float RepeatLength => material != null && material.HasProperty("_MajorSpacing")
             ? Mathf.Max(0f, material.GetFloat("_MajorSpacing")) : 0f;

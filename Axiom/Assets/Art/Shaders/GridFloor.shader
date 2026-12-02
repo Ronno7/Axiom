@@ -1,7 +1,10 @@
-// The arena floor: dark glass with self-lit grid lines in world space (minor and major spacing). Line width is
+// The arena floor: black glass with self-lit grid lines in world space (minor and major spacing). Line width is
 // in screen pixels (fwidth), so lines stay crisp near and far without shimmering, and they fade out with
 // distance from the camera so the far grid doesn't turn to moiré. Line colour is HDR, so lines feed bloom.
 // Nothing offsets the lines: they are the world's grid, and motion across it comes from the camera.
+// The glass reflects: FloorReflection renders the world mirrored in the floor plane into _FloorReflection, and the
+// floor shows it by Schlick's Fresnel (faint looking straight down, a near mirror at grazing angles), softened a
+// little and more up and down than across, like lacquer, under the lines. Without that pass the floor is matte.
 Shader "GeometricFlight/Grid Floor"
 {
     Properties
@@ -15,6 +18,9 @@ Shader "GeometricFlight/Grid Floor"
         _MinorStrength ("Minor strength", Range(0, 1)) = 0.35
         _Fade ("Fade start, end (m)", Vector) = (60, 320, 0, 0)
         [Toggle] _UseFog ("Scene fog (an infinite ground fades into the haze)", Float) = 0
+        _Reflection ("Reflection strength", Range(0, 1)) = 0.85
+        _ReflectionF0 ("Reflectance looking straight down", Range(0, 1)) = 0.04
+        _Gloss ("Gloss softening in texels: across, up and down", Vector) = (0.75, 2, 0, 0)
     }
     SubShader
     {
@@ -42,7 +48,16 @@ Shader "GeometricFlight/Grid Floor"
                 half _MinorStrength;
                 float4 _Fade;
                 half _UseFog;
+                half _Reflection;
+                half _ReflectionF0;
+                float4 _Gloss;
             CBUFFER_END
+
+            // Set by FloorReflection, for the camera it mirrors; unset (0) everywhere else.
+            TEXTURE2D(_FloorReflection);
+            SAMPLER(sampler_FloorReflection);
+            float4 _FloorReflectionTexel;
+            half _FloorReflectionOn;
 
             Varyings Vert(Attributes i)
             {
@@ -61,6 +76,23 @@ Shader "GeometricFlight/Grid Floor"
                 return 1.0 - saturate(min(d.x, d.y) - widthPx * 0.5 + 0.5);
             }
 
+            half3 Mirror(float2 uv) { return SAMPLE_TEXTURE2D(_FloorReflection, sampler_FloorReflection, uv).rgb; }
+
+            // The mirror image at this pixel (flipped back side to side), softened: seven bilinear taps, wider up and
+            // down. The taps overlap (half the softening apart), so a thin line smears instead of splitting into copies.
+            half3 Reflection(float4 positionCS)
+            {
+                float2 uv = GetNormalizedScreenSpaceUV(positionCS);
+                uv.x = 1.0 - uv.x;
+                float2 across = float2(_FloorReflectionTexel.x * _Gloss.x, 0.0);
+                float2 down = float2(0.0, _FloorReflectionTexel.y * _Gloss.y);
+                half3 c = Mirror(uv) * 0.26;
+                c += (Mirror(uv + down * 0.5) + Mirror(uv - down * 0.5)) * 0.2;
+                c += (Mirror(uv + down) + Mirror(uv - down)) * 0.1;
+                c += (Mirror(uv + across) + Mirror(uv - across)) * 0.07;
+                return c;
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float2 p = i.positionWS.xz;
@@ -72,6 +104,12 @@ Shader "GeometricFlight/Grid Floor"
                 float minorFade = 1.0 - smoothstep(_Fade.x * 0.5, _Fade.y * 0.6, distance);
                 float lines = max(major * fade, minor * minorFade);
                 half3 color = _BaseColor.rgb + _LineColor.rgb * lines;
+                if (_FloorReflectionOn > 0.5)
+                {
+                    float up = saturate(normalize(_WorldSpaceCameraPos - i.positionWS).y);
+                    half fresnel = _ReflectionF0 + (1.0h - _ReflectionF0) * pow(1.0h - up, 5.0h);
+                    color += Reflection(i.positionCS) * fresnel * _Reflection;
+                }
                 if (_UseFog > 0.5) color = MixFog(color, i.fog);
                 return half4(color, 1.0h);
             }
