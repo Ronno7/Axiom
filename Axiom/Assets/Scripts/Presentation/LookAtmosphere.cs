@@ -18,11 +18,18 @@ namespace GeometricFlight.Presentation
         private AtmosphereSettings settings;
         private Vector3 builtEye;
 
+        /// <summary>How far toward pale light a full lightning flash lifts the haze; the sky and clouds carry the
+        /// strike, the air inside only a little.</summary>
+        private const float FlashReach = 0.1f;
+
         /// <summary>Sets the fog and the camera's background to the haze colour (atmosphere on), or turns the fog off
         /// over a black sky.</summary>
         public static void ApplyHaze(AtmosphereSettings s, Camera camera, float distanceScale = 1f)
         {
             Color sky = s.enabled ? s.haze : Color.black;
+            // Lightning in the clouds lifts the haze toward pale light (StormLightning's flash).
+            float flash = s.enabled ? Shader.GetGlobalFloat(StormLightning.FlashId) : 0f;
+            if (flash > 0f) sky = Color.Lerp(sky, AxiomPalette.Light, flash * FlashReach);
             sky.a = 1f;
             if (RenderSettings.fog != s.enabled) RenderSettings.fog = s.enabled;
             if (s.enabled)
