@@ -37,6 +37,7 @@
 - In the stadium, enemies rise out of the floor on lifts and only fire or fly once they reach their station.
 - The grid floor is black glass that mirrors the world, faintly looking down and almost fully at a low angle.
 - The rail's mouth opens into a vast hall of piers for the ring lesson.
+- The gaps lesson runs through a deep trench under a glass skylight, each lattice set in a gate.
 - The rail's ribs close up before each slow weave.
 - A hit flashes the edge of the screen on the side the shot came from.
 

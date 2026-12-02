@@ -39,6 +39,15 @@ namespace GeometricFlight.Presentation
                    + "the passage, +y up. Solid parts carry their own colliders and LethalSurface.")]
             public GameObject wallPiece;
             [Min(1)] public int pieceEvery = 1;
+            [Tooltip("Hung from the ceiling's centre at every Nth rib (a ceiling plate). Its frame: origin at the ceiling's "
+                   + "centre, +y up (the piece hangs below it), +z along the rail.")]
+            public GameObject roofPiece;
+            [Min(1)] public int roofEvery = 1;
+            [Tooltip("Local Z where the section closes down to the narrowest envelope: a wall around the passage's usual "
+                   + "opening, as each lattice's gate in the trench.")]
+            public float[] gates = new float[0];
+            [Tooltip("Surfaces of glass: seen through, and lethal like any wall.")]
+            public bool glassCeiling, glassLeftWall, glassRightWall;
         }
 
         [Header("Shape (local metres): the narrowest envelope, used where no section says otherwise")]
@@ -72,6 +81,8 @@ namespace GeometricFlight.Presentation
         [Tooltip("How far the edge lines race ahead of the ribs, once they have overtaken them.")]
         [SerializeField] private float edgeLead = 60f;
         [SerializeField] private Material surfaceMaterial, ribMaterial, edgeMaterial, markingMaterial;
+        [Tooltip("For a section's glass surfaces: transparent, so it shows when the walls around it are built.")]
+        [SerializeField] private Material glassMaterial;
 
         private static readonly int FrontId = Shader.PropertyToID("_BuildFront");
         private static readonly int DrawLengthId = Shader.PropertyToID("_DrawLength");
@@ -81,6 +92,7 @@ namespace GeometricFlight.Presentation
         private readonly List<Renderer> surfaces = new List<Renderer>(), ribs = new List<Renderer>();
         private readonly List<Renderer> edges = new List<Renderer>(), markings = new List<Renderer>();
         private readonly List<(GameObject Piece, float WorldZ)> pieces = new List<(GameObject, float)>();
+        private readonly List<(Renderer Glass, float WorldZ)> panes = new List<(Renderer, float)>();
         private readonly List<float> allRibs = new List<float>();
         private MaterialPropertyBlock block;
         private bool rebuildRequested;
@@ -194,12 +206,26 @@ namespace GeometricFlight.Presentation
                 {
                     List<float> chunk = ribZ.GetRange(first, Mathf.Min(chunkRibs, ribZ.Count - 1 - first) + 1);
                     string label = shape.name + " " + (first / chunkRibs + 1);
-                    surfaces.Add(Part("Walls " + label, BuildSurfaces(outline, chunk, shape, false), surfaceMaterial));
-                    surfaces.Add(Part("Roof " + label, BuildSurfaces(outline, chunk, shape, true), surfaceMaterial));
+                    surfaces.Add(Part("Walls " + label, BuildSurfaces(outline, chunk, shape, false, false), surfaceMaterial));
+                    surfaces.Add(Part("Roof " + label, BuildSurfaces(outline, chunk, shape, true, false), surfaceMaterial));
+                    if (glassMaterial != null && (shape.glassCeiling || shape.glassLeftWall || shape.glassRightWall))
+                        panes.Add((Part("Glass " + label, BuildSurfaces(outline, chunk, shape, false, true), glassMaterial),
+                            transform.TransformPoint(0f, 0f, chunk[0]).z));
                     ribs.Add(Part("Ribs " + label, BuildRibs(outline, path, chunk), ribMaterial));
                     edges.Add(Part("Edges " + label, BuildEdges(outline, chunk, shape), edgeMaterial));
                 }
                 BuildColliders(outline, from, to, shape.name);
+                var gateRibs = new MeshBuilder();
+                foreach (float gate in shape.gates)
+                {
+                    if (gate <= from || gate >= to) continue;
+                    BuildFrame(shape, Narrowest(), gate, shape.name + " gate " + Mathf.RoundToInt(gate), 0f);
+                    // Lit like a joint: a rib round the opening and one round the section's own outline.
+                    Vector2[] opening = Outline(width, height, bevel);
+                    AddRib(gateRibs, opening, PathParameters(opening), gate);
+                    AddRib(gateRibs, outline, path, gate);
+                }
+                if (shape.gates.Length > 0) ribs.Add(Part("Gate ribs " + shape.name, gateRibs.ToMesh("Passage gate ribs"), ribMaterial));
                 PlacePieces(shape, ribZ);
                 if (i > 0) BuildHeader(spans[i - 1].Shape, shape, from);
             }
@@ -236,6 +262,8 @@ namespace GeometricFlight.Presentation
             // Edge and marking lines draw along Z; the draw length sets their glowing tip (8% of it).
             foreach (Renderer r in edges) Apply(r, edgeFront, 100f);
             foreach (Renderer r in markings) Apply(r, markingFront, 60f);
+            foreach ((Renderer pane, float worldZ) in panes)
+                if (pane != null) pane.enabled = surfaceFront >= worldZ;
             // Kit pieces stand once the walls around them are built.
             foreach ((GameObject piece, float worldZ) in pieces)
                 if (piece != null && piece.activeSelf != surfaceFront >= worldZ) piece.SetActive(surfaceFront >= worldZ);
@@ -251,8 +279,8 @@ namespace GeometricFlight.Presentation
         }
 
         /// <summary>The walls (<paramref name="roofOnly"/> false) or the roof: the bevels and ceiling, every segment
-        /// that doesn't touch the floor.</summary>
-        private Mesh BuildSurfaces(Vector2[] outline, List<float> ribZ, Section shape, bool roofOnly)
+        /// that doesn't touch the floor; or, with <paramref name="glass"/>, only the section's glass surfaces.</summary>
+        private Mesh BuildSurfaces(Vector2[] outline, List<float> ribZ, Section shape, bool roofOnly, bool glass)
         {
             var mesh = new MeshBuilder();
             float slot = Slot(shape);
@@ -260,8 +288,10 @@ namespace GeometricFlight.Presentation
             {
                 Vector2 a = outline[s], b = outline[s + 1];
                 bool isRoof = a.y > 0.01f && b.y > 0.01f;
-                if (isRoof != roofOnly) continue;
                 bool ceiling = Mathf.Approximately(a.y, shape.height) && Mathf.Approximately(b.y, shape.height);
+                bool isGlass = ceiling && shape.glassCeiling || s == 0 && shape.glassLeftWall
+                    || s == outline.Length - 2 && shape.glassRightWall;
+                if (glass != isGlass || !glass && isRoof != roofOnly) continue;
                 for (int r = 0; r < ribZ.Count - 1; r++)
                 {
                     if (ceiling && slot > 0f)
@@ -280,13 +310,15 @@ namespace GeometricFlight.Presentation
         private Mesh BuildRibs(Vector2[] outline, float[] path, List<float> ribZ)
         {
             var mesh = new MeshBuilder();
-            foreach (float z in ribZ)
-            {
-                float worldZ = transform.TransformPoint(0f, 0f, z).z;
-                for (int s = 0; s < outline.Length - 1; s++)
-                    mesh.CrossBar(outline[s], outline[s + 1], z, ribThickness, path[s], path[s + 1], worldZ);
-            }
+            foreach (float z in ribZ) AddRib(mesh, outline, path, z);
             return mesh.ToMesh("Passage ribs");
+        }
+
+        private void AddRib(MeshBuilder mesh, Vector2[] outline, float[] path, float z)
+        {
+            float worldZ = transform.TransformPoint(0f, 0f, z).z;
+            for (int s = 0; s < outline.Length - 1; s++)
+                mesh.CrossBar(outline[s], outline[s + 1], z, ribThickness, path[s], path[s + 1], worldZ);
         }
 
         private Mesh BuildEdges(Vector2[] outline, List<float> ribZ, Section shape)
@@ -347,12 +379,22 @@ namespace GeometricFlight.Presentation
             }
         }
 
+        /// <summary>The narrowest envelope as a section: the opening every gate frames.</summary>
+        private Section Narrowest() => new Section { name = "Narrowest", width = width, height = height, bevel = bevel };
+
         /// <summary>Where two sections meet: the face of the larger one around the smaller one's opening, seen from inside
-        /// the larger one as a gate. It draws and kills like a wall.</summary>
+        /// the larger one as a gate, set into the smaller one's end.</summary>
         private void BuildHeader(Section before, Section after, float z)
         {
             bool afterLarger = after.height > before.height + 0.01f || after.width > before.width + 0.01f;
-            Section outer = afterLarger ? after : before, inner = afterLarger ? before : after;
+            BuildFrame(afterLarger ? after : before, afterLarger ? before : after, z, after.name, afterLarger ? -0.5f : 0.5f);
+        }
+
+        /// <summary>A wall across the passage at <paramref name="z"/>: the <paramref name="outer"/> outline's face around the
+        /// <paramref name="inner"/> one's opening. It draws and kills like a wall; its colliders sit
+        /// <paramref name="back"/> metres along Z from it.</summary>
+        private void BuildFrame(Section outer, Section inner, float z, string label, float back)
+        {
             if (outer.height <= inner.height + 0.01f && outer.width <= inner.width + 0.01f) return; // the same outline
             float outerHalf = outer.width * 0.5f, outerHeight = outer.height;
             float innerHalf = inner.width * 0.5f, innerHeight = inner.height;
@@ -375,40 +417,46 @@ namespace GeometricFlight.Presentation
                 mesh.Face(new Vector2(right, innerHeight), new Vector2(innerHalf, shoulder), new Vector2(innerHalf, outerHeight),
                     new Vector2(right, outerHeight), z);
             }
-            surfaces.Add(Part("Header " + after.name, mesh.ToMesh("Passage header"), surfaceMaterial));
+            surfaces.Add(Part("Header " + label, mesh.ToMesh("Passage header"), surfaceMaterial));
             const float thickness = 1f;
-            float back = afterLarger ? -thickness * 0.5f : thickness * 0.5f; // set into the smaller section's end
             if (outerHalf > innerHalf + 0.01f)
                 for (int side = -1; side <= 1; side += 2)
-                    Collider("Header collider " + after.name + (side < 0 ? " left" : " right"),
+                    Collider("Header collider " + label + (side < 0 ? " left" : " right"),
                         new Vector3(side * (outerHalf + innerHalf) * 0.5f, outerHeight * 0.5f, z + back), Quaternion.identity,
                         new Vector3(outerHalf - innerHalf, outerHeight, thickness));
             if (outerHeight > innerHeight + 0.01f)
-                Collider("Header collider " + after.name + " top", new Vector3(0f, (innerHeight + outerHeight) * 0.5f, z + back),
+                Collider("Header collider " + label + " top", new Vector3(0f, (innerHeight + outerHeight) * 0.5f, z + back),
                     Quaternion.identity, new Vector3(2f * innerHalf, outerHeight - innerHeight, thickness));
         }
 
-        /// <summary>The section's kit piece on both walls at every Nth rib, standing once the walls are built.</summary>
+        /// <summary>The section's kit: its wall piece on both walls and its roof piece at the ceiling's centre, at every
+        /// Nth rib, standing once the walls are built.</summary>
         private void PlacePieces(Section shape, List<float> ribZ)
         {
-            if (shape.wallPiece == null) return;
             float half = shape.width * 0.5f;
-            for (int r = 0; r < ribZ.Count; r += Mathf.Max(1, shape.pieceEvery))
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    GameObject piece = Instantiate(shape.wallPiece, transform, false);
-                    piece.name = shape.wallPiece.name + (side < 0 ? " left " : " right ") + Mathf.RoundToInt(ribZ[r]);
-                    foreach (Transform t in piece.GetComponentsInChildren<Transform>(true))
-                    {
-                        t.gameObject.hideFlags = HideFlags.DontSave | HideFlags.NotEditable;
-                        t.gameObject.layer = gameObject.layer;
-                    }
-                    piece.transform.localPosition = new Vector3(side * half, 0f, ribZ[r]);
-                    // +x into the passage: the left wall's frame as authored, the right wall's turned about y.
-                    piece.transform.localRotation = side < 0 ? Quaternion.identity : Quaternion.Euler(0f, 180f, 0f);
-                    generated.Add(piece);
-                    pieces.Add((piece, transform.TransformPoint(0f, 0f, ribZ[r]).z));
-                }
+            if (shape.wallPiece != null)
+                for (int r = 0; r < ribZ.Count; r += Mathf.Max(1, shape.pieceEvery))
+                    for (int side = -1; side <= 1; side += 2) // +x into the passage: the right wall's frame turned about y
+                        Stand(shape.wallPiece, side < 0 ? " left " : " right ", new Vector3(side * half, 0f, ribZ[r]),
+                            side < 0 ? Quaternion.identity : Quaternion.Euler(0f, 180f, 0f));
+            if (shape.roofPiece != null)
+                for (int r = 0; r < ribZ.Count; r += Mathf.Max(1, shape.roofEvery))
+                    Stand(shape.roofPiece, " ", new Vector3(0f, shape.height, ribZ[r]), Quaternion.identity);
+        }
+
+        private void Stand(GameObject prefab, string where, Vector3 localPosition, Quaternion localRotation)
+        {
+            GameObject piece = Instantiate(prefab, transform, false);
+            piece.name = prefab.name + where + Mathf.RoundToInt(localPosition.z);
+            foreach (Transform t in piece.GetComponentsInChildren<Transform>(true))
+            {
+                t.gameObject.hideFlags = HideFlags.DontSave | HideFlags.NotEditable;
+                t.gameObject.layer = gameObject.layer;
+            }
+            piece.transform.localPosition = localPosition;
+            piece.transform.localRotation = localRotation;
+            generated.Add(piece);
+            pieces.Add((piece, transform.TransformPoint(0f, 0f, localPosition.z).z));
         }
 
         private void Collider(string colliderName, Vector3 localPosition, Quaternion localRotation, Vector3 size)
@@ -448,6 +496,7 @@ namespace GeometricFlight.Presentation
             edges.Clear();
             markings.Clear();
             pieces.Clear();
+            panes.Clear();
             allRibs.Clear();
         }
 

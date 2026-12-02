@@ -21724,7 +21724,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &435643961
 Transform:
   m_ObjectHideFlags: 0
@@ -21734,7 +21734,7 @@ Transform:
   m_GameObject: {fileID: 435643960}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 28.6535, y: 9.969828, z: 34.897133}
+  m_LocalPosition: {x: 35.4, y: 12.23, z: 45.64}
   m_LocalScale: {x: 1.6, y: 1.6, z: 1.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -23716,7 +23716,7 @@ Transform:
   m_GameObject: {fileID: 470527829}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.4085385, z: 0, w: 0.9127411}
-  m_LocalPosition: {x: 11.578354, y: 17.445963, z: 50.35044}
+  m_LocalPosition: {x: 15.2, y: 17.1, z: 51.1}
   m_LocalScale: {x: 1.4, y: 1.4, z: 1.4}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -37624,6 +37624,12 @@ MonoBehaviour:
     denseRibs: []
     wallPiece: {fileID: 0}
     pieceEvery: 1
+    roofPiece: {fileID: 0}
+    roofEvery: 1
+    gates: []
+    glassCeiling: 0
+    glassLeftWall: 0
+    glassRightWall: 0
   - name: Hall
     fromZ: 120
     width: 120
@@ -37633,8 +37639,48 @@ MonoBehaviour:
     denseRibs: []
     wallPiece: {fileID: 5597985705506350270, guid: 3cef6a478aa159a4bb0292ddd8d5f158, type: 3}
     pieceEvery: 1
-  - name: Passage
+    roofPiece: {fileID: 0}
+    roofEvery: 1
+    gates: []
+    glassCeiling: 0
+    glassLeftWall: 0
+    glassRightWall: 0
+  - name: Link
     fromZ: 1032
+    width: 72
+    height: 34
+    bevel: 10
+    ribSpacing: 24
+    denseRibs: []
+    wallPiece: {fileID: 0}
+    pieceEvery: 1
+    roofPiece: {fileID: 0}
+    roofEvery: 1
+    gates: []
+    glassCeiling: 0
+    glassLeftWall: 0
+    glassRightWall: 0
+  - name: Trench
+    fromZ: 1056
+    width: 72
+    height: 140
+    bevel: 24
+    ribSpacing: 48
+    denseRibs: []
+    wallPiece: {fileID: 0}
+    pieceEvery: 1
+    roofPiece: {fileID: 0}
+    roofEvery: 1
+    gates:
+    - 1256
+    - 1396
+    - 1576
+    - 1756
+    glassCeiling: 1
+    glassLeftWall: 0
+    glassRightWall: 0
+  - name: Passage
+    fromZ: 1800
     width: 72
     height: 34
     bevel: 10
@@ -37644,6 +37690,12 @@ MonoBehaviour:
     - {x: 3288, y: 3720}
     wallPiece: {fileID: 0}
     pieceEvery: 1
+    roofPiece: {fileID: 0}
+    roofEvery: 1
+    gates: []
+    glassCeiling: 0
+    glassLeftWall: 0
+    glassRightWall: 0
   chunkRibs: 20
   seamOffset: 12
   markerSpacing: 12
@@ -37654,6 +37706,7 @@ MonoBehaviour:
   ribMaterial: {fileID: 2100000, guid: 2ab37b97e75c094438e364ac44e0c3dc, type: 2}
   edgeMaterial: {fileID: 2100000, guid: aaab85130ea83e646b300980bee56099, type: 2}
   markingMaterial: {fileID: 2100000, guid: 27f14f38a22589c4cb7a18b5ad1e1414, type: 2}
+  glassMaterial: {fileID: 2100000, guid: 550d42e72715df54788da7cc5c8915d7, type: 2}
 --- !u!4 &856377859
 Transform:
   m_ObjectHideFlags: 0
@@ -48743,6 +48796,61 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GeometricFlight.Runtime::GeometricFlight.Presentation.RibbonEmitterDisplay
   deployingMaterial: {fileID: 2100000, guid: 41937bffec5ea2a4e882fc8c953e09f2, type: 2}
+--- !u!1 &1121687939
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1121687940}
+  - component: {fileID: 1121687941}
+  m_Layer: 0
+  m_Name: Dogfight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1121687940
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1121687939}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 130, y: 107, z: 397.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1143188559}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1121687941
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1121687939}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f778e693ec1aedd4894aa6c5b2e65af5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GeometricFlight.Runtime::GeometricFlight.Presentation.MenuDogfight
+  leaderMaterial: {fileID: 2100000, guid: 6c8c2087bdac42e449afb2c0e912deaf, type: 2}
+  chaserMaterial: {fileID: 2100000, guid: 92f718347842b68438f1a501a22680b0, type: 2}
+  reach: {x: 170, y: 45, z: 110}
+  period: 17
+  lag: 0.8
+  jetLength: 7
+  lineWidth: 1.2
+  trailSeconds: 1.4
+  burstEvery: 3
+  burstShots: 3
+  shotSpeed: 260
 --- !u!1 &1121792915
 GameObject:
   m_ObjectHideFlags: 0
@@ -49633,6 +49741,7 @@ Transform:
   - {fileID: 470527830}
   - {fileID: 1409152807}
   - {fileID: 1564486931}
+  - {fileID: 1121687940}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1150399207
@@ -50636,7 +50745,7 @@ Transform:
   m_GameObject: {fileID: 1157886121}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7.4014635, y: 0.9279386, z: 15.033494}
+  m_LocalPosition: {x: 10.16, y: 0.9279386, z: 20.7}
   m_LocalScale: {x: 1.25, y: 1.25, z: 1.25}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -59503,7 +59612,7 @@ Transform:
   m_GameObject: {fileID: 1409152806}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 44.712894, y: 31.760696, z: 77.9602}
+  m_LocalPosition: {x: 67, y: 20.2, z: 87.1}
   m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
