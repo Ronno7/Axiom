@@ -27,6 +27,7 @@ namespace GeometricFlight.Presentation
         [SerializeField, Min(0.05f)] private float lipWidth = 0.6f;
 
         private readonly List<Object> generated = new List<Object>();
+        private bool rebuildRequested;
 
         private void OnEnable() => Build();
 
@@ -37,13 +38,17 @@ namespace GeometricFlight.Presentation
             generated.Clear();
         }
 
-        private void OnValidate()
+        // Deferred: Unity may call OnValidate while deserializing, when objects can't be made.
+        private void OnValidate() => rebuildRequested = true;
+
+        private void Update()
         {
-            if (isActiveAndEnabled) Build();
+            if (rebuildRequested) Build();
         }
 
         private void Build()
         {
+            rebuildRequested = false;
             foreach (Object item in generated) Generated.Release(item);
             generated.Clear();
             Vector3 c = transform.position;
