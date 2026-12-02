@@ -38,7 +38,7 @@
 - The grid floor is black glass that mirrors the world, faintly looking down and almost fully at a low angle.
 - The rail's mouth opens into a vast hall of piers for the ring lesson.
 - The gaps lesson runs through a deep trench under a glass skylight, each lattice set in a gate.
-- Far off behind the title, two light jets dogfight.
+- Far off behind the title, two light jets dogfight, and break away out of view when you press PLAY.
 - The rail's last stretch has a glass flank and roof beside a drop, with the stadium ahead.
 - The rail's ribs close up before each slow weave.
 - A hit flashes the edge of the screen on the side the shot came from.
