@@ -25,6 +25,8 @@ namespace GeometricFlight.Core
         public bool IsOpen => openedAt >= 0f;
         /// <summary>The ship has flown out through the open gate.</summary>
         public bool Passed { get; private set; }
+        /// <summary>A point just beyond the opening, outside the stadium: a ship there has flown out.</summary>
+        public Vector3 Beyond => transform.TransformPoint(0f, 0f, clearance + 10f);
 
         private void Awake()
         {

@@ -26,7 +26,7 @@ namespace GeometricFlight.Tests
         /// <summary>Just short of the rail's end, where the ship is released into the arena.</summary>
         private const float NearTheRailEnd = 5900f;
         private const string WaveArrivalTone = "BZ,440,180", WaveClearedTone = "BZ,1320,220";
-        private const string ArmedTone = "BZ,880,160", RefusedTone = "BZ,180,140";
+        private const string ArmedTone = "BZ,880,160", RefusedTone = "BZ,247,70";
 
         private readonly Display display;
         private OpeningDriver game;
@@ -650,6 +650,13 @@ namespace GeometricFlight.Tests
             game.Flow.Pause();
             yield return game.Wait(1f);
             game.Flow.Resume();
+            // In the stadium the match ends when the jet flies out through the open exit gate.
+            GateOfLife gate = Object.FindAnyObjectByType<GateOfLife>();
+            if (gate != null && gate.isActiveAndEnabled)
+            {
+                yield return game.Until("the exit gate to open", () => gate.IsOpen, 8f);
+                game.Flight.Respawn(gate.Beyond);
+            }
             yield return game.Until("the results", () => game.Flow.State == RunState.Completed, 8f);
             yield return game.Wait(1.2f);
             Assert.That(game.HudShows("results-panel"), "the results show");
