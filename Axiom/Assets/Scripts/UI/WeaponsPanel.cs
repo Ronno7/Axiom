@@ -109,7 +109,7 @@ namespace GeometricFlight.UI
             if (state.Unloaded) return state.IsPainting ? "NO MISSILES ISSUED" : string.Empty;
             if (state.IsPainting)
                 return state.Locks.Count > 0 ? state.Locks.Count + " LOCKED  /  RELEASE TO FIRE"
-                    : state.Ammo == 0 ? "RELOADING" : weapon.CloseTargetInCone ? "TOO CLOSE TO LOCK" : "PAINTING";
+                    : state.Ammo == 0 ? "RELOADING" : weapon.CloseTargetInCone ? "TOO CLOSE TO LOCK" : "TRACKING";
             if (weapon.CloseTargetInCone) return "TOO CLOSE TO LOCK";
             return $"LOCK RANGE {weapon.MinimumRange:0}–{weapon.MaximumRange:0} m";
         }

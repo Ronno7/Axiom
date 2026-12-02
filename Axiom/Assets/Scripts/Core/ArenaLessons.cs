@@ -280,7 +280,7 @@ namespace GeometricFlight.Core
                     break;
                 case Step.RibbonSkim:
                     ribbon.Begin(step);
-                    Card("SKIM THE RIBBON · CHARGES BOOST");
+                    Card("SKIM A RIBBON");
                     break;
                 case Step.RibbonDuel:
                     ribbon.Begin(step);
@@ -469,13 +469,13 @@ namespace GeometricFlight.Core
             else if (Safe) line = ArmLine;
             else if (alive == 0) line = null;
             else if (painted == alive) line = "RELEASE {lock} TO FIRE";
-            else if (missiles.State.Ammo == 0) line = "MISSILES RELOADING";
+            else if (missiles.State.Ammo == 0) line = "RELOADING";
             else
             {
                 float distance = Vector3.Distance(missiles.transform.position, target.transform.position);
                 if (held && distance > missiles.MaximumRange) line = "CLOSE TO " + Mathf.RoundToInt(missiles.MaximumRange) + " m";
-                else if (held && distance < missiles.MinimumRange) line = "TOO CLOSE · OPEN THE RANGE";
-                else line = alive > 1 ? "PAINT BOTH · HOLD {lock}" : "HOLD {lock} TO PAINT";
+                else if (held && distance < missiles.MinimumRange) line = "TOO CLOSE";
+                else line = alive > 1 ? "TRACK BOTH · HOLD {lock}" : "HOLD {lock} TO TRACK";
             }
             Card(line, held);
             if (launchedAt >= 0f) guidance.ClearObjective();

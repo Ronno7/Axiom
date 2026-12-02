@@ -109,18 +109,18 @@ namespace GeometricFlight.Tests
         }
 
         // Every card line in the opening that names a panel control, and what the cockpit's LCD says for it.
-        [TestCase("HOLD {fire} TO SHOOT", "HOLD FIRE")]
+        [TestCase("SHOOT {fire}", "HOLD FIRE")]
         [TestCase("ARM WITH {arm} TO FIRE", "FLIP MASTER ARM")]
-        [TestCase("HOLD {lock} TO PAINT", "HOLD LOCK")]
-        [TestCase("PAINT BOTH · HOLD {lock}", "HOLD LOCK")]
+        [TestCase("HOLD {lock} TO TRACK", "HOLD LOCK")]
+        [TestCase("TRACK BOTH · HOLD {lock}", "HOLD LOCK")]
         [TestCase("RELEASE {lock} TO FIRE", "RELEASE LOCK")]
         [TestCase("PRESS {emp}", "PRESS EMP")]
         [TestCase("PRESS {emp} TO RETRY", "PRESS EMP")]
         [TestCase("RIBBON · HOLD {ribbon}", "HOLD RIBBON")]
         [TestCase("PROGRAM ON YOUR TAIL · HOLD {ribbon} AND TURN", "HOLD RIBBON")]
-        [TestCase("TIGHT TURNS · SLOW DOWN {lower}", null)]
+        [TestCase("SLOW DOWN {lower}", null)]
         [TestCase("SPEED UP {raise}", null)]
-        [TestCase("BOOST · {boost}", null)]
+        [TestCase("BOOST {boost}", null)]
         [TestCase("WEAPONS ARMED", null)]
         [TestCase(null, null)]
         public void TheCockpitScreenNamesTheControlACardAsksFor(string line, string prompt)

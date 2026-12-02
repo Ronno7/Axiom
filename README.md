@@ -24,7 +24,7 @@ build isn't signed, so Windows may show a warning.
 | Boost | Hold E at full | Hold RT at full |
 | Arm weapons | T | View |
 | Guns | Space | A |
-| Paint targets, release to fire missiles | Hold Shift | Hold B |
+| Track targets, release to fire missiles | Hold Shift | Hold B |
 | EMP | R | Y |
 | Light ribbon | Hold F | Hold X |
 | Look at your target, in the arena | V | Press the right stick |
@@ -36,8 +36,8 @@ build isn't signed, so Windows may show a warning.
 | --- | --- |
 | 0.1 | Prototype |
 | **0.2** | **Playable opening** |
-| 0.3 | One procedural rail and arena pair, with scoring |
-| 0.4 | Vertical slice: final ship, real audio, finished UI |
+| 0.3 | One scored run: a generated rail, a court and the stadium |
+| 0.4 | Vertical slice: one full lap with the city, final ship, real audio, finished UI |
 | 0.5 | Alpha |
 | 0.9 | Beta |
 | 1.0 | Release |

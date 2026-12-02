@@ -26,7 +26,7 @@
                 </ui:VisualElement>
                 <ui:VisualElement class="key-row">
                     <ui:Label text="SHIFT (HOLD)" class="key"/>
-                    <ui:Label text="Paint targets. Release to fire missiles." class="key-action"/>
+                    <ui:Label text="Track targets. Release to fire missiles." class="key-action"/>
                 </ui:VisualElement>
                 <ui:VisualElement class="key-row">
                     <ui:Label text="R" class="key"/>
@@ -36,7 +36,7 @@
                     <ui:Label text="ESC" class="key"/>
                     <ui:Label text="Pause" class="key-action"/>
                 </ui:VisualElement>
-                <ui:Label text="On an Xbox controller the left stick steers, LB and RB twist, and RT and LT set the throttle, which stays where you leave it; hold RT at full to boost. A fires, B paints, Y is the EMP, View arms and Menu pauses. In the arena the right stick looks around. In menus B goes back." class="body-text"/>
+                <ui:Label text="On an Xbox controller the left stick steers, LB and RB twist, and RT and LT set the throttle, which stays where you leave it; hold RT at full to boost. A fires, B tracks, Y is the EMP, View arms and Menu pauses. In the arena the right stick looks around. In menus B goes back." class="body-text"/>
             </ui:VisualElement>
             <ui:VisualElement class="help-column">
                 <ui:Label text="THE RUN" class="section-title"/>
