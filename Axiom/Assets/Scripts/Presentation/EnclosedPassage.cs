@@ -79,6 +79,9 @@ namespace GeometricFlight.Presentation
         [SerializeField, Min(0.02f)] private float edgeThickness = 0.25f;
         [Tooltip("The rail's chapters, by their start. Empty builds one section from the shape above.")]
         [SerializeField] private Section[] sections = new Section[0];
+        [Tooltip("Rest windows: stretches of local Z (from, to) between lessons where both flanks, walls and bevels, turn "
+               + "to glass, whatever the section. Lethal like any wall. Needs the glass material.")]
+        [SerializeField] private Vector2[] restWindows = new Vector2[0];
         [Tooltip("Ribs per chunk: each chunk is its own mesh, culled when out of view.")]
         [SerializeField, Min(2)] private int chunkRibs = 20;
 
@@ -223,7 +226,8 @@ namespace GeometricFlight.Presentation
                     string label = shape.name + " " + (first / chunkRibs + 1);
                     surfaces.Add(Part("Walls " + label, BuildSurfaces(outline, chunk, shape, false, false), surfaceMaterial));
                     surfaces.Add(Part("Roof " + label, BuildSurfaces(outline, chunk, shape, true, false), surfaceMaterial));
-                    if (glassMaterial != null && (shape.glassCeiling || shape.glassLeftWall || shape.glassRightWall))
+                    if (glassMaterial != null && (shape.glassCeiling || shape.glassLeftWall || shape.glassRightWall
+                            || WindowOverlaps(chunk[0], chunk[chunk.Count - 1])))
                         panes.Add((Part("Glass " + label, BuildSurfaces(outline, chunk, shape, false, true), glassMaterial),
                             transform.TransformPoint(0f, 0f, chunk[0]).z));
                     ribs.Add(Part("Ribs " + label, BuildRibs(outline, path, chunk), ribMaterial));
@@ -305,11 +309,14 @@ namespace GeometricFlight.Presentation
                 bool isRoof = a.y > 0.01f && b.y > 0.01f;
                 bool ceiling = Mathf.Approximately(a.y, shape.height) && Mathf.Approximately(b.y, shape.height);
                 // A glass flank is its wall and the bevel above it, so the view out reaches up to the ceiling.
-                bool isGlass = ceiling && shape.glassCeiling || s <= 1 && shape.glassLeftWall
+                bool flank = s <= 1 || s >= outline.Length - 3;
+                bool sectionGlass = ceiling && shape.glassCeiling || s <= 1 && shape.glassLeftWall
                     || s >= outline.Length - 3 && shape.glassRightWall;
-                if (glass != isGlass || !glass && isRoof != roofOnly) continue;
+                if (!glass && isRoof != roofOnly) continue;
                 for (int r = 0; r < ribZ.Count - 1; r++)
                 {
+                    bool isGlass = sectionGlass || flank && glassMaterial != null && InWindow(ribZ[r], ribZ[r + 1]);
+                    if (isGlass != glass) continue;
                     if (ceiling && slot > 0f)
                     {
                         mesh.Quad(a, new Vector2(-slot * 0.5f, shape.height), ribZ[r], ribZ[r + 1]);
@@ -319,6 +326,20 @@ namespace GeometricFlight.Presentation
                 }
             }
             return mesh.ToMesh(roofOnly ? "Passage roof" : "Passage walls");
+        }
+
+        /// <summary>Whether the bay between two ribs lies in a rest window (by its middle).</summary>
+        private bool InWindow(float fromZ, float toZ)
+        {
+            float middle = (fromZ + toZ) * 0.5f;
+            foreach (Vector2 window in restWindows) if (middle >= window.x && middle < window.y) return true;
+            return false;
+        }
+
+        private bool WindowOverlaps(float fromZ, float toZ)
+        {
+            foreach (Vector2 window in restWindows) if (window.x < toZ && window.y > fromZ) return true;
+            return false;
         }
 
         private float Slot(Section shape) => Mathf.Min(ceilingSlot, Mathf.Max(0f, shape.width - 2f * shape.bevel) - 1f);

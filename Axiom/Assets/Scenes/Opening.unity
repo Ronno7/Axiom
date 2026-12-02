@@ -37809,7 +37809,7 @@ MonoBehaviour:
     glassLeftWall: 0
     glassRightWall: 0
   - name: Drum
-    fromZ: 3792
+    fromZ: 3864
     width: 96
     height: 56
     bevel: 26
@@ -37827,7 +37827,7 @@ MonoBehaviour:
     glassLeftWall: 0
     glassRightWall: 0
   - name: Crossing
-    fromZ: 4584
+    fromZ: 4512
     width: 72
     height: 34
     bevel: 10
@@ -37858,6 +37858,10 @@ MonoBehaviour:
     glassCeiling: 1
     glassLeftWall: 1
     glassRightWall: 0
+  restWindows:
+  - {x: 3720, y: 3864}
+  - {x: 4512, y: 4704}
+  - {x: 5064, y: 5280}
   chunkRibs: 20
   seamOffset: 12
   markerSpacing: 12

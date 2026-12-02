@@ -144,6 +144,39 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
+        public void ARestWindowGlazesBothFlanksOfItsBaysAndNotTheCeiling()
+        {
+            var go = new GameObject("Passage (test)") { hideFlags = HideFlags.DontSave };
+            var material = new Material(Shader.Find("Hidden/InternalErrorShader")) { hideFlags = HideFlags.DontSave };
+            try
+            {
+                go.SetActive(false);
+                var passage = go.AddComponent<EnclosedPassage>();
+                var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+                foreach (string field in new[] { "surfaceMaterial", "ribMaterial", "edgeMaterial", "markingMaterial", "glassMaterial" })
+                    typeof(EnclosedPassage).GetField(field, flags).SetValue(passage, material);
+                // Ribs every 24 m from -150: 90, 114 ... 186 bound four bays.
+                typeof(EnclosedPassage).GetField("restWindows", flags).SetValue(passage, new[] { new Vector2(90f, 186f) });
+                passage.Rebuild();
+
+                Mesh glass = go.transform.Find("Glass Passage 1").GetComponent<MeshFilter>().sharedMesh;
+                Assert.That(glass.bounds.min.z, Is.EqualTo(90f).Within(1e-3f));
+                Assert.That(glass.bounds.max.z, Is.EqualTo(186f).Within(1e-3f));
+                Assert.That(glass.bounds.min.x, Is.EqualTo(-32f).Within(1e-3f), "the left wall");
+                Assert.That(glass.bounds.max.x, Is.EqualTo(32f).Within(1e-3f), "the right wall");
+                Assert.That(glass.bounds.max.y, Is.EqualTo(34f).Within(1e-3f), "the bevels up to the ceiling");
+                foreach (Vector3 v in glass.vertices)
+                    Assert.That(Mathf.Abs(v.x), Is.GreaterThanOrEqualTo(22f - 1e-3f), "the ceiling stays solid");
+                Assert.That(go.transform.Find("Glass Passage 2"), Is.Null, "no glass outside the window");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(material);
+            }
+        }
+
+        [Test]
         public void ShadowLightFallsBackToStraightDownUnlessItPointsDownward()
         {
             Assert.That(GroundShadow.LightDirection(Vector3.up), Is.EqualTo(Vector3.down));

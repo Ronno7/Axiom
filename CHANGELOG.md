@@ -43,6 +43,8 @@
 - The rail's ribs close up before each slow weave.
 - Each target in the MASTER ARM lesson has its own lit bay in a wide nave.
 - The fast lesson runs through a ribbed drum whose irises are hexagon shutters set in its gates.
+- Fine dashes stream along the rail's walls and roof beside the jet, leaving the view ahead clear.
+- Between lessons, three short glass stretches open the rail onto the city outside.
 - A hit flashes the edge of the screen on the side the shot came from.
 
 ### Removed
