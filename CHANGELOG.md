@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Changed
+- The ribbon lesson's skim follows a lane of light dashes beside a long ribbon, flagged SKIM until you're on it.
+- The officials' five start lamps light through the final wave's warning and go out together as the fight begins.
 - Skimming a light ribbon surges the jet toward boost speed, the closer the stronger, and the speed line reads SURGE.
 - The HUD shows less: the system and controller lines only on the menu and pause, no words around the throttle and boost bars except a zone or PULL BACK, weapon rows only once issued, one counter at a time, and no radar label.
 - On the rail, slowing down lets the jet turn more sharply.
@@ -28,6 +30,7 @@
 
 ### Added
 - A light rumble ticks as each ring is scored.
+- The stadium has recessed hangars, a docked Recognizer and a moving foundry lift behind glass.
 - A hexagon gun sight, its wings level with the horizon, closes on a target when your shots will hit, with a click and a cockpit tick.
 - The arena has a radar under the jet, with height shown as stalks and ribbons as traces.
 - Enemies off screen get an edge mark with their distance, and V or R3 turns the camera to your target.
@@ -43,13 +46,13 @@
 - A stadium announcer calls your arrival, each cleared sector, the final round, a crash and the match won.
 - In the stadium, enemies rise out of the floor on lifts and only fire or fly once they reach their station.
 - The grid floor is black glass that mirrors the world, faintly looking down and almost fully at a low angle.
-- The rail's mouth opens into a vast hall of piers for the ring lesson.
+- The rail's mouth opens into a hall of tapered piers with recessed foot lamps, a coffered ceiling and a glazed flank.
 - The gaps lesson runs through a deep trench under a glass skylight, each lattice set in a gate.
 - Far off behind the title, two light jets dogfight, and break away out of view when you press PLAY.
-- The rail's last stretch has a glass flank and roof beside a drop, with the stadium ahead.
+- The rail's last stretch has a glass flank and roof beside a drop, with numbered stadium bays and a lit gate ahead.
 - The rail's ribs close up before each slow weave.
-- Each target in the MASTER ARM lesson has its own lit bay in a wide nave.
-- The fast lesson runs through a ribbed drum whose irises are hexagon shutters set in its gates.
+- An oversized gate opens into the MASTER ARM nave, where each target has a lit loading bay or a split overhead hatch.
+- In the fast lesson, the drum’s hexagonal shutters close inside heavy, vented bulkheads.
 - Fine dashes stream along the rail's walls and roof beside the jet, leaving the view ahead clear.
 - Between lessons, three short glass stretches open the rail onto the city outside.
 - A hit flashes the edge of the screen on the side the shot came from.
@@ -63,6 +66,8 @@
 - The two aim diamonds ahead of the ship, replaced by the sight.
 
 ### Fixed
+- A floor lift waits while you fly low over it, so nothing rises into your jet.
+- The ribbon duel's Program stays inside the stadium's walls.
 - After a crash on the rail, the targets ahead come back, and each still counts once.
 - The first LOCK target arrives ahead of you even when you skip the rings.
 - After a crash in a LOCK lesson, the target arrives about 500 m ahead instead of 900.

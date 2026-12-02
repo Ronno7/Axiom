@@ -124,3 +124,7 @@ __pycache__/
 /Axiom/ArtSource/Ships/PlayerLightJet/reviews/v16/*
 !/Axiom/ArtSource/Ships/PlayerLightJet/reviews/v16/export/
 /Axiom/ArtSource/Ships/PlayerLightJet/reviews/v16/export/*.blend
+
+# Architectural model sources stay local beside their generators.
+/Axiom/ArtSource/Rail/**/*.blend
+/Axiom/ArtSource/Stadium/**/*.blend
