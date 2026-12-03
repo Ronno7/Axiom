@@ -83,12 +83,12 @@ namespace GeometricFlight.UI
                     if (beyond) continue;
                     trace[n++] = c + Disc(p, rx, ry);
                 }
-                Color laid = ribbon.Jet == ship ? Cyan : ribbon.GetComponent<CourseRibbon>() != null ? Light : Orange; // yours, the course's, theirs
+                Color laid = ribbon.Jet == ship ? Cyan : ribbon.TryGetComponent(out CourseRibbon _) ? Light : Orange; // yours, the course's, theirs
                 if (n > 1) marks.Polyline(trace, n, Alpha(laid, 0.9f * contacts), 2f);
             }
             foreach (ShootableTarget target in ShootableTarget.Active)
             {
-                if (target.GetComponent<ProgramPilot>() != null) continue;
+                if (target.TryGetComponent(out ProgramPilot _)) continue;
                 Contact(marks, c, rx, ry, ship, target.transform.position, Alpha(Light, 0.85f * contacts), false, 1f, null, Vector3.zero);
             }
             foreach (ProgramPilot program in programs)
