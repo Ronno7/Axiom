@@ -15,6 +15,10 @@ namespace GeometricFlight.Core
     /// <item>The duel: one Program launches behind and follows you; it doesn't fire, lay a ribbon or steer round yours.
     /// Turn across its nose while laying and it flies into your ribbon. A gun kill sends another; the step lets you
     /// through after a minute regardless.</item>
+    /// <item>The missile: a Program launches well behind, without a gun, and locks on (the MISSILE warning, steady) then
+    /// fires (flashing). Hold the ribbon as it closes and the missile derezzes in it; a hard break close in beats it too.
+    /// A hit and it fires again. Once one is beaten it stops firing and hangs back: turn and shoot it down. The step
+    /// lets you through after its time regardless.</item>
     /// </list>
     /// <see cref="ArenaLessons"/> runs the steps and their cards; this owns what they place and when each is done.
     /// </summary>
@@ -22,6 +26,10 @@ namespace GeometricFlight.Core
     {
         private const float LaySeconds = 2.5f, SkimSeconds = 2.5f, WallMissedSeconds = 30f, DuelSeconds = 60f;
         private const float WallFrom = 60f, WallTo = 700f, WallBeside = 14f, ProgramBehind = 75f, ProgramGain = 6f;
+        /// <summary>The missile step: where its Program launches behind you, the gap it keeps, how long the step runs.</summary>
+        private const float LauncherBehind = 300f, LauncherKeep = 220f, MissileSeconds = 80f, RelaunchDelay = 3f;
+        /// <summary>How far inside the computer pilots' circle the missile step's Program must start, metres.</summary>
+        private const float LaunchInside = 120f;
         /// <summary>The lane: this far off the ribbon's face (a strong surge with room to spare), a dash this long every
         /// so many metres. A skim at least this close counts toward the step.</summary>
         private const float LaneOff = 5.5f, DashLength = 6f, DashEvery = 30f, DashWidth = 0.35f, CloseShare = 0.5f;
@@ -32,18 +40,29 @@ namespace GeometricFlight.Core
         private readonly Transform parent;
         private readonly ArenaBounds arena;
         private readonly Material laneMaterial;
+        private readonly GameObject programJet;
+        private readonly HomingMissile programMissile;
         private readonly System.Collections.Generic.List<Transform> lane = new System.Collections.Generic.List<Transform>();
         private ProgramBuilder programs;
         private ProgramPilot program;
         private GameObject wall;
         private float done, placedAt;
         private bool ribbonKill;
+        private ProgramMissiles launcher;
+        private HomingMissile tracked;
+        private bool missileBeaten;
+        private float relaunchAt = -1f;
 
-        public RibbonLesson(ShipFlight ship, Transform parent, Material laneMaterial = null)
+        /// <param name="programJet">The Program's jet model, or null for the stand-in.</param>
+        /// <param name="programMissile">The Program's missile, or null for the player's in Orange.</param>
+        public RibbonLesson(ShipFlight ship, Transform parent, Material laneMaterial = null, GameObject programJet = null,
+            HomingMissile programMissile = null)
         {
             this.ship = ship;
             this.parent = parent;
             this.laneMaterial = laneMaterial;
+            this.programJet = programJet;
+            this.programMissile = programMissile;
             gear = ship != null ? ship.GetComponent<PlayerRibbon>() : null;
             arena = UnityEngine.Object.FindAnyObjectByType<ArenaBounds>();
         }
@@ -69,6 +88,15 @@ namespace GeometricFlight.Core
 
         /// <summary>Said when a gun kill ends the duel instead of the ribbon.</summary>
         public event Action GunKill;
+        /// <summary>The missile step's Program fired.</summary>
+        public event Action MissileLaunched;
+        /// <summary>Its missile struck the jet.</summary>
+        public event Action MissileHit;
+        /// <summary>Its missile is beaten: true when a ribbon took it, false when it missed.</summary>
+        public event Action<bool> MissileBeaten;
+        /// <summary>The missile step's Program was destroyed before a missile was beaten, so another comes.</summary>
+        public event Action LauncherLost;
+
 
         public void Begin(ArenaLessons.Step step)
         {
@@ -86,7 +114,17 @@ namespace GeometricFlight.Core
                 case ArenaLessons.Step.RibbonDuel:
                     LaunchProgram();
                     break;
+                case ArenaLessons.Step.RibbonMissile:
+                    missileBeaten = false;
+                    LaunchLauncher();
+                    break;
             }
+        }
+
+        /// <summary>The ship is down: the missile step's Program stops locking (its retry launches a fresh one).</summary>
+        public void ShipDown()
+        {
+            if (launcher != null) launcher.Hold = true;
         }
 
         /// <summary>One frame of <paramref name="step"/>; true once it's done.</summary>
@@ -110,8 +148,44 @@ namespace GeometricFlight.Core
                         LaunchProgram();
                     }
                     return stepTime >= DuelSeconds;
+                case ArenaLessons.Step.RibbonMissile:
+                    return WatchMissile() || stepTime >= MissileSeconds;
             }
             return true;
+        }
+
+        /// <summary>Follows the missile step: each launch, how each missile ends, then the Program's fate. True when done.</summary>
+        private bool WatchMissile()
+        {
+            if (relaunchAt >= 0f)
+            {
+                if (Time.time >= relaunchAt) LaunchLauncher();
+                return false;
+            }
+            if (launcher == null) return true;
+            bool down = launcher.GetComponent<ShootableTarget>().IsDestroyed;
+            if (missileBeaten) return down;
+            HomingMissile flying = launcher.InFlight;
+            if (flying != null && tracked == null) MissileLaunched?.Invoke();
+            if (tracked != null && flying == null)
+            {
+                bool struckYou = tracked.Ended == MissileEnd.Struck && tracked.StruckWhat != null
+                    && tracked.StruckWhat.IsChildOf(ship.transform);
+                if (struckYou) MissileHit?.Invoke();
+                else
+                {
+                    missileBeaten = true;
+                    launcher.Hold = true; // one beaten is the lesson: now it's the target
+                    MissileBeaten?.Invoke(tracked.Ended == MissileEnd.Ribbon);
+                }
+            }
+            tracked = flying;
+            if (down && !missileBeaten)
+            {
+                LauncherLost?.Invoke();
+                relaunchAt = Time.time + RelaunchDelay; // a moment, then another
+            }
+            return false;
         }
 
         /// <summary>Takes away what the steps placed (a step ending, a retry, a skip).</summary>
@@ -119,8 +193,12 @@ namespace GeometricFlight.Core
         {
             if (wall != null) UnityEngine.Object.Destroy(wall);
             if (program != null) UnityEngine.Object.Destroy(program.gameObject);
+            if (launcher != null) UnityEngine.Object.Destroy(launcher.gameObject);
             wall = null;
             program = null;
+            launcher = null;
+            tracked = null;
+            relaunchAt = -1f;
             lane.Clear();
         }
 
@@ -163,7 +241,7 @@ namespace GeometricFlight.Core
         private void LaunchProgram()
         {
             if (program != null) UnityEngine.Object.Destroy(program.gameObject);
-            programs ??= new ProgramBuilder(arena.transform);
+            programs ??= new ProgramBuilder(arena.transform, programJet, programMissile);
             Flat(out Vector3 ahead, out Vector3 right);
             ribbonKill = false;
             Vector3 behind = ship.transform.position - ahead * ProgramBehind; // at your height, on your line
@@ -175,6 +253,42 @@ namespace GeometricFlight.Core
             program.KeepDistance = 6f; // it closes on your tail...
             program.AimBelow = 4.5f; // ...low, where your ribbon hangs...
             program.GetComponent<RibbonContact>().Radius = 3f; // ...and skimming over the glass counts as flying into it
+        }
+
+        /// <summary>The missile step's Program: well behind you on your line, no gun, missiles armed; it hangs back at lock
+        /// range rather than closing.</summary>
+        private void LaunchLauncher()
+        {
+            if (launcher != null) UnityEngine.Object.Destroy(launcher.gameObject);
+            programs ??= new ProgramBuilder(arena.transform, programJet, programMissile);
+            Flat(out Vector3 ahead, out Vector3 right);
+            tracked = null;
+            relaunchAt = -1f;
+            Vector3 start = LauncherStart(ship.transform.position, ahead, arena.PilotLimits);
+            ProgramPilot pilot = programs.Build(parent, ClearOfRibbons(start, right), Quaternion.LookRotation(ahead, Vector3.up),
+                ship.Tuning, arena.PilotLimits, ship.transform, Array.Empty<Post>(), Array.Empty<DrawFireTurret>(),
+                ship.CruiseSpeed + ProgramGain, false, guns: false, missiles: true);
+            pilot.KeepDistance = LauncherKeep;
+            launcher = pilot.GetComponent<ProgramMissiles>();
+            if (launcher == null) UnityEngine.Object.Destroy(pilot.gameObject); // no missile to fire: the step lets you through
+        }
+
+        /// <summary>Where the missile step's Program starts: <see cref="LauncherBehind"/> behind the jet, or failing that
+        /// behind to one side or beside it, whichever first lies well inside the computer pilots' circle (never in a wall
+        /// or out over the city).</summary>
+        public static Vector3 LauncherStart(Vector3 jet, Vector3 ahead, ArenaLimits pilots)
+        {
+            float[] bearings = { 180f, 135f, -135f, 90f, -90f };
+            foreach (float bearing in bearings)
+            {
+                Vector3 point = jet + Quaternion.AngleAxis(bearing, Vector3.up) * ahead * LauncherBehind;
+                Vector3 fromCentre = point - pilots.Center;
+                fromCentre.y = 0f;
+                if (fromCentre.magnitude <= pilots.Radius - LaunchInside) return point;
+            }
+            Vector3 home = pilots.Center;
+            home.y = jet.y;
+            return home; // the jet is out at the wall: the middle of the floor, ahead of it
         }
 
         /// <summary>The launch point, or the nearest spot beside or above it that no ribbon fills. A ribbon still standing

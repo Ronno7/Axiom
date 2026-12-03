@@ -33,6 +33,8 @@ namespace GeometricFlight.Combat
         private int nextMuzzle;
 
         public MissileLockState State { get; private set; }
+        /// <summary>The missile it fires, which Programs fire too.</summary>
+        public HomingMissile MissilePrefab => missilePrefab;
         public int MissilesFired { get; private set; }
         public bool CloseTargetInCone { get; private set; }
         public float MinimumRange => minimumRange;
@@ -120,7 +122,7 @@ namespace GeometricFlight.Combat
             {
                 if (missile.gameObject.activeSelf) continue;
                 Transform muzzle = gun.Muzzles[nextMuzzle++ % gun.Muzzles.Length];
-                missile.Launch(muzzle.position, transform.forward, target, missileSpeed, turnRate,
+                missile.Launch(muzzle.position, transform.forward, target.transform, missileSpeed, turnRate,
                     lifetime, damage, gun.HitLayers);
                 MissilesFired++;
                 return;

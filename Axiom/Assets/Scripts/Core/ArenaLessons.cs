@@ -33,7 +33,7 @@ namespace GeometricFlight.Core
     [DisallowMultipleComponent]
     public sealed class ArenaLessons : MonoBehaviour
     {
-        public enum Step { Waiting, FreeFlight, LockSingle, LockPair, EmpGroup, RibbonLay, RibbonSkim, RibbonDuel, Breather, Encounter, Ending, Done }
+        public enum Step { Waiting, FreeFlight, LockSingle, LockPair, EmpGroup, RibbonLay, RibbonSkim, RibbonDuel, RibbonMissile, Breather, Encounter, Ending, Done }
 
         [SerializeField] private LockOnWeapon missiles;
         [SerializeField] private OpeningEntry entry;
@@ -72,6 +72,11 @@ namespace GeometricFlight.Core
         [SerializeField] private GuidanceDisplay guidance;
         [Tooltip("The ribbon lesson's skim lane: a light line material for its dashes.")]
         [SerializeField] private Material skimLaneMaterial;
+        [Tooltip("The Programs' jet: a visual only (+Z forward, wing tips near (±2, 0, −1.4), no colliders). Empty: the "
+                 + "Orange stand-in delta.")]
+        [SerializeField] private GameObject programJet;
+        [Tooltip("The Programs' missile (a HomingMissile prefab in its own materials). Empty: the player's, in Orange.")]
+        [SerializeField] private HomingMissile programMissile;
         [Tooltip("Lights the next ring of the arc.")]
         [SerializeField] private RingPassFlash rings;
         [Tooltip("Where the LOCK and EMP steps can arrive, spread around the arena clear of its towers.")]
@@ -125,8 +130,16 @@ namespace GeometricFlight.Core
             levelUi = guidance != null ? guidance.GetComponent<LevelUi>() : null;
             foreach (ArenaEncounter wave in new[] { lockSingleWave, lockPairWave, empGroup, encounter })
                 if (wave != null) arenaTotal += wave.SpawnCount;
-            ribbon = new RibbonLesson(ship, transform, skimLaneMaterial);
+            ribbon = new RibbonLesson(ship, transform, skimLaneMaterial, programJet, programMissile);
             ribbon.GunKill += () => Say("USE YOUR RIBBON", 2.5f);
+            ribbon.MissileLaunched += () => Card("MISSILE · HOLD {ribbon}", emphasis: true);
+            ribbon.MissileHit += () => Say("HOLD {ribbon} AS IT CLOSES", 3f);
+            ribbon.MissileBeaten += byRibbon =>
+            {
+                Say(byRibbon ? "MISSILE DEREZZED" : "MISSILE LOST", 2.5f);
+                Card("SHOOT IT DOWN · TURN AND HOLD {lock}");
+            };
+            ribbon.LauncherLost += () => Say("LET IT FIRE", 2.5f);
         }
 
         private void OnDestroy() => ribbon?.Dispose();
@@ -134,7 +147,7 @@ namespace GeometricFlight.Core
         private static bool IsWaveStep(Step step) =>
             step == Step.LockSingle || step == Step.LockPair || step == Step.EmpGroup || step == Step.Encounter;
 
-        private static bool IsRibbonStep(Step step) => step >= Step.RibbonLay && step <= Step.RibbonDuel;
+        private static bool IsRibbonStep(Step step) => step >= Step.RibbonLay && step <= Step.RibbonMissile;
 
         private void Update()
         {
@@ -163,6 +176,7 @@ namespace GeometricFlight.Core
                 case Step.RibbonLay:
                 case Step.RibbonSkim:
                 case Step.RibbonDuel:
+                case Step.RibbonMissile:
                     if (Current == Step.RibbonSkim)
                     {
                         // The flag leads onto the lane, then stays out of the way while the jet skims along it.
@@ -213,6 +227,7 @@ namespace GeometricFlight.Core
         public void ShipDestroyed()
         {
             CurrentWave?.Defeat();
+            ribbon?.ShipDown();
         }
 
         /// <summary>Starts the current step again from its beginning (a retry after the ship was rebuilt).</summary>
@@ -294,6 +309,10 @@ namespace GeometricFlight.Core
                 case Step.RibbonDuel:
                     ribbon.Begin(step);
                     Card("PROGRAM ON YOUR TAIL · HOLD {ribbon} AND TURN");
+                    break;
+                case Step.RibbonMissile:
+                    ribbon.Begin(step);
+                    Card("MISSILE LOCK · READY {ribbon}");
                     break;
                 case Step.Ending:
                     Say("TRAINING COMPLETE", endingSeconds);

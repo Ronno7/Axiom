@@ -1,4 +1,4 @@
-using GeometricFlight.Core;
+using GeometricFlight.Combat;
 using GeometricFlight.Input;
 using GeometricFlight.UI;
 using NUnit.Framework;
@@ -6,37 +6,53 @@ using UnityEngine;
 
 namespace GeometricFlight.Tests
 {
-    /// <summary>The panel's lights: throttle bar 1-8, LINK SLOW FAST PROX EMP 9-13, shield 14-16.</summary>
+    /// <summary>The panel's lights: throttle bar 1-8, ARM LOCK MISSILE PROX EMP 9-13, shield 14-16.</summary>
     public sealed class CockpitLightsTests
     {
         [Test]
         public void AtCruiseTheMarkerSitsBesideTheKnobAndTheShieldIsFull()
         {
-            Assert.That(CockpitLights.Frame(0.5f, null, Vector2.zero, false, false, 3, 3), Is.EqualTo("....L...C....CCC"));
+            Assert.That(CockpitLights.Frame(0.5f, null, false, false, false, false, false, 3, 3), Is.EqualTo("....L........CCC"));
         }
 
         [Test]
-        public void ASlowZoneLightsItsBandAndSlow()
+        public void AThrottleZoneLightsItsBandOnTheBar()
         {
             // The band covers the bottom quarter of the bar: lights 1 and 2, as the LCD's bar draws it.
-            Assert.That(CockpitLights.Frame(0.1f, ThrottleZone.Kind.Slow, new Vector2(0f, 0.25f), false, false, 3, 3),
-                Is.EqualTo("LC......CC...CCC"));
-            Assert.That(CockpitLights.Frame(0.9f, ThrottleZone.Kind.Fast, new Vector2(0.75f, 1f), false, false, 3, 3),
-                Is.EqualTo("......CLC.C..CCC"));
+            Assert.That(CockpitLights.Frame(0.1f, new Vector2(0f, 0.25f), false, false, false, false, false, 3, 3),
+                Is.EqualTo("LC...........CCC"));
+            Assert.That(CockpitLights.Frame(0.9f, new Vector2(0.75f, 1f), false, false, false, false, false, 3, 3),
+                Is.EqualTo("......CL.....CCC"));
+        }
+
+        [Test]
+        public void ArmAndLockAreCyanAndTheMissileWarningEmber()
+        {
+            Assert.That(CockpitLights.Frame(0f, null, true, true, true, false, false, 3, 3), Is.EqualTo("L.......CCE..CCC"));
+        }
+
+        [Test]
+        public void AMissileLockHoldsTheLightAndAMissileFlashesIt()
+        {
+            Assert.That(CockpitLights.MissileLit(MissileThreat.None, 0.05f), Is.False);
+            Assert.That(CockpitLights.MissileLit(MissileThreat.Locked, 0.05f), Is.True);
+            Assert.That(CockpitLights.MissileLit(MissileThreat.Locked, 0.15f), Is.True, "steady");
+            Assert.That(CockpitLights.MissileLit(MissileThreat.Launched, 0.05f), Is.True);
+            Assert.That(CockpitLights.MissileLit(MissileThreat.Launched, 0.15f), Is.False, "flashing");
         }
 
         [Test]
         public void DangerIsEmberAndTheLastShieldCellToo()
         {
-            Assert.That(CockpitLights.Frame(1f, null, Vector2.zero, true, true, 1, 3), Is.EqualTo(".......LC..ECE.."));
+            Assert.That(CockpitLights.Frame(1f, null, false, false, false, true, true, 1, 3), Is.EqualTo(".......L...ECE.."));
         }
 
         [Test]
         public void TheShieldShowsAtMostItsThreeLights()
         {
-            Assert.That(CockpitLights.Frame(0f, null, Vector2.zero, false, false, 4, 5).Substring(CockpitLights.Shield),
+            Assert.That(CockpitLights.Frame(0f, null, false, false, false, false, false, 4, 5).Substring(CockpitLights.Shield),
                 Is.EqualTo("CCC"));
-            Assert.That(CockpitLights.Frame(0f, null, Vector2.zero, false, false, 0, 3).Substring(CockpitLights.Shield),
+            Assert.That(CockpitLights.Frame(0f, null, false, false, false, false, false, 0, 3).Substring(CockpitLights.Shield),
                 Is.EqualTo("..."));
         }
 

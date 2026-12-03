@@ -5,6 +5,7 @@ using GeometricFlight.Combat;
 using GeometricFlight.Core;
 using GeometricFlight.Input;
 using GeometricFlight.Presentation;
+using GeometricFlight.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -25,6 +26,8 @@ namespace GeometricFlight.Tests
 
         /// <summary>Just short of the rail's end, where the ship is released into the arena.</summary>
         private const float NearTheRailEnd = 5900f;
+        /// <summary>Inside the stadium, with over a kilometre of open floor ahead.</summary>
+        private const float OpenFloor = 6700f;
         private const string WaveArrivalTone = "BZ,440,180", WaveClearedTone = "BZ,1320,220";
         private const string ArmedTone = "BZ,880,160", RefusedTone = "BZ,247,70";
 
@@ -532,6 +535,101 @@ namespace GeometricFlight.Tests
             yield return EmpLesson();
             yield return BreatherAndFinalWave();
             yield return Results();
+        }
+
+        /// <summary>The missile lesson: a Program behind locks on (MISSILE steady on the panel and the HUD), then fires.
+        /// A missile that meets no ribbon strikes, and the Program fires again; the next, met by a held ribbon, derezzes in
+        /// it. Its Program is then the target, and shooting it down ends the step.</summary>
+        [UnityTest]
+        public IEnumerator AHeldRibbonDerezzesAProgramsMissile()
+        {
+            yield return ToTheMissileLesson();
+            Transform jet = game.Flight.transform;
+            yield return game.Until("a Program's lock", () => ProgramMissiles.Threat(jet) == MissileThreat.Locked, 8f);
+            yield return game.Wait(0.2f);
+            Assert.That(game.HudShows("hud-missile"), "the HUD warns of the lock");
+            Assert.That(PanelLights()[CockpitLights.Missile], Is.EqualTo('E'), "the panel's MISSILE light holds");
+            yield return game.Capture("missile-lock");
+
+            ProgramMissiles launcher = Object.FindAnyObjectByType<ProgramMissiles>();
+            int shield = game.Shield.State.Current;
+            yield return game.Until("its missile", () => launcher.InFlight != null, 6f);
+            HomingMissile first = launcher.InFlight;
+            yield return game.Until("the MISSILE card", () => game.Header.Contains("MISSILE"), 3f); // after any announcement
+            yield return game.Capture("missile-launch");
+            yield return game.Until("the first missile to end", () => !first.gameObject.activeSelf, 12f);
+            Assert.That(first.Ended, Is.EqualTo(MissileEnd.Struck), "no ribbon: it strikes");
+            Assert.That(game.Shield.State.Current, Is.EqualTo(shield - 1), "one cell");
+            Assert.That(game.Lessons.Current, Is.EqualTo(ArenaLessons.Step.RibbonMissile), "and it fires again");
+
+            game.Cockpit.SetRibbon(true);
+            yield return game.Until("the next missile", () => launcher.InFlight != null, 14f);
+            HomingMissile second = launcher.InFlight;
+            shield = game.Shield.State.Current;
+            Vector3 meeting = Vector3.zero;
+            yield return game.Until("it to near the ribbon", () => !second.gameObject.activeSelf
+                || Ribbon.All.Any(r => r.Nearest(second.transform.position, null, out meeting) < 30f), 10f);
+            if (second.gameObject.activeSelf)
+            {
+                Vector3 across = Vector3.Cross(second.transform.forward, Vector3.up).normalized;
+                yield return game.CaptureView("missile-closing", second.transform.position + across * 25f + Vector3.up * 6f,
+                    Vector3.Lerp(second.transform.position, meeting, 0.5f));
+            }
+            yield return game.Until("the second missile to end", () => !second.gameObject.activeSelf, 12f);
+            game.Cockpit.SetRibbon(false);
+            Assert.That(second.Ended, Is.EqualTo(MissileEnd.Ribbon), "a held ribbon takes it");
+            Assert.That(game.Shield.State.Current, Is.EqualTo(shield), "unharmed");
+            yield return game.Until("its Program to be the target", () => game.Header.Contains("SHOOT IT DOWN"), 4f);
+            yield return game.Capture("missile-derezzed");
+
+            launcher.GetComponent<ShootableTarget>().ApplyHit(999);
+            yield return game.Until("the breather", () => game.Lessons.Current == ArenaLessons.Step.Breather, 3f);
+        }
+
+        /// <summary>A first-timer who runs out of shield in the missile lesson: the jet is rebuilt in the same step, the
+        /// old Program and its missile are gone, and a fresh Program locks on again.</summary>
+        [UnityTest]
+        public IEnumerator ALostShipStartsTheMissileLessonOver()
+        {
+            yield return ToTheMissileLesson();
+            Transform jet = game.Flight.transform;
+            yield return game.Until("its missile", () => Object.FindAnyObjectByType<ProgramMissiles>()?.InFlight != null, 14f);
+            ProgramMissiles first = Object.FindAnyObjectByType<ProgramMissiles>();
+            HomingMissile missile = first.InFlight;
+
+            game.Shield.Destroy();
+            Assert.That(game.Course.Rebuilding, "a lethal hit starts a rebuild");
+            yield return game.Rebuilt();
+            yield return game.Wait(0.2f);
+            Assert.That(game.Lessons.Current, Is.EqualTo(ArenaLessons.Step.RibbonMissile), "the step is kept");
+            Assert.That(first == null, "the old Program is gone");
+            Assert.That(missile == null || !missile.gameObject.activeInHierarchy, "and its missile with it");
+            Assert.That(game.Shield.State.Current, Is.EqualTo(game.Shield.State.Max), "the shield is full again");
+            yield return game.Until("a fresh Program's lock", () => ProgramMissiles.Threat(jet) == MissileThreat.Locked, 10f);
+            Assert.That(game.HudShows("hud-missile"), "the HUD warns of the lock again");
+        }
+
+        /// <summary>Through the rail to the arena, then skipped to the missile lesson with a long straight run ahead.</summary>
+        private IEnumerator ToTheMissileLesson()
+        {
+            yield return game.ReachControl();
+            game.Cockpit.SetArmed(true);
+            yield return game.Wait(0.3f);
+            game.Jump(NearTheRailEnd);
+            yield return game.Until("the rail to release the ship", () => game.Lessons.Current == ArenaLessons.Step.FreeFlight, 10f);
+            while (game.Lessons.Current < ArenaLessons.Step.RibbonDuel) game.Lessons.SkipStep();
+            game.Flight.Respawn(new Vector3(0f, 60f, OpenFloor)); // a long straight run toward the far wall
+            yield return game.Wait(0.2f);
+            game.Lessons.SkipStep();
+            Assert.That(game.Lessons.Current, Is.EqualTo(ArenaLessons.Step.RibbonMissile));
+        }
+
+        /// <summary>The sixteen colour codes the panel was last sent.</summary>
+        private string PanelLights()
+        {
+            string line = game.Cockpit.SentLines().LastOrDefault(l => l.StartsWith("LI,"));
+            Assert.That(line, Is.Not.Null, "the panel was sent its lights");
+            return line.Substring(3, ControllerProtocol.PanelLights);
         }
 
         private IEnumerator FreeFlight()

@@ -66,6 +66,13 @@ namespace GeometricFlight.Combat
                     shot.gameObject.SetActive(false);
                     ShotsCleared++;
                 }
+            for (int i = HomingMissile.Active.Count - 1; i >= 0; i--)
+            {
+                HomingMissile missile = HomingMissile.Active[i];
+                if (!missile.Hostile || (missile.transform.position - Origin).sqrMagnitude > squared) continue;
+                missile.Clear();
+                ShotsCleared++;
+            }
             if (age >= compressionTime + expansionTime) Pulsing = false;
         }
 

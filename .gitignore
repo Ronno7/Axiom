@@ -128,3 +128,4 @@ __pycache__/
 # Architectural model sources stay local beside their generators.
 /Axiom/ArtSource/Rail/**/*.blend
 /Axiom/ArtSource/Stadium/**/*.blend
+/Axiom/ArtSource/Enemies/**/*.blend

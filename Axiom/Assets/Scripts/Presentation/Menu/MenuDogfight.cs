@@ -5,8 +5,8 @@ namespace GeometricFlight.Presentation
 {
     /// <summary>
     /// Far off behind the title's constructs, two light jets dogfight: a Cyan jet on a looping course, surging and easing
-    /// and now and then rolling away, and an Orange Program on its tail, both trailing light, the Program loosing short
-    /// bursts. The world going on without the player, kept small and far off in the haze, in the palette's two colours,
+    /// and now and then rolling away, and an Orange Program on its tail (its outline, or its model if one is given), both
+    /// trailing light, the Program loosing short bursts. The world going on without the player, kept small and far off in the haze, in the palette's two colours,
     /// so it never competes with the menu. When the entry starts they break off and climb out of the frame. It
     /// lives under the menu backdrop, so it glides with the constructs and goes with them.
     /// </summary>
@@ -16,6 +16,9 @@ namespace GeometricFlight.Presentation
         [Tooltip("The palette's light-line materials, Cyan for the jet and Orange for the Program, as the constructs use "
                + "them: re-tinted dimmer, at this distance and through the haze, orange reads red and cyan blue.")]
         [SerializeField] private Material leaderMaterial, chaserMaterial;
+        [Tooltip("Optional: the Program's jet model (+Z forward), flown in place of its light outline and scaled to the "
+               + "outline's length. Its trail and shots stay as they are. Empty: the outline.")]
+        [SerializeField] private GameObject chaserModel;
         [Tooltip("Half the course's extent on each axis, metres, round this object.")]
         [SerializeField] private Vector3 reach = new Vector3(170f, 45f, 110f);
         [Tooltip("Seconds for one loop of the course.")]
@@ -51,10 +54,10 @@ namespace GeometricFlight.Presentation
                 new Vector3(0f, 0f, l), new Vector3(s * 0.3f, 0f, 0f), new Vector3(s, 0f, -l * 0.7f), new Vector3(s * 0.8f, 0f, -l),
                 new Vector3(0f, 0f, -l * 0.6f), new Vector3(-s * 0.8f, 0f, -l), new Vector3(-s, 0f, -l * 0.7f),
                 new Vector3(-s * 0.3f, 0f, 0f) });
-            // A Program's jet: a sharper arrow.
+            // A Program's jet: a sharper arrow, or its model at the arrow's length.
             chaser = Jet("Program jet", chaserMaterial, new[] {
                 new Vector3(0f, 0f, l * 1.2f), new Vector3(s * 0.7f, 0f, -l), new Vector3(0f, 0f, -l * 0.4f),
-                new Vector3(-s * 0.7f, 0f, -l) });
+                new Vector3(-s * 0.7f, 0f, -l) }, chaserModel);
             shots = new LineRenderer[burstShots];
             shotAt = new float[burstShots];
             for (int i = 0; i < burstShots; i++)
@@ -152,14 +155,19 @@ namespace GeometricFlight.Presentation
             shots[i].SetPosition(1, from + chaser.forward * 10f);
         }
 
-        /// <summary>A jet drawn in light: its outline, closed, and a trail that tapers away.</summary>
-        private Transform Jet(string jetName, Material material, Vector3[] outlinePoints)
+        /// <summary>A jet drawn in light: its outline, closed, or a model as long as the outline; and a trail that tapers
+        /// away.</summary>
+        private Transform Jet(string jetName, Material material, Vector3[] outlinePoints, GameObject model = null)
         {
             var jet = new GameObject(jetName).transform;
             jet.SetParent(transform, false);
-            LineRenderer outline = Line("Outline", jet, material, outlinePoints.Length, lineWidth * 0.6f, true);
-            outline.useWorldSpace = false;
-            outline.SetPositions(outlinePoints);
+            if (model != null) Model(jet, model, Length(outlinePoints));
+            else
+            {
+                LineRenderer outline = Line("Outline", jet, material, outlinePoints.Length, lineWidth * 0.6f, true);
+                outline.useWorldSpace = false;
+                outline.SetPositions(outlinePoints);
+            }
             var trail = jet.gameObject.AddComponent<TrailRenderer>();
             trail.sharedMaterial = material;
             trail.time = trailSeconds;
@@ -168,6 +176,31 @@ namespace GeometricFlight.Presentation
             trail.minVertexDistance = 2f;
             trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return jet;
+        }
+
+        /// <summary>Nose to tail along Z.</summary>
+        private static float Length(Vector3[] points)
+        {
+            float min = float.PositiveInfinity, max = float.NegativeInfinity;
+            foreach (Vector3 p in points) { min = Mathf.Min(min, p.z); max = Mathf.Max(max, p.z); }
+            return max - min;
+        }
+
+        /// <summary>The model under <paramref name="jet"/>, scaled so it runs <paramref name="length"/> nose to tail.</summary>
+        private static void Model(Transform jet, GameObject model, float length)
+        {
+            // At the origin, unturned, so its bounds measure the model itself.
+            GameObject copy = Instantiate(model, Vector3.zero, Quaternion.identity);
+            copy.name = "Model";
+            Bounds bounds = default;
+            bool any = false;
+            foreach (Renderer part in copy.GetComponentsInChildren<Renderer>())
+            {
+                if (any) bounds.Encapsulate(part.bounds);
+                else { bounds = part.bounds; any = true; }
+            }
+            copy.transform.SetParent(jet, false);
+            if (any && bounds.size.z > 1e-3f) copy.transform.localScale = Vector3.one * (length / bounds.size.z);
         }
 
         private static LineRenderer Line(string lineName, Transform parent, Material material, int points, float width,

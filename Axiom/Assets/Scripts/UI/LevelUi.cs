@@ -23,7 +23,7 @@ namespace GeometricFlight.UI
         [SerializeField, Min(0f)] private float completedResultsDelay = 0.6f;
 
         private VisualElement screen, hud, shieldRow;
-        private Label timeLabel, targetsLabel, ringsLabel, controllerStatus, pauseNotice, proximityLabel, shieldNote;
+        private Label timeLabel, targetsLabel, ringsLabel, controllerStatus, pauseNotice, proximityLabel, missileLabel, shieldNote;
         private ThrottleInstrument throttle;
         private RunMenus menus;
         private CockpitDisplay cockpit;
@@ -165,6 +165,7 @@ namespace GeometricFlight.UI
             ringsBuild = new InstrumentBuild(ringsLabel, true);
             controllerTag = new InstrumentBuild(controllerStatus, true);
             proximityLabel = root.Q<Label>("hud-proximity");
+            missileLabel = root.Q<Label>("hud-missile");
             pauseNotice = root.Q<Label>("pause-notice");
 
             throttle = new ThrottleInstrument(root, flight);
@@ -265,6 +266,7 @@ namespace GeometricFlight.UI
             throttle.Tick();
             UpdateControllerStatus();
             UpdateProximity();
+            UpdateMissileWarning();
             if (CockpitEnabled)
             {
                 cockpit.Show(throttle.Zone, throttle.Band, throttle.Guidance, proximity, UiScreens.FocusedLabel(screen),
@@ -302,6 +304,16 @@ namespace GeometricFlight.UI
                 pauseNotice.text = controller.Connected
                     ? "Controller reconnected. Resume when ready."
                     : "Controller disconnected. Reconnect it, or resume with the keyboard.";
+        }
+
+        /// <summary>MISSILE while a Program holds a lock on the ship, flashing while its missile homes on it: the panel's
+        /// MISSILE light, on screen.</summary>
+        private void UpdateMissileWarning()
+        {
+            MissileThreat threat = flow.State == RunState.Playing ? ProgramMissiles.Threat(flight.transform) : MissileThreat.None;
+            missileLabel.style.display = threat != MissileThreat.None ? DisplayStyle.Flex : DisplayStyle.None;
+            missileLabel.EnableInClassList("hud-missile--flash",
+                threat == MissileThreat.Launched && CockpitLights.MissileLit(threat, Time.unscaledTime));
         }
 
         /// <summary>Parking-sensor beeps (ProximityAlarm) with a matching on-screen tag that pulses in time.</summary>

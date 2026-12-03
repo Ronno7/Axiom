@@ -122,6 +122,8 @@ namespace GeometricFlight.Combat
         public event Action<Collider> Touched;
 
         public ArenaFlightState State => state;
+        /// <summary>The jet it hunts.</summary>
+        public Transform Quarry => target;
         public Vector3 Velocity => state.Forward * state.Speed;
         /// <summary>The detent's pitch rate, degrees per second: the fastest it can turn.</summary>
         public float LoopRate => tuning != null ? tuning.loopRate : 0f;

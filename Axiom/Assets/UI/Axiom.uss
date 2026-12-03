@@ -568,6 +568,29 @@
     text-shadow: 0 0 0 var(--axiom-transparent);
 }
 
+/* Missile warning, in the open band above the sight (the radar holds the bottom centre in arenas). Ember: steady while
+   a Program holds a lock on you, flashing while its missile homes on you, in step with the panel's MISSILE light. */
+.hud-missile {
+    display: none;
+    position: absolute;
+    top: 26%;
+    left: 50%;
+    translate: -50% 0;
+    padding: 4px 14px;
+}
+
+.screen .hud-missile {
+    font-size: 26px;
+    letter-spacing: 8px;
+    color: var(--axiom-ember);
+}
+
+.screen .hud-missile--flash {
+    color: var(--axiom-void);
+    background-color: var(--axiom-ember);
+    text-shadow: 0 0 0 var(--axiom-transparent);
+}
+
 .screen .pause-notice {
     border-left-width: 4px;
     border-color: var(--axiom-cyan);

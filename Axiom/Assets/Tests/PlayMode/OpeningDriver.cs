@@ -34,6 +34,7 @@ namespace GeometricFlight.Tests
         private static readonly FieldInfo Checkpoints = typeof(TutorialCourse).GetField("checkpoints", Private);
 
         private readonly string captureFolder;
+        private bool acquireCaptured;
         private Action restoreSettings;
         private Keyboard keyboard;
         private Gamepad pad;
@@ -253,6 +254,28 @@ namespace GeometricFlight.Tests
 
         /// <summary>Stick centred, throttle a sixth above cruise (as the sonar's 200 mm was), with the given buttons
         /// held.</summary>
+        /// <summary>A picture from a second camera, without the HUD: from <paramref name="from"/> looking at
+        /// <paramref name="at"/>, for what the chase camera faces away from.</summary>
+        public IEnumerator CaptureView(string name, Vector3 from, Vector3 at)
+        {
+            var target = new RenderTexture(1920, 1080, 24);
+            var view = new GameObject("Test view").AddComponent<Camera>();
+            view.CopyFrom(Camera.main);
+            view.targetTexture = target;
+            view.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at - from));
+            yield return new WaitForEndOfFrame();
+            RenderTexture.active = target;
+            var picture = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+            picture.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
+            RenderTexture.active = null;
+            Directory.CreateDirectory(captureFolder);
+            File.WriteAllBytes(Path.Combine(captureFolder, name + ".png"), picture.EncodeToPNG());
+            UnityEngine.Object.Destroy(picture);
+            UnityEngine.Object.Destroy(view.gameObject);
+            target.Release();
+            UnityEngine.Object.Destroy(target);
+        }
+
         public void Hands(bool fire = false, bool menuButton = false) => Cockpit.Set(512, 512, 597, fire, menuButton);
 
         public void SetKey(Key? key)
@@ -364,6 +387,12 @@ namespace GeometricFlight.Tests
                     holding = true;
                     heldAt = Time.time;
                     Cockpit.SetLock(true);
+                }
+                if (holding && !acquireCaptured && Missiles.State.Progress > 0.15f && Missiles.State.Progress < 0.5f)
+                {
+                    acquireCaptured = true; // the acquire label at low progress, where it once faded out
+                    Directory.CreateDirectory(captureFolder);
+                    ScreenCapture.CaptureScreenshot(Path.Combine(captureFolder, "lock-acquiring.png"));
                 }
                 if (!holding || Missiles.State.Locks.Count < alive.Length || Time.time - heldAt <= 1f) return false;
                 Cockpit.SetLock(false);
