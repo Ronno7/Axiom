@@ -11,6 +11,7 @@ along the sloped top, z up from the top surface. Change the numbers below and re
 Every flat part (panel, body, posts, knob, light boxes) is one outline, used both for its laser cut file in
 cut/ (DXF, inches, one part per file, quantities in cut/parts.csv) and for the model.
 """
+import json
 import math
 import sys
 from pathlib import Path
@@ -59,8 +60,8 @@ RIBBON = (ARM[0], 119.0)       # 30 mm: lays a light ribbon (not in the game yet
 LCD = (CENTRE, LCD_Y)
 LCD_WINDOW = (69.0, 24.0)      # inside the 1602's 71.3 x 26.3 frame, outside its 64.5 x 16.4 display
 SHIELD_YS, SHIELD_XS = LCD_Y, [CENTRE + 48.0 + 13.0 * i for i in range(3)]
-ANNUNCIATORS = [("LINK", CENTRE - 50.0, (0.1, 1.0, 0.25), True), ("SLOW", CENTRE - 25.0, (0.15, 0.45, 1.0), True),
-                ("FAST", CENTRE, (1.0, 0.55, 0.05), False), ("PROX", CENTRE + 25.0, (1.0, 0.08, 0.05), False),
+ANNUNCIATORS = [("ARM", CENTRE - 50.0, (0.44, 0.76, 0.87), True), ("LOCK", CENTRE - 25.0, (0.44, 0.76, 0.87), True),
+                ("MISSILE", CENTRE, (1.0, 0.25, 0.05), True), ("PROX", CENTRE + 25.0, (1.0, 0.08, 0.05), False),
                 ("EMP", CENTRE + 50.0, (1.0, 0.75, 0.05), True)]   # EMP lit = still available this round
 NAME = "axiom_cockpit"
 
@@ -120,6 +121,9 @@ UNO_HOLES = [(13.97, 2.54), (15.24, 50.80), (66.04, 7.62), (66.04, 35.56)]
 LB_X0, LB_LEN, LB_LAYERS, PAPER = CENTRE - 67.0, 134.0, 3, 0.2
 LB_FRONT, LB_BACK, LB_FLOOR_BACK = 9.5, 8.25, 7.5     # from the windows' centre line to each edge
 LB_WINDOW = (22.0, 10.0)
+# The legend words, mm: bold condensed caps (the DIN letter, like a real panel's), so MISSILE (the widest) is 17.5 mm
+# of a window's 22 and 4.9 mm tall of its 10.
+LEGEND_SIZE = 6.9
 
 # Openings come from the makers' drawings and listings: the stick's hole and screw pattern (JH-D400X-R4
 # drawing), the EMP dome's 23.5 mm thread (checked on the part) in a 24 mm hole, MASTER ARM's 12.2 mm, the 30 mm
@@ -460,7 +464,7 @@ for dx in (-37.5, 37.5):
         cut_cyl(LCD[0] + dx, LCD[1] + dy, 1.6)
 for _, x, _, _ in ANNUNCIATORS:
     cut_box(x, ANN_Y, 22.0, 10.0)
-# Five screws into the posts. No back-middle one: it would sit ~1 mm from the FAST window.
+# Five screws into the posts. No back-middle one: it would sit ~1 mm from the MISSILE window.
 for cx, cy in PANEL_SCREWS:
     cut_cyl(cx, cy, 1.6)
 
@@ -658,10 +662,21 @@ def write_panel_files():
     # cut along the outline (the light box stack's size) and lay it face up between the panel and the stack.
     h = LB_FRONT + LB_BACK
     page_w = LB_LEN + 41                   # wide enough for the note beside the scale bar
-    words = "\n".join(
-        f'<text x="{x - LB_X0 + 10:.2f}" y="{LB_BACK + 1.9:.2f}" font-size="5.2" font-weight="bold" '
-        f'text-anchor="middle" fill="#fff" font-family="Segoe UI, Arial, sans-serif">{name}</text>'
-        for name, x, _, _ in ANNUNCIATORS)
+    # The words are outlines from legend_glyphs.json (make_legend_glyphs.py), in Bahnschrift Bold Condensed: what
+    # prints the page can't be trusted to pick the condensed width itself. A word without outlines falls back to text.
+    glyphs = json.loads((HERE / "legend_glyphs.json").read_text(encoding="utf-8"))
+    em = LEGEND_SIZE / glyphs["unitsPerEm"]
+
+    def legend(name, cx):
+        baseline = LB_BACK + LEGEND_SIZE * 0.35
+        word = glyphs["words"].get(name)
+        if word is None:
+            return (f'<text x="{cx:.2f}" y="{baseline:.2f}" font-size="{LEGEND_SIZE:g}" font-weight="bold" '
+                    f'text-anchor="middle" fill="#fff" font-family="Arial Narrow, sans-serif">{name}</text>')
+        return (f'<path transform="translate({cx - word["advance"] * em / 2:.3f} {baseline:.3f}) scale({em:.6f})" '
+                f'fill="#fff" d="{word["d"]}"/>')
+
+    words = "\n".join(legend(name, x - LB_X0 + 10) for name, x, _, _ in ANNUNCIATORS)
     (HERE / "legends.svg").write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{page_w:g}mm" height="{h + 24:g}mm" '
         f'viewBox="0 0 {page_w:g} {h + 24:g}">\n'
@@ -799,7 +814,8 @@ text("LCD row 2", "  CRUISE   100%", lx, ly - 5.6, 6.2, M["lcd_text"], frame, z=
 for label, x, color, lit in ANNUNCIATORS:
     box(f"{label} window", x, ANN_Y, -1.6, 21.5, 9.5, 0.6, M["ann_back"], frame)
     mat = material(f"{label} legend", color, emit=color, strength=10) if lit else M["ann_off"]
-    text(f"{label} legend", label, x, ANN_Y, 5.2, mat, frame, z=-1.2)
+    word = text(f"{label} legend", label, x, ANN_Y, LEGEND_SIZE, mat, frame, z=-1.2, face="bahnschrift.ttf")
+    word.scale.x = 0.7  # Blender loads Bahnschrift at full width; narrowed to stand in for the printed condensed cut
 # Behind the windows: the printed legend, the stack of window plates that keeps neighbours from bleeding into
 # each other, and its floor with an LED module under each window.
 lb_top = -T_TOP - PAPER

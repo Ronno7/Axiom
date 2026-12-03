@@ -253,7 +253,7 @@ for i, c in enumerate(CHAIN):
     t(cx, cy + 4, str(i + 1), "tinyb", "middle")
     if i < 15:
         add(f'<line x1="{cx + 10}" y1="{cy}" x2="{cx + 21}" y2="{cy}" stroke="#e64980" stroke-width="2" marker-end="url(#arr)"/>')
-t(QX + 30, TOP + 240, "1–8 throttle (front → back) · 9–13 LINK SLOW FAST PROX EMP · 14–16 shield", "tiny")
+t(QX + 30, TOP + 240, "1–8 throttle (front → back) · 9–13 ARM LOCK MISSILE PROX EMP · 14–16 shield", "tiny")
 ov_box(QX, TOP + 272, W - 40 - QX, 64, "H9  Rumble: Gravity vibration module (DFR0440)", [
     "Its Gravity cable + 3 male–female jumpers to the D5 row"], "plug-in", PLUGIN)
 cable("R", TOP + 300, QX, [("G", BLACK), ("V", RED), ("S", SIG["D5"])], plugmark)

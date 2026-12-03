@@ -36,7 +36,7 @@
 - A hexagon gun sight, its wings level with the horizon, closes on a target when your shots will hit, with a click and a cockpit tick.
 - The arena has a radar under the jet, with height shown as stalks and ribbons as traces.
 - Enemies off screen get an edge mark with their distance, and V or R3 turns the camera to your target.
-- The cockpit's display names the control each lesson asks for, and on the title asks for MASTER ARM on SAFE, then FIRE to fly.
+- The cockpit's display names the control each lesson asks for, and on the title asks for MASTER ARM on SAFE, then PLAY [FIRE].
 - A calm British voice reports shields and flight control online as the entry ends.
 - The cockpit's lights follow the game: a throttle bar beside the lever, the LINK, SLOW, FAST, PROX and EMP warnings, and the shield.
 - Rumble on the cockpit and the Xbox controller gives a lock, a kill, a hit, the last shield cell and arming each their own feel.

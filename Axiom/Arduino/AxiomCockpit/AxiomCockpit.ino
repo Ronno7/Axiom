@@ -18,7 +18,8 @@
 const uint8_t PIN_JOY_X  = A0;   // stick left-right, right = high
 const uint8_t PIN_JOY_Y  = A1;   // stick forward-back, forward = high
 const uint8_t PIN_TWIST  = A2;   // stick twist, clockwise = high
-const uint8_t PIN_THROTTLE = A3; // 100 mm fader's wiper; its ends on 5 V and GND (calibration sets the direction)
+const uint8_t PIN_THROTTLE = A3; // 100 mm fader's wiper, its ends on 5 V and GND; away from you = high
+const bool THROTTLE_REVERSED = true;  // this cockpit's fader has its 5 V end toward the pilot
 const uint8_t PIN_FIRE   = 2;    // stick top button to GND
 const uint8_t PIN_EMP    = 3;    // 60 mm dome, NO to GND
 const uint8_t PIN_MENU   = 4;    // 30 mm button, NO to GND
@@ -95,7 +96,7 @@ uint8_t commandLength = 0;
 uint8_t rumbleSteady = 0, rumblePulse = 0, rumbleShown = 0;
 unsigned long rumbleSteadyAt = 0, rumblePulseUntil = 0;
 uint8_t lampMode = 0;            // set by LA while the game runs; standby keeps the lamp lit
-const uint8_t GAME_LIGHTS = 16;  // the panel's modules: throttle bar 1-8, LINK SLOW FAST PROX EMP 9-13, shield 14-16
+const uint8_t GAME_LIGHTS = 16;  // the panel's modules: throttle bar 1-8, ARM LOCK MISSILE PROX EMP 9-13, shield 14-16
 char gameLights[GAME_LIGHTS + 1] = "................";  // set by LI while the game runs
 bool gameLightsChanged = false;
 unsigned long empShowAt = 0;     // standby EMP demo start; 0 = not running
@@ -166,10 +167,15 @@ uint8_t checksum(const char *body) {
   return sum;
 }
 
+int readThrottle() {
+  int raw = analogRead(PIN_THROTTLE);
+  return THROTTLE_REVERSED ? 1023 - raw : raw;
+}
+
 void sendPacket() {
   char body[48];
   snprintf(body, sizeof(body), "AX,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",
-           analogRead(PIN_JOY_X), analogRead(PIN_JOY_Y), analogRead(PIN_THROTTLE),
+           analogRead(PIN_JOY_X), analogRead(PIN_JOY_Y), readThrottle(),
            fireButton.stable ? 1 : 0, menuButton.stable ? 1 : 0,
            analogRead(PIN_TWIST), empButton.stable ? 1 : 0, armSwitch.stable ? 1 : 0,
            lockButton.stable ? 1 : 0, ribbonButton.stable ? 1 : 0);
@@ -511,7 +517,7 @@ void drawStandby(unsigned long now) {
   int x = (int)(analogRead(PIN_JOY_X) * 99L / 1023);
   int y = (int)(analogRead(PIN_JOY_Y) * 99L / 1023);
   int twist = (int)(analogRead(PIN_TWIST) * 99L / 1023);
-  int throttle = (int)(analogRead(PIN_THROTTLE) * 99L / 1023);
+  int throttle = (int)(readThrottle() * 99L / 1023);
   snprintf(text, sizeof(text), "THR%02d X%02dY%02dT%02d", throttle, x, y, twist);
   lcdText(1, text);
 }

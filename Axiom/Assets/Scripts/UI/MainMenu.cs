@@ -65,7 +65,7 @@ namespace GeometricFlight.UI
             ControllerState cockpit = ControllerService.Instance.State;
             bool armed = cockpit.Connected && cockpit.Armed;
             string bottom = armed ? $"{LcdGlyph.Right} ARM TO SAFE" : focused == null ? ""
-                : focused == "PLAY" ? $"{LcdGlyph.Right} FIRE TO FLY" : $"{LcdGlyph.Right} {focused}";
+                : focused == "PLAY" ? $"{LcdGlyph.Right} PLAY [FIRE]" : $"{LcdGlyph.Right} {focused}";
             ControllerService.Instance.Display.Show(LcdTitle, bottom);
             calibration.Tick();
         }
