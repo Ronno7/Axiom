@@ -37,7 +37,7 @@ class Surface:
         mesh.update()
         ob = bpy.data.objects.new(self.name, mesh)
         bpy.context.collection.objects.link(ob)
-        mesh.materials.append(bpy.data.materials.new(self.material))
+        mesh.materials.append(bpy.data.materials.get(self.material) or bpy.data.materials.new(self.material))
         return ob
 
 
@@ -57,11 +57,22 @@ def glazing():
 
 
 def city():
-    city = Surface("City skyline", "CityFacade")
+    sectors = {}
     rng = random.Random(12097)
-    def face(points,tone):
-        city.face(points,[(tone,0)]*len(points))
     def tower(x,z,w,d,h,turn,kind,spire=False):
+        # A whole tower, including its windows, shares a culling bound with its neighbours.
+        if spire:
+            name = "City skyline Spire"
+        else:
+            ring = "near" if math.hypot(x,z) < 4000 else "far"
+            octant = int((math.atan2(x,z)/TAU*8 + .5) % 8)
+            bearing = ("N","NE","E","SE","S","SW","W","NW")[octant]
+            name = f"City skyline {ring} {bearing}"
+        if name not in sectors:
+            sectors[name] = Surface(name, "CityFacade")
+        surface = sectors[name]
+        def face(points,tone):
+            surface.face(points,[(tone,0)]*len(points))
         ca,sa=math.cos(turn),math.sin(turn)
         bevel=.16 if kind!=2 else .30
         foot=[(-.5+bevel,-.5),(.5-bevel,-.5),(.5,-.5+bevel),(.5,.5-bevel),
@@ -111,7 +122,7 @@ def city():
             tower(math.sin(a)*r,math.cos(a)*r,width,width*rng.uniform(.60,1.18),rng.uniform(base,top),
                   a+rng.uniform(-.22,.25),j%3)
     tower(8000/math.sqrt(2),8000/math.sqrt(2),820,650,6100,math.radians(28),0,True)
-    return city.finish()
+    return [surface.finish() for surface in sectors.values()]
 
 
 def deck():
@@ -152,4 +163,4 @@ def cloud_map():
     img.save()
 
 cloud_map()
-form.export("Stadium","StadiumCanopy",[glazing(),city(),deck()])
+form.export("Stadium","StadiumCanopy",[glazing(),*city(),deck()])

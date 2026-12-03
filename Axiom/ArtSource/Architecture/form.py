@@ -96,7 +96,7 @@ def light(name,p,target,power,size,color):
     l.energy=power;l.shape="DISK";l.size=size;l.color=color
     o=bpy.data.objects.new(name,l);bpy.context.collection.objects.link(o)
     o.location=view(p);o.rotation_euler=(view(target)-o.location).to_track_quat("-Z","Y").to_euler()
-def render(path,eye,look,lens=28,shift=0,width=1200):
+def render(path,eye,look,lens=28,shift=0,width=1200,roll=0):
     mesh_objects()
     scene=bpy.context.scene
     scene.render.engine="CYCLES"
@@ -116,6 +116,8 @@ def render(path,eye,look,lens=28,shift=0,width=1200):
     c=bpy.data.cameras.new("Pilot");c.lens=lens;c.clip_end=5000;c.shift_y=shift
     o=bpy.data.objects.new("Pilot",c);bpy.context.collection.objects.link(o)
     o.location=view(eye);o.rotation_euler=(view(look)-o.location).to_track_quat("-Z","Y").to_euler();scene.camera=o
+    if roll:
+        o.rotation_euler.rotate_axis("Z", math.radians(roll))
     scene.render.resolution_x=width;scene.render.resolution_y=round(width*9/16);scene.render.resolution_percentage=100
     scene.render.image_settings.file_format="PNG";scene.view_settings.view_transform="AgX"
     path.parent.mkdir(parents=True,exist_ok=True)

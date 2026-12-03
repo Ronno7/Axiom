@@ -2,78 +2,58 @@
 
 ## [Unreleased]
 
-### Changed
-- The stadium’s glass roof reveals kilometre-high towers and a cloud deck lit from below. The Spire rises through the clouds to the north-east.
-- The ribbon lesson's skim follows a lane of light dashes beside a long ribbon, flagged SKIM until you're on it.
-- The officials' five start lamps light through the final wave's warning and go out together as the fight begins.
-- Skimming a light ribbon surges the jet toward boost speed, the closer the stronger, and the speed line reads SURGE.
-- The HUD shows less: the system and controller lines only on the menu and pause, no words around the throttle and boost bars except a zone or PULL BACK, weapon rows only once issued, one counter at a time, and no radar label.
-- On the rail, slowing down lets the jet turn more sharply.
-- Lesson prompts are shorter, and painting targets for missiles is now called tracking.
-- The announcer ends a match with "Match complete. Gate open."
-- The menu's two jets fly in the palette's own cyan and orange.
-- The Player Light Jet's hull is dark graphite with a soft edge glow, so its light lines stand out.
-- The stadium's final wave stands about 660 m from the exit gate.
-- Weapon rows rest at half brightness and light up when their weapon is used or changes.
-- A target's distance turns white once it's inside LOCK range.
-- A kill mark swells once and fades, chained kills flash at most every 0.35 s, and TARGETS pulses as each counts.
-- A hit's flash on the sight holds a moment longer, then fades.
-- The Player Light Jet is redesigned, with light lines along its contours, throttle at the wingtips and three shield lights on the stern.
-- The ship takes a little longer to materialize at the start of a run.
-- The ship's turns carry inertia: they build quickly and ease off after the stick is released.
-- The closing iris's prompt reads SPEED UP.
-- The camera sits further back and a little lower in the arena, to show more of the fight.
-- HUD text is larger, so every label reads from the cockpit seat.
-- Auto aim holds a target a little past the edge of its cone instead of flickering on and off it.
-- The last shield cell keeps a bright core, so danger never looks like an enemy's orange.
-- The CRT display mode no longer flickers, and its scanlines are softer.
-- The cockpit's buzzer tones are all 200 Hz or higher, where every one is heard.
-
 ### Added
-- Lightning strikes the clouds over the stadium in a pattern of short bursts.
-- A light rumble ticks as each ring is scored.
-- The stadium has recessed hangars, a docked Recognizer and a moving foundry lift behind glass.
-- A hexagon gun sight, its wings level with the horizon, closes on a target when your shots will hit, with a click and a cockpit tick.
-- The arena has a radar under the jet, with height shown as stalks and ribbons as traces.
+- The tutorial's first match is in a great stadium, left by flying out through its exit gate.
+- The stadium's glass roof shows a kilometre-high city under clouds lit by lightning.
+- The stadium has a crowd in its galleries, hangars, a docked Recognizer and five start lamps that count down the final wave.
+- A stadium announcer calls your arrival, each cleared sector, the final round, a crash and the win.
+- Enemies rise out of the stadium floor on lifts and fight only once they reach their station.
+- Programs: orange enemy jets that fly by your rules and fire homing missiles.
+- Light ribbons: hold RIBBON to lay a wall of light that derezzes any jet or missile touching it.
+- Skimming beside a ribbon surges your speed toward boost and charges the boost meter.
+- The arena teaches the ribbon after EMP: lay it, skim it, lead a Program into it, then stop a Program's missile with it.
+- A MISSILE warning on the HUD and the cockpit holds while a Program locks on and flashes while its missile homes.
+- The rail runs through a hall, a trench, an armoury, a drum of shutters and a glazed approach.
+- Glass rest windows between lessons look out on the city.
+- Fine dashes stream along the rail's walls beside the jet.
+- The grid floor is black glass that mirrors the world.
+- A hexagon gun sight closes on a target when your shots will hit.
+- An arena radar shows enemies, their height and ribbons.
 - Enemies off screen get an edge mark with their distance, and V or R3 turns the camera to your target.
-- The cockpit's display names the control each lesson asks for, and on the title asks for MASTER ARM on SAFE, then PLAY [FIRE].
+- A hit flashes the screen's edge on the side the shot came from.
 - A calm British voice reports shields and flight control online as the entry ends.
-- The cockpit's lights follow the game: a throttle bar beside the lever, the LINK, SLOW, FAST, PROX and EMP warnings, and the shield.
-- Rumble on the cockpit and the Xbox controller gives a lock, a kill, a hit, the last shield cell and arming each their own feel.
-- The results show your best time and thank you for flying.
-- A run left alone returns to the title, ready for the next pilot.
-- Light ribbons: hold RIBBON to lay a wall of light that derezzes any jet touching it, and skim beside one to charge boost.
-- The arena teaches the ribbon after EMP: lay it, skim a standing ribbon to charge boost, then lead a Program on your tail into it.
-- The tutorial's first match is inside a great stadium, and you leave it by flying out through its exit gate.
-- A stadium announcer calls your arrival, each cleared sector, the final round, a crash and the match won.
-- In the stadium, enemies rise out of the floor on lifts and only fire or fly once they reach their station.
-- The grid floor is black glass that mirrors the world, faintly looking down and almost fully at a low angle.
-- The rail's mouth opens into a hall of tapered piers with recessed foot lamps, a coffered ceiling and a glazed flank.
-- The gaps lesson runs through a deep trench under a glass skylight, each lattice set in a gate.
-- Far off behind the title, two light jets dogfight, and break away out of view when you press PLAY.
-- The rail's last stretch has a glass flank and roof beside a drop, with numbered stadium bays and a lit gate ahead.
-- The rail's ribs close up before each slow weave.
-- An oversized gate opens into the MASTER ARM nave, where each target has a lit loading bay or a split overhead hatch.
-- In the fast lesson, the drum’s hexagonal shutters close inside heavy, vented bulkheads.
-- Fine dashes stream along the rail's walls and roof beside the jet, leaving the view ahead clear.
-- Between lessons, three short glass stretches open the rail onto the city outside.
-- A hit flashes the edge of the screen on the side the shot came from.
+- Far off behind the title, two jets dogfight until you press PLAY.
+- The cockpit's lights show the throttle, the ARM, LOCK, MISSILE, PROX and EMP warnings, and the shield.
+- The cockpit's display names the control each lesson asks for.
+- Rumble on the cockpit and the Xbox controller gives each event its own feel, down to each scored ring.
+- The results show your best time.
+- A run left alone returns to the title for the next pilot.
+
+### Changed
+- The Player Light Jet is redesigned, with a dark graphite hull and light lines along its contours.
+- The rings, targets, turrets and drones have new models, the turrets in enemy orange.
+- The HUD shows only what the pilot needs now, in larger text.
+- Lesson prompts are shorter, and painting targets is now called tracking.
+- On the rail, slowing down lets the jet turn more sharply.
+- The ship's turns build quickly and ease off after the stick is released.
+- The arena camera sits further back to show more of the fight.
+- A target's distance turns white inside LOCK range.
+- Kill marks swell once, and TARGETS pulses as each kill counts.
+- Auto aim holds a target a little past the edge of its cone.
+- The last shield cell stays bright, so danger never looks like an enemy's orange.
+- The CRT mode no longer flickers, and its scanlines are softer.
+- The cockpit's buzzer tones are higher, so every one is heard.
 
 ### Removed
-- The tutorial's second slow weave; a longer glass stretch takes its place.
-- The radar's range label.
-- RETRY and RESTART LEVEL, which did what MAIN MENU does.
+- The tutorial's second slow weave.
+- RETRY and RESTART LEVEL, which duplicated MAIN MENU.
 - The par time on the results.
-- Looking around with the right stick; pressing it now turns the camera to your target.
-- The two aim diamonds ahead of the ship, replaced by the sight.
+- Free look on the right stick.
+- The two aim diamonds ahead of the ship.
 
 ### Fixed
-- The floor's reflection no longer shows the distant city from the title screen.
-- A floor lift waits while you fly low over it, so nothing rises into your jet.
-- The ribbon duel's Program stays inside the stadium's walls.
-- After a crash on the rail, the targets ahead come back, and each still counts once.
-- The first LOCK target arrives ahead of you even when you skip the rings.
-- After a crash in a LOCK lesson, the target arrives about 500 m ahead instead of 900.
+- After a crash on the rail, the targets ahead come back and still count once.
+- LOCK targets arrive ahead of you after skipped rings or a crash.
 
 ## [0.2.2] - 2026-11-23
 
