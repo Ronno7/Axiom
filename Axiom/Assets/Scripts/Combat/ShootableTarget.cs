@@ -23,6 +23,9 @@ namespace GeometricFlight.Combat
         /// <summary>Raised when a broken target is made whole again, so what stopped with it starts again.</summary>
         public event Action<ShootableTarget> Restored;
         public bool IsDestroyed { get; private set; }
+        /// <summary>Still inside the floor on a lift's rising deck, out of sight: guidance points at where it will
+        /// arrive until it is up (set by <see cref="Core.FloorLift"/>).</summary>
+        public bool BelowFloor { get; internal set; }
         public int RemainingHitPoints { get; private set; }
         /// <summary>The hits it takes from whole, for the HUD's hit bars.</summary>
         public int HitPoints => hitPoints;

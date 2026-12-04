@@ -172,6 +172,7 @@ namespace GeometricFlight.Core
             float deckTop = deck != null ? deck.position.y + deck.lossyScale.y * 0.5f : transform.position.y;
             var seated = new Vector3(transform.position.x, deckTop + load.seat, transform.position.z);
             load.target.transform.position = Vector3.Lerp(seated, load.station, climb);
+            load.target.BelowFloor = deckRaised < 1f;
         }
 
         private void Pose(float leaves, float raised)
@@ -220,7 +221,10 @@ namespace GeometricFlight.Core
             foreach (Cargo load in cargo)
             {
                 if (!load.Gone)
+                {
                     foreach (Behaviour behaviour in load.held) if (behaviour != null) behaviour.enabled = true;
+                    load.target.BelowFloor = false;
+                }
                 load.held.Clear();
             }
         }

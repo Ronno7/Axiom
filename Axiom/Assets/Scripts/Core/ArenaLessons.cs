@@ -487,8 +487,10 @@ namespace GeometricFlight.Core
                 if (t == null || t.IsDestroyed) continue;
                 alive++;
                 if (IsLocked(t)) painted++;
+                else if (t.BelowFloor) continue;
                 else if (target == null || missiles.State.CandidateId == t.GetInstanceID()) target = t;
             }
+            bool arriving = Arriving(wave);
             if (alive > 0) gunKilled = false;
             bool held = authority != null ? authority.RawInput.LockHeld : ship.CurrentInput.LockHeld;
             bool acquiring = target != null && missiles.State.CandidateId == target.GetInstanceID();
@@ -496,19 +498,22 @@ namespace GeometricFlight.Core
             if (launchedAt >= 0f) line = null;
             else if (gunKilled) line = "USE MISSILES";
             else if (Safe) line = ArmLine;
-            else if (alive == 0) line = null;
+            else if (arriving) line = null;
             else if (painted == alive) line = "RELEASE {lock} TO FIRE";
             else if (missiles.State.Ammo == 0) line = "RELOADING";
             else
             {
-                float distance = Vector3.Distance(missiles.transform.position, target.transform.position);
-                if (held && distance > missiles.MaximumRange) line = "CLOSE TO " + Mathf.RoundToInt(missiles.MaximumRange) + " m";
-                else if (held && distance < missiles.MinimumRange) line = "TOO CLOSE";
-                else line = alive > 1 ? "TRACK BOTH · HOLD {lock}" : "HOLD {lock} TO TRACK";
+                string track = alive > 1 ? "TRACK BOTH · HOLD {lock}" : "HOLD {lock} TO TRACK";
+                float distance = target != null && held
+                    ? Vector3.Distance(missiles.transform.position, target.transform.position) : 0f;
+                if (target == null || !held) line = track;
+                else if (distance > missiles.MaximumRange) line = "CLOSE TO " + Mathf.RoundToInt(missiles.MaximumRange) + " m";
+                else if (distance < missiles.MinimumRange) line = "TOO CLOSE";
+                else line = track;
             }
             Card(line, held);
             if (launchedAt >= 0f) guidance.ClearObjective();
-            else if (alive == 0) FlagArrival(wave, "LOCK");
+            else if (arriving) FlagArrival(wave, "LOCK");
             else if (target != null && !acquiring) guidance.ShowObjective(target.transform, "LOCK");
             else guidance.ClearObjective();
         }
@@ -528,7 +533,7 @@ namespace GeometricFlight.Core
                 ClearGuidance();
                 return;
             }
-            bool arriving = empGroup.State == null || empGroup.State.Phase != ArenaWavePhase.Combat;
+            bool arriving = Arriving(empGroup);
             bool held = authority != null ? authority.RawInput.EmpHeld : ship.CurrentInput.EmpHeld;
             string line = arriving ? null
                 : Safe ? ArmLine
@@ -556,8 +561,7 @@ namespace GeometricFlight.Core
                 ClearGuidance();
                 return;
             }
-            ArenaWaveState wave = encounter.State;
-            bool arriving = wave == null || wave.Phase != ArenaWavePhase.Combat;
+            bool arriving = Arriving(encounter);
             if (!arriving && waveArrivedAt < 0f) waveArrivedAt = Time.time;
             if (arriving) Card("PROGRAMS INCOMING", arrival: true);
             else if (Safe) Card(ArmLine);
@@ -570,6 +574,15 @@ namespace GeometricFlight.Core
             if (waveFlag == null || waveFlag.IsDestroyed) waveFlag = NearestLive(encounter);
             if (waveFlag != null) guidance.ShowObjective(waveFlag.transform, "SHOOT");
             else guidance.ClearObjective();
+        }
+
+        /// <summary>The wave is on its way: its warning is running, or all it sent is still rising out of the floor.</summary>
+        private static bool Arriving(ArenaEncounter wave)
+        {
+            if (wave.State == null || wave.State.Phase != ArenaWavePhase.Combat) return true;
+            foreach (ShootableTarget t in wave.Live)
+                if (t != null && !t.IsDestroyed && !t.BelowFloor) return false;
+            return true;
         }
 
         /// <summary>Flags the wave's nearest portal, once it has one.</summary>
@@ -593,7 +606,7 @@ namespace GeometricFlight.Core
             ShootableTarget best = null;
             foreach (ShootableTarget t in wave.Live)
             {
-                if (t == null || t.IsDestroyed) continue;
+                if (t == null || t.IsDestroyed || t.BelowFloor) continue;
                 if (best == null || (t.transform.position - from).sqrMagnitude < (best.transform.position - from).sqrMagnitude) best = t;
             }
             return best;

@@ -32,6 +32,7 @@ namespace GeometricFlight.Tests
         private static readonly FieldInfo FlightState = typeof(ShipFlight).GetField("state", Private);
         private static readonly FieldInfo StepStarted = typeof(ArenaLessons).GetField("stepStarted", Private);
         private static readonly FieldInfo Checkpoints = typeof(TutorialCourse).GetField("checkpoints", Private);
+        private static readonly FieldInfo Objective = typeof(GuidanceDisplay).GetField("objective", Private);
 
         private readonly string captureFolder;
         private bool acquireCaptured;
@@ -366,6 +367,9 @@ namespace GeometricFlight.Tests
             ArenaEncounter wave = Lessons.CurrentWave;
             return wave != null && wave.State != null && wave.State.Phase == ArenaWavePhase.Combat;
         }, 15f);
+
+        /// <summary>What the guidance flag points at, or null.</summary>
+        public Transform Flagged => Objective.GetValue(UnityEngine.Object.FindAnyObjectByType<GuidanceDisplay>()) as Transform;
 
         /// <summary>Ends the current step's timed wait.</summary>
         public void SkipStepWait() => StepStarted.SetValue(Lessons, Time.time - 500f);

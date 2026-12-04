@@ -61,6 +61,7 @@
 - A click on empty space no longer leaves the title with nothing for FIRE or A to press.
 - After a crash on the rail, the targets ahead come back and still count once.
 - LOCK targets arrive ahead of you after skipped rings or a crash.
+- The arena's flag waits at the lift while a wave rises, instead of pointing into the floor.
 
 ## [0.2.2] - 2026-11-23
 

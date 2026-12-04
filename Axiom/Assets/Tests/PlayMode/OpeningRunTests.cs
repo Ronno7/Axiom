@@ -701,6 +701,14 @@ namespace GeometricFlight.Tests
 
             yield return game.Until("the LOCK pair", () => game.Lessons.Current == ArenaLessons.Step.LockPair, 12f);
             yield return game.WaveArrives("the pair");
+            IReadOnlyList<ShootableTarget> pair = game.Lessons.CurrentWave.Live;
+            Assert.That(pair.All(t => t.BelowFloor), "the pair arrives inside the floor");
+            Assert.That(game.Flagged, Is.Not.Null, "the arrival is flagged");
+            Assert.That(pair.Any(t => t.transform == game.Flagged), Is.False,
+                "the flag holds on the arrival point while the pair is in the floor");
+            yield return game.Until("the pair to come up", () => pair.All(t => !t.BelowFloor), 4f);
+            yield return null;
+            Assert.That(pair.Select(t => t.transform), Has.Member(game.Flagged), "then the flag moves onto a target");
             game.Shield.Destroy();
             Assert.That(game.Course.Rebuilding, "a mid wave death starts a rebuild");
             Assert.That(game.Lessons.CurrentWave.Live.Count, Is.Zero, "the wave stands down");
