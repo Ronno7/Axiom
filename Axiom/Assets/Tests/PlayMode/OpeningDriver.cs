@@ -93,8 +93,13 @@ namespace GeometricFlight.Tests
             bool wasCrt = GameSettings.ArcadeMode, wasReduced = GameSettings.ReducedEntryAnimation;
             bool wasInverted = GameSettings.InvertVertical, wasBuzzer = GameSettings.BuzzerEnabled;
             bool wasCockpit = GameSettings.CockpitEnabled;
+            // A test's run can reach the results, which keep the best time: the player's own record comes back.
+            bool hadBest = PlayerPrefs.HasKey(RunMenus.BestKey);
+            float best = PlayerPrefs.GetFloat(RunMenus.BestKey, 0f);
             restoreSettings = () =>
             {
+                if (hadBest) PlayerPrefs.SetFloat(RunMenus.BestKey, best);
+                else PlayerPrefs.DeleteKey(RunMenus.BestKey);
                 GameSettings.ArcadeMode = wasCrt;
                 GameSettings.ReducedEntryAnimation = wasReduced;
                 GameSettings.InvertVertical = wasInverted;

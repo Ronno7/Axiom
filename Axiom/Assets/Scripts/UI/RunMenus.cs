@@ -11,7 +11,7 @@ namespace GeometricFlight.UI
         private readonly LevelFlow flow;
         private readonly VisualElement root, screen, hud, pausePanel, resultsPanel, helpPanel, bestRow;
         /// <summary>The best completed time on this machine, for the end card.</summary>
-        private const string BestKey = "axiom.bestTime";
+        public const string BestKey = "axiom.bestTime";
         private readonly Button resumeButton, nextButton, resultsMenuButton, helpBack;
         private readonly Label resultsTitle;
         private readonly DamageFeedback damageFeedback;
