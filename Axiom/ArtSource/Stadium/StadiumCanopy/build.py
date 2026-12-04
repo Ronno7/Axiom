@@ -86,6 +86,9 @@ def city():
                   [(0,1),(.61,1),(.65,.7),(.88,.7),(.91,.49),(1,.49)]]
         profile=profiles[kind] if not spire else [(0,1),(.27,.90),(.30,.72),(.58,.56),(.63,.32),(.84,.25),(.89,.12),(1,.035)]
         shades=(.22,.32,.53,.46,.33,.25,.14,.18)
+        if spire:
+            # Pilots see a slice of the southwest shaft through the glass, below its crown.
+            shades=(.34,.32,.53,.46,.33,.25,.48,.29)
         for (lo,sl),(hi,sh) in zip(profile,profile[1:]):
             for side,q in enumerate(foot):
                 p=foot[(side+1)%8]
@@ -101,15 +104,17 @@ def city():
                         points.append(vertex(s,scale+max(1.6/w,.004),h*y))
                     face(points,tone)
                 if side%2==0:
-                    if spire or (side//2+kind)%3==0:
-                        trim(.08,.11 if not spire else .14,lo+.009,hi-.008,1.0 if spire else .83)
+                    if spire and side in (0,6):
+                        trim(.13,.30,lo+.002,hi-.002,1.0)
+                    elif spire or (side//2+kind)%3==0:
+                        trim(.08,.14 if spire else .11,lo+.009,hi-.008,1.0 if spire else .83)
                     spacing=(118 if spire else 110+kind*33)/h
                     for k in range(1,math.floor((hi-lo)/spacing)+1):
                         y=lo+k*spacing
                         if y+.006>=hi:continue
                         trim(.15,.67 if (k+side)%3 else .91,y,y+(6 if not spire else 12)/h,.82 if k%4 else .93)
                 elif spire and side in (1,7):
-                    trim(.40,.54,lo+.008,hi-.008,.96)
+                    trim(.38,.71 if side==7 else .54,lo+.003,hi-.003,.96)
         last=profile[-1]
         face([vertex(q,last[1],h) for q in foot],.36)
     for count,rad,base,top in ((26,2850,1500,2500),(36,5350,3000,4200)):
@@ -117,9 +122,11 @@ def city():
             deg=360*j/count+rng.uniform(-4,4)
             if 33 < deg < 55:continue
             a=math.radians(deg)
+            # The north avenue leaves a sightline between the two first lots to the distant beam.
+            bearing = math.radians(5.0 if rad < 4000 else -3.8) if j == 0 else a
             r=rad+rng.uniform(-420,520)
             width=rng.uniform(125,315)
-            tower(math.sin(a)*r,math.cos(a)*r,width,width*rng.uniform(.60,1.18),rng.uniform(base,top),
+            tower(math.sin(bearing)*r,math.cos(bearing)*r,width,width*rng.uniform(.60,1.18),rng.uniform(base,top),
                   a+rng.uniform(-.22,.25),j%3)
     tower(8000/math.sqrt(2),8000/math.sqrt(2),820,650,6100,math.radians(28),0,True)
     return [surface.finish() for surface in sectors.values()]

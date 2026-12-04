@@ -34,4 +34,16 @@ for side in (-1, 1):
     for depth in (6, 25):
         f.box(STEEL, side * 60, 50.01, depth, 39.8, .13, 6)
         f.box(f.LAMP if depth > 15 else f.LINE, side * 60, 49.88, depth, 36, .14, 2.8)
+    # Two bearing faces sit on the solid lintel between the gate head and the box above.
+    # Their top seats meet the gallery at world y120 and clear the gate head lamps below.
+    def bearing(material, outline, near, far):
+        f.polygon(material, [(side*x, y) for x,y in outline], near, far)
+    bearing(STEEL, [(53,57.4),(55.4,56.2),(70.7,56.2),(73.1,57.4),
+                    (73.1,59.5),(70.7,60.2),(55.4,60.2),(53,59.5)], -.056, -.010)
+    bearing(STEEL, [(55.6,60.15),(70.4,60.15),(76.4,67.1),
+                    (76.4,68.12),(49.6,68.12),(49.6,67.1)], -.052, -.010)
+    bearing(f.BODY, [(58.8,60.7),(67.2,60.7),(71.8,66.9),(54.2,66.9)], -.074, -.055)
+    bearing(STEEL, [(46.8,68.08),(79.2,68.08),(79.2,69.3),
+                    (78,70),(48,70),(46.8,69.3)], -.057, -.010)
+
 f.export("Stadium", "GateLightReveal")

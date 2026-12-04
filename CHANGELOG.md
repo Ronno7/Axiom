@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Added
-- The tutorial's first match is in a great stadium, left by flying out through its exit gate.
+- The tutorial's first match is in a great stadium, left by flying out through its exit gate toward a column of light.
 - The stadium's glass roof shows a kilometre-high city under clouds lit by lightning.
 - The stadium has a crowd in its galleries, hangars, a docked Recognizer and five start lamps that count down the final wave.
 - A stadium announcer calls your arrival, each cleared sector, the final round, a crash and the win.

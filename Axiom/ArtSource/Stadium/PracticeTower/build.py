@@ -16,7 +16,13 @@ def face_panel(side, material, x, y, width, height, cut, near, far):
     outline = f.rect(x,y,width,height,cut)
     f.solid(material, [[place(x,y,d) for x,y in outline] for d in (near,far)])
 
-f.box(f.BODY,0,0,0,28.7,149.9,28.7)
+# A recessed neck and four steel cap castings fit between the original corner uprights.
+f.box(f.BODY, 0, -2.2, 0, 28.7, 145.5, 28.7)
+f.box(f.BODY, 0, 72.75, 0, 26, 4.4, 26, .4)
+for x in (-8.1, 8.1):
+    for z in (-8.1, 8.1):
+        f.box(STEEL, x, 72.50, z, 13.7, 4.1, 13.7, .8)
+f.box(f.BODY, 0, 74.55, 0, 26.8, .8, 26.8, .6)
 for x in (-14.1,14.1):
     for z in (-14.1,14.1):
         f.box(STEEL,x,0,z,1.8,150,1.8,.12)
@@ -39,6 +45,7 @@ for side in range(4):
         if i % 2 == side % 2:
             panel(f.LAMP,-11.25,centre+.22,1.04,3.5,.28,14.98,15)
     for y in (-73.2,-47.5,2.5,51.7,73.2):
-        panel(STEEL,0,y,27.5,1.85,.44,14.35,14.98)
+        if y < 73:
+            panel(STEEL,0,y,27.5,1.85,.44,14.35,14.98)
         panel(f.LINE,6,y,8.6,.38,.11,14.98,15)
 f.export("Stadium","PracticeTower")
