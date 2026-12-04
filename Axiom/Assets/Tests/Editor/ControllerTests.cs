@@ -89,10 +89,44 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
+        public void ANoteFigureIsOneFramedCommandOfUpToFourNotes()
+        {
+            Assert.That(ControllerProtocol.FormatNotes((2093, 45), (3136, 110)),
+                Is.EqualTo(ControllerProtocol.Frame("BZ,2093,45,3136,110")));
+            Assert.That(ControllerProtocol.NotesBody((1, 1), (2, 2), (3, 3), (4, 4), (5, 5)), Is.EqualTo("BZ,1,1,2,2,3,3,4,4"),
+                "the firmware takes four notes");
+            Assert.That(ControllerProtocol.FormatTone(440, 120), Is.EqualTo(ControllerProtocol.FormatNotes((440, 120))));
+        }
+
+        [Test]
+        public void EveryCockpitSoundFitsTheFirmware()
+        {
+            foreach (var figure in new[] { CockpitSounds.WaveIncoming, CockpitSounds.WaveCleared, CockpitSounds.ShieldHit,
+                         CockpitSounds.ShieldGone, CockpitSounds.SlowZone, CockpitSounds.FastZone, CockpitSounds.Armed,
+                         CockpitSounds.Safe, CockpitSounds.Refused, CockpitSounds.MissileAway, CockpitSounds.EmpBlast,
+                         CockpitSounds.ThrottleLost, CockpitSounds.PaintStep(19) })
+            {
+                Assert.That(figure.Length, Is.InRange(1, 4), "up to four notes");
+                foreach (var (hz, ms) in figure)
+                {
+                    Assert.That(hz == 1 || (hz >= 1000 && hz <= 3200), "a rest or a note in the buzzer's loud band: " + hz);
+                    Assert.That(ms, Is.InRange(1, 2000));
+                }
+            }
+        }
+
+        [Test]
         public void RumbleCommandIsFramedAndClamped()
         {
             Assert.That(ControllerProtocol.FormatRumble(120, 0), Is.EqualTo(ControllerProtocol.Frame("RM,120,0")));
             Assert.That(ControllerProtocol.FormatRumble(400, 5000), Is.EqualTo(ControllerProtocol.Frame("RM,255,2000")));
+        }
+
+        [Test]
+        public void IdleCommandIsFramed()
+        {
+            Assert.That(ControllerProtocol.FormatIdle(false), Is.EqualTo(ControllerProtocol.Frame("AT,0")));
+            Assert.That(ControllerProtocol.FormatIdle(true), Is.EqualTo(ControllerProtocol.Frame("AT,1")));
         }
 
         [Test]

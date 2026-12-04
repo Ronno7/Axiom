@@ -111,7 +111,7 @@ namespace GeometricFlight.Presentation
             {
                 impactPlayed = true;
                 sound.PlayOneShot(impact);
-                ControllerService.Current?.PlayTone(200, 900);
+                ControllerService.Current?.PlayNotes(CockpitSounds.EmpBlast);
                 Rumble.Play(Rumble.Event.Emp);
             }
             float radius = weapon.Radius * weapon.Progress;

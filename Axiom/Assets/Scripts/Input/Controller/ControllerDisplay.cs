@@ -72,6 +72,11 @@ namespace GeometricFlight.Input
         private double flashUntil = double.NegativeInfinity;
         private double lastSend = double.NegativeInfinity;
         private int nextRow;
+        private bool shown;
+
+        /// <summary>A screen called Show (or a flash is up) since the last Next; without one the cockpit draws its
+        /// own screen.</summary>
+        public bool ScreenActive { get; private set; }
 
         public string Top => wanted[0];
         public string Bottom => wanted[1];
@@ -80,6 +85,7 @@ namespace GeometricFlight.Input
         {
             wanted[0] = LcdGlyph.Fit(top);
             wanted[1] = LcdGlyph.Fit(bottom);
+            shown = true;
         }
 
         /// <summary>Overrides whatever screens show until <paramref name="until"/>.</summary>
@@ -100,6 +106,8 @@ namespace GeometricFlight.Input
         /// <summary>The framed command to send now, or null if nothing is due.</summary>
         public string Next(double now)
         {
+            ScreenActive = shown || now < flashUntil;
+            shown = false;
             if (now - lastSend < SendInterval) return null;
             string[] rows = now < flashUntil ? flash : wanted;
             for (int i = 0; i < 2; i++)

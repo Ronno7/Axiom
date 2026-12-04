@@ -274,7 +274,6 @@ namespace GeometricFlight.UI
                 panelLights.Show(throttle.Zone, throttle.Band, proximity);
                 feel.Tick(flow.State == RunState.Playing && flight.isActiveAndEnabled && !flight.InputLocked
                     && !flight.EntryHeld);
-                menus.TickCalibration();
             }
         }
 

@@ -7,7 +7,6 @@
         <ui:Toggle name="controller-buzzer" label="Controller buzzer" value="true" class="option" />
         <ui:Toggle name="arcade-mode" label="CRT display" class="option" />
         <ui:Toggle name="reduced-entry" label="Reduced entry animation" class="option" />
-        <GeometricFlight.UI.SlantButton name="options-calibrate" text="CALIBRATE CONTROLLER" class="menu-button options-calibrate" />
         <GeometricFlight.UI.SlantButton name="options-back" text="BACK" class="menu-button" />
     </ui:VisualElement>
 </ui:UXML>

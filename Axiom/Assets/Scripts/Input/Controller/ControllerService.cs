@@ -53,7 +53,6 @@ namespace GeometricFlight.Input
     public sealed class ControllerService : MonoBehaviour
     {
         private const string PortKey = GameSettings.ControllerPortKey;
-        private const string CalibrationKey = "axiom.controllerCalibration";
         private static ControllerService instance;
 
         public static ControllerService Instance
@@ -93,18 +92,21 @@ namespace GeometricFlight.Input
             FliesRun = cockpit;
         }
 
-        /// <summary>Back on the title, nothing flies yet: the cockpit's lights and EMP lamp go dark until the next
-        /// PLAY chooses.</summary>
+        /// <summary>Back on the title, nothing flies yet: the cockpit plays its own idle lights until the next PLAY
+        /// chooses, and the next flight's first panel frame always goes out.</summary>
         public void EndRun()
         {
             FliesRun = false;
+            idleSentAt = double.NegativeInfinity;
+            lights = null;
             if (!State.Connected || link == null) return;
-            SetLights("");
             link.Send(ControllerProtocol.FormatLamp(ControllerProtocol.Lamp.Off));
             empLamp = ControllerProtocol.Lamp.Off;
         }
         public LinkSnapshot Link { get; private set; }
-        public ControllerCalibration Calibration { get; private set; }
+        /// <summary>The cockpit calibrates itself (its firmware sends every axis as 0-1023 with the centre at 512), so
+        /// the defaults hold.</summary>
+        public ControllerCalibration Calibration { get; } = new ControllerCalibration();
         public ThrottleFilter Throttle { get; } = new ThrottleFilter();
         /// <summary>The controller's LCD. Screens call Display.Show every frame while they are active.</summary>
         public ControllerDisplay Display { get; } = new ControllerDisplay();
@@ -122,6 +124,9 @@ namespace GeometricFlight.Input
         private float lightsSentAt;
         /// <summary>The light frame is sent again this often even unchanged, like the LCD's keepalive.</summary>
         private const float LightsKeepAlive = 1f;
+        private const double IdleKeepAlive = 1.0;
+        private double idleSentAt = double.NegativeInfinity;
+        private bool idleOwnScreen;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatic() => instance = null;
@@ -134,7 +139,6 @@ namespace GeometricFlight.Input
                 return;
             }
             instance = this;
-            Calibration = LoadCalibration();
             StartLink(null);
         }
 
@@ -155,16 +159,13 @@ namespace GeometricFlight.Input
             if (Simulator == null) StartLink(null);
         }
 
-        public void SaveCalibration()
-        {
-            PlayerPrefs.SetString(CalibrationKey, JsonUtility.ToJson(Calibration));
-            PlayerPrefs.Save();
-        }
+        /// <summary>Buzzer tone, if the cockpit flies the run and the buzzer is enabled in Options.</summary>
+        public void PlayTone(int hz, int milliseconds) => PlayNotes((hz, milliseconds));
 
-        /// <summary>Buzzer tone, if a controller is connected and the buzzer is enabled in Options.</summary>
-        public void PlayTone(int hz, int milliseconds)
+        /// <summary>A buzzer figure (<see cref="CockpitSounds"/>), under the same conditions as a tone.</summary>
+        public void PlayNotes(params (int hz, int ms)[] notes)
         {
-            if (FliesRun && GameSettings.BuzzerEnabled && link != null) link.Send(ControllerProtocol.FormatTone(hz, milliseconds));
+            if (FliesRun && GameSettings.BuzzerEnabled && link != null) link.Send(ControllerProtocol.FormatNotes(notes));
         }
 
         public void SetEmpLamp(ControllerProtocol.Lamp mode)
@@ -215,7 +216,7 @@ namespace GeometricFlight.Input
             bool fresh = connected && snapshot.PacketCount != lastPacketCount;
             lastPacketCount = snapshot.PacketCount;
 
-            // Unscaled: calibration and menus run while gameplay time is paused.
+            // Unscaled: menus run while gameplay time is paused.
             Throttle.Update(Time.unscaledDeltaTime, fresh, snapshot.Packet.ThrottleRaw, Calibration);
 
             ControllerPacket p = snapshot.Packet;
@@ -239,6 +240,7 @@ namespace GeometricFlight.Input
                 wasConnected = connected;
                 empLamp = null;
                 lights = null;
+                idleSentAt = double.NegativeInfinity;
                 if (connected)
                 {
                     if (Simulator == null) PlayerPrefs.SetString(PortKey, snapshot.PortName);
@@ -251,7 +253,7 @@ namespace GeometricFlight.Input
             }
 
             bool throttleLost = connected && Throttle.SignalLost;
-            if (throttleLost && !wasThrottleLost) PlayTone(330, 250);
+            if (throttleLost && !wasThrottleLost) PlayNotes(CockpitSounds.ThrottleLost);
             wasThrottleLost = throttleLost;
         }
 
@@ -259,16 +261,21 @@ namespace GeometricFlight.Input
         private void LateUpdate()
         {
             if (!State.Connected) return;
-            string row = Display.Next(Time.unscaledTimeAsDouble);
+            double now = Time.unscaledTimeAsDouble;
+            string row = Display.Next(now);
             if (row != null) link.Send(row);
+            if (!FliesRun) SendIdle(now);
         }
 
-        private static ControllerCalibration LoadCalibration()
+        /// <summary>While the cockpit isn't flying it plays its own idle lights, and draws its own LCD screen when no
+        /// game screen shows one. Resent every IdleKeepAlive, and at once when the screen changes hands.</summary>
+        private void SendIdle(double now)
         {
-            string json = PlayerPrefs.GetString(CalibrationKey, "");
-            if (string.IsNullOrEmpty(json)) return new ControllerCalibration();
-            try { return JsonUtility.FromJson<ControllerCalibration>(json) ?? new ControllerCalibration(); }
-            catch (ArgumentException) { return new ControllerCalibration(); }
+            bool ownScreen = !Display.ScreenActive;
+            if (ownScreen == idleOwnScreen && now - idleSentAt < IdleKeepAlive) return;
+            link.Send(ControllerProtocol.FormatIdle(ownScreen));
+            idleOwnScreen = ownScreen;
+            idleSentAt = now;
         }
     }
 }

@@ -61,8 +61,8 @@ namespace GeometricFlight.Input
 
         private static void SoundWavePhase(ArenaWavePhase phase)
         {
-            if (phase == ArenaWavePhase.Incoming) ControllerService.Instance.PlayTone(440, 180);
-            else if (phase == ArenaWavePhase.Cleared) ControllerService.Instance.PlayTone(1320, 220);
+            if (phase == ArenaWavePhase.Incoming) ControllerService.Instance.PlayNotes(CockpitSounds.WaveIncoming);
+            else if (phase == ArenaWavePhase.Cleared) ControllerService.Instance.PlayNotes(CockpitSounds.WaveCleared);
         }
 
         private static void OnRingScored(int ring) => Rumble.Play(Rumble.Event.RingPass);
@@ -70,7 +70,7 @@ namespace GeometricFlight.Input
         // The crash has its own rumble when the ship breaks up (ShipRebuild).
         private void OnShieldHit(int remaining)
         {
-            ControllerService.Instance.PlayTone(remaining == 0 ? 220 : 262, remaining == 0 ? 500 : 150);
+            ControllerService.Instance.PlayNotes(remaining == 0 ? CockpitSounds.ShieldGone : CockpitSounds.ShieldHit);
             if (remaining > 0) Rumble.Play(remaining == 1 ? Rumble.Event.LastShieldCell : Rumble.Event.ShieldHit);
         }
 
@@ -82,7 +82,8 @@ namespace GeometricFlight.Input
                 if (candidate.Contains(z)) { zone = candidate; break; }
             if (zone == currentZone) return;
             currentZone = zone;
-            if (zone != null) ControllerService.Instance.PlayTone(zone.Type == ThrottleZone.Kind.Slow ? 523 : 1047, 90);
+            if (zone != null)
+                ControllerService.Instance.PlayNotes(zone.Type == ThrottleZone.Kind.Slow ? CockpitSounds.SlowZone : CockpitSounds.FastZone);
         }
 
         private void LateUpdate() => SoundWeapons();
@@ -100,17 +101,17 @@ namespace GeometricFlight.Input
             bool armed = authority.Armed;
             if (armKnown && armed != wasArmed)
             {
-                service.PlayTone(armed ? 880 : 330, armed ? 160 : 90);
+                service.PlayNotes(armed ? CockpitSounds.Armed : CockpitSounds.Safe);
                 if (armed) Rumble.Play(Rumble.Event.Armed);
             }
             armKnown = true;
             wasArmed = armed;
-            if (authority.RefusedThisFrame) service.PlayTone(247, 70); // short, so it can't be taken for a hit
+            if (authority.RefusedThisFrame) service.PlayNotes(CockpitSounds.Refused); // short, so it can't be taken for a hit
             MissileLockState state = missiles.State;
             int step = state.IsPainting ? state.Locks.Count * 4 + Mathf.FloorToInt(state.Progress * 3f) : -1;
-            if (missiles.MissilesFired > lastFired) service.PlayTone(660, 120);
+            if (missiles.MissilesFired > lastFired) service.PlayNotes(CockpitSounds.MissileAway);
             else if (state.Locks.Count > lastLocks || step > toneStep)
-                service.PlayTone(440 + Mathf.Max(0, step) * 35, 55);
+                service.PlayNotes(CockpitSounds.PaintStep(step));
             if (state.Locks.Count > lastLocks) Rumble.Play(Rumble.Event.LockComplete);
             toneStep = step;
             lastLocks = state.Locks.Count;

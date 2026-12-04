@@ -73,6 +73,20 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
+        public void KnowsWhetherAScreenIsShowing()
+        {
+            var display = new ControllerDisplay();
+            display.Show("TITLE", "");
+            display.Next(0.0);
+            Assert.That(display.ScreenActive, "a screen showed since the last frame");
+            display.Next(0.1);
+            Assert.That(display.ScreenActive, Is.False, "no screen this frame: the cockpit draws its own");
+            display.Flash("LINK", "COM3", 1.0);
+            display.Next(0.2);
+            Assert.That(display.ScreenActive, "a flash counts");
+        }
+
+        [Test]
         public void ResendsUnchangedRowsAsKeepAliveAndAfterInvalidate()
         {
             var display = new ControllerDisplay();

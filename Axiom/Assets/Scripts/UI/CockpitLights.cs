@@ -70,8 +70,8 @@ namespace GeometricFlight.UI
             lights[Mathf.Clamp(Mathf.FloorToInt(Mathf.Clamp01(speed) * BarLights), 0, BarLights - 1)] =
                 ControllerProtocol.LightLight;
             if (armed) lights[Arm] = ControllerProtocol.LightCyan;
-            if (locked) lights[Lock] = ControllerProtocol.LightCyan;
-            if (missile) lights[Missile] = ControllerProtocol.LightEmber;
+            if (locked) lights[Lock] = ControllerProtocol.LightEmber;
+            if (missile) lights[Missile] = ControllerProtocol.LightRed;
             if (proximity) lights[Prox] = ControllerProtocol.LightEmber;
             if (emp) lights[Emp] = ControllerProtocol.LightCyan;
             for (int i = 0; i < Mathf.Min(shieldMax, ShieldLights) && i < shield; i++)

@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace GeometricFlight.Input
 {
-    /// <summary>Per-controller calibration, saved as JSON in PlayerPrefs by ControllerService.</summary>
+    /// <summary>Raw cockpit axes to flight input. The firmware calibrates the cockpit (every axis 0-1023, centre 512),
+    /// so these defaults fit it; the deadzones absorb what remains of a resting stick's offset.</summary>
     [Serializable]
     public sealed class ControllerCalibration
     {

@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 
 namespace GeometricFlight.UI
 {
-    /// <summary>The menus over a run: pause with Options, Help and calibration, and the results. Observes LevelFlow and
+    /// <summary>The menus over a run: pause with Options and Help, and the results. Observes LevelFlow and
     /// calls its public actions; owns no rules. A UI cancel (B on a pad, or Esc) steps back as the pause input does.</summary>
     public sealed class RunMenus
     {
@@ -16,7 +16,6 @@ namespace GeometricFlight.UI
         private readonly Label resultsTitle;
         private readonly DamageFeedback damageFeedback;
         private readonly OptionsPanel options;
-        private readonly CalibrationPanel calibration;
         private readonly float failedResultsDelay, completedResultsDelay;
         private VisualElement shownPanel;
 
@@ -35,8 +34,7 @@ namespace GeometricFlight.UI
             helpPanel = root.Q("help-panel");
             bestRow = root.Q("best-row");
             resultsTitle = root.Q<Label>("results-title");
-            options = new OptionsPanel(root.Q("options-panel"), ShowPause, ShowCalibration);
-            calibration = new CalibrationPanel(root.Q("calibration-panel"), ShowOptions);
+            options = new OptionsPanel(root.Q("options-panel"), ShowPause);
             resumeButton = root.Q<Button>("resume-button");
             nextButton = root.Q<Button>("next-button");
             helpBack = root.Q<Button>("help-back");
@@ -65,19 +63,10 @@ namespace GeometricFlight.UI
 
         private void OnCancel(NavigationCancelEvent _) => flow.Back();
 
-        /// <summary>Calibration replaces the cockpit on the LCD while open.</summary>
-        public void TickCalibration() => calibration.Tick();
-
         private void ShowOptions()
         {
             options.Refresh();
             ShowOverlay(options.Root, options.FirstFocus);
-        }
-
-        private void ShowCalibration()
-        {
-            calibration.Open();
-            ShowOverlay(calibration.Root, calibration.FirstFocus);
         }
 
         private void OnStateChanged(RunState state)
@@ -85,8 +74,6 @@ namespace GeometricFlight.UI
             switch (state)
             {
                 case RunState.Playing:
-                    // Resuming mid-calibration abandons it and restores the old values.
-                    if (calibration.IsOpen) calibration.Cancel();
                     ShowOverlay(null, null);
                     break;
                 case RunState.Paused: ShowPause(); break;
@@ -104,8 +91,7 @@ namespace GeometricFlight.UI
         /// <summary>A step back leaves a submenu, as on the title screen.</summary>
         private bool LeaveSubmenu()
         {
-            if (calibration.IsOpen) calibration.Cancel();
-            else if (shownPanel == options.Root) options.Close();
+            if (shownPanel == options.Root) options.Close();
             else if (shownPanel == helpPanel) ShowPause();
             else return false;
             return true;
@@ -148,7 +134,7 @@ namespace GeometricFlight.UI
             if (panel != null) damageFeedback.ResetPulse();
             shownPanel = panel;
             screen.EnableInClassList("screen--dimmed", panel != null);
-            UiScreens.ShowOnly(panel, focus, pausePanel, resultsPanel, options.Root, helpPanel, calibration.Root);
+            UiScreens.ShowOnly(panel, focus, pausePanel, resultsPanel, options.Root, helpPanel);
         }
     }
 }

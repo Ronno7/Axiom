@@ -18,7 +18,7 @@ namespace GeometricFlight.UI
         private readonly Action back;
         private readonly List<Action> refreshes = new List<Action>();
 
-        public OptionsPanel(VisualElement root, Action back, Action calibrate)
+        public OptionsPanel(VisualElement root, Action back)
         {
             Root = root;
             this.back = back;
@@ -52,7 +52,6 @@ namespace GeometricFlight.UI
             Bind("reduced-entry", () => GameSettings.ReducedEntryAnimation, v => GameSettings.ReducedEntryAnimation = v);
             Refresh();
 
-            root.Q<Button>("options-calibrate").clicked += calibrate;
             root.Q<Button>("options-back").clicked += Close;
         }
 

@@ -75,6 +75,19 @@ namespace GeometricFlight.Input
         public static string FormatTone(int hz, int milliseconds) =>
             Frame(string.Format(CultureInfo.InvariantCulture, "BZ,{0},{1}", hz, milliseconds));
 
+        /// <summary>A buzzer figure: up to four notes the firmware plays back to back (a hz of 1 rests).</summary>
+        public static string FormatNotes(params (int hz, int ms)[] notes) => Frame(NotesBody(notes));
+
+        /// <summary>The figure's command without its checksum (what a log line starts with).</summary>
+        public static string NotesBody(params (int hz, int ms)[] notes)
+        {
+            var body = new StringBuilder("BZ");
+            for (int i = 0; i < notes.Length && i < 4; i++)
+                body.Append(',').Append(notes[i].hz.ToString(CultureInfo.InvariantCulture))
+                    .Append(',').Append(Mathf.Clamp(notes[i].ms, 1, 2000).ToString(CultureInfo.InvariantCulture));
+            return body.ToString();
+        }
+
         /// <summary>Cockpit rumble, level 0–255. milliseconds = 0 sets the steady level, which the
         /// firmware drops 1.5 s after the last one, so resend it while it should keep running.
         /// milliseconds &gt; 0 is a pulse on top of the steady level (up to 2000 ms).</summary>
@@ -88,13 +101,19 @@ namespace GeometricFlight.Input
         public static string FormatLamp(Lamp mode) =>
             Frame(string.Format(CultureInfo.InvariantCulture, "LA,{0}", (int)mode));
 
+        /// <summary>The cockpit isn't flying: it plays its own idle lights until the next panel frame, and with
+        /// <paramref name="ownScreen"/> draws its own LCD screen too (no game screen is showing one). Resent like
+        /// the rumble, so a closed game hands the cockpit back.</summary>
+        public static string FormatIdle(bool ownScreen) =>
+            Frame(string.Format(CultureInfo.InvariantCulture, "AT,{0}", ownScreen ? 1 : 0));
+
         /// <summary>The panel's light string, in wiring order: the throttle bar (1 to 8, front to back), the LINK, SLOW,
         /// FAST, PROX and EMP windows (9 to 13) and the shield (14 to 16).</summary>
         public const int PanelLights = 16;
 
         /// <summary>The colour codes a panel light takes: off, then the palette's Cyan (a normal state), Light (the
         /// throttle's marker) and Ember (danger).</summary>
-        public const char LightOff = '.', LightCyan = 'C', LightLight = 'L', LightEmber = 'E';
+        public const char LightOff = '.', LightCyan = 'C', LightLight = 'L', LightEmber = 'E', LightRed = 'R';
 
         /// <summary>Every panel light at once, one colour code each. Unknown codes go dark; a short frame is padded.</summary>
         public static string FormatLights(string codes)
@@ -103,7 +122,7 @@ namespace GeometricFlight.Input
             for (int i = 0; i < PanelLights; i++)
             {
                 char c = codes != null && i < codes.Length ? codes[i] : LightOff;
-                bool known = c == LightCyan || c == LightLight || c == LightEmber;
+                bool known = c == LightCyan || c == LightLight || c == LightEmber || c == LightRed;
                 body.Append(known ? c : LightOff);
             }
             return Frame(body.ToString());

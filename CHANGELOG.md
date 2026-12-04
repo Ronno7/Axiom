@@ -43,7 +43,7 @@
 - Auto aim holds a target a little past the edge of its cone.
 - The last shield cell stays bright, so danger never looks like an enemy's orange.
 - The CRT mode no longer flickers, and its scanlines are softer.
-- The cockpit's buzzer plays short plucked notes where it is loudest, so every one is heard.
+- The cockpit's buzzer plays short chip-style figures (an alert, a fanfare, rising and falling chirps) where it is loudest.
 - Help covers the ribbon and turning the camera to your target.
 - The lattice gates are smoked on their blocked side, so the open gap stands out.
 - The controller that presses PLAY flies the run, so a gamepad works with the cockpit plugged in.
@@ -55,6 +55,7 @@
 - Free look on the right stick.
 - The two aim diamonds ahead of the ship.
 - The Keyboard throttle option; the cockpit's lever is always its throttle.
+- The controller calibration screen; the cockpit calibrates itself.
 
 ### Fixed
 - A click on empty space no longer leaves the title with nothing for FIRE or A to press.

@@ -26,9 +26,9 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
-        public void ArmAndLockAreCyanAndTheMissileWarningEmber()
+        public void ArmIsCyanLockEmberAndTheMissileWarningRed()
         {
-            Assert.That(CockpitLights.Frame(0f, null, true, true, true, false, false, 3, 3), Is.EqualTo("L.......CCE..CCC"));
+            Assert.That(CockpitLights.Frame(0f, null, true, true, true, false, false, 3, 3), Is.EqualTo("L.......CER..CCC"));
         }
 
         [Test]
@@ -59,7 +59,7 @@ namespace GeometricFlight.Tests
         [Test]
         public void TheLightMessageCarriesSixteenKnownCodes()
         {
-            Assert.That(ControllerProtocol.FormatLights("CLEX"), Is.EqualTo(ControllerProtocol.Frame("LI,CLE.............")));
+            Assert.That(ControllerProtocol.FormatLights("CLERX"), Is.EqualTo(ControllerProtocol.Frame("LI,CLER............")));
             Assert.That(ControllerProtocol.FormatLights(null), Is.EqualTo(ControllerProtocol.Frame("LI,................")));
         }
     }

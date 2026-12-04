@@ -28,8 +28,10 @@ namespace GeometricFlight.Tests
         private const float NearTheRailEnd = 5900f;
         /// <summary>Inside the stadium, with over a kilometre of open floor ahead.</summary>
         private const float OpenFloor = 6700f;
-        private const string WaveArrivalTone = "BZ,440,180", WaveClearedTone = "BZ,1320,220";
-        private const string ArmedTone = "BZ,880,160", RefusedTone = "BZ,247,70";
+        private static readonly string WaveArrivalTone = ControllerProtocol.NotesBody(CockpitSounds.WaveIncoming),
+            WaveClearedTone = ControllerProtocol.NotesBody(CockpitSounds.WaveCleared);
+        private static readonly string ArmedTone = ControllerProtocol.NotesBody(CockpitSounds.Armed),
+            RefusedTone = ControllerProtocol.NotesBody(CockpitSounds.Refused);
 
         private readonly Display display;
         private OpeningDriver game;
@@ -404,6 +406,8 @@ namespace GeometricFlight.Tests
             yield return game.Wait(0.3f);
             Assert.That(game.Flow.State, Is.EqualTo(RunState.Playing), "losing a cockpit nobody flies doesn't pause");
             Assert.That(game.Authority.Armed, "and the weapons stay armed");
+            Assert.That(game.Cockpit.SentLines().Any(line => line.StartsWith("AT,1")),
+                "the idle cockpit was handed its own lights and screen");
         }
 
         [UnityTest]
@@ -443,13 +447,6 @@ namespace GeometricFlight.Tests
 
             game.ClickHud("pause-options-button");
             yield return game.Wait(0.3f);
-            game.ClickHud("options-calibrate");
-            yield return game.Wait(0.3f);
-            Assert.That(game.HudShows("calibration-panel"), "calibration opens");
-            yield return game.Capture("calibration");
-            yield return game.PressMenu();
-            AssertPausedOn("options-panel", "calibration-panel");
-
             game.ClickHud("options-back");
             yield return game.Wait(0.3f);
             AssertPausedOn("pause-panel", "options-panel");
@@ -580,7 +577,8 @@ namespace GeometricFlight.Tests
             yield return game.Until("a Program's lock", () => ProgramMissiles.Threat(jet) == MissileThreat.Locked, 8f);
             yield return game.Wait(0.2f);
             Assert.That(game.HudShows("hud-missile"), "the HUD warns of the lock");
-            Assert.That(PanelLights()[CockpitLights.Missile], Is.EqualTo('E'), "the panel's MISSILE light holds");
+            Assert.That(PanelLights()[CockpitLights.Missile], Is.EqualTo(ControllerProtocol.LightRed),
+                "the panel's MISSILE light holds, in red");
             yield return game.Capture("missile-lock");
 
             ProgramMissiles launcher = Object.FindAnyObjectByType<ProgramMissiles>();

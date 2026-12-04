@@ -27,7 +27,7 @@ namespace GeometricFlight.Tests
     internal sealed class OpeningDriver
     {
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
-        private const string HitTone = "BZ,262";
+        private static readonly string HitTone = ControllerProtocol.NotesBody(CockpitSounds.ShieldHit);
 
         private static readonly FieldInfo FlightState = typeof(ShipFlight).GetField("state", Private);
         private static readonly FieldInfo StepStarted = typeof(ArenaLessons).GetField("stepStarted", Private);

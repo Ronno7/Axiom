@@ -19,7 +19,7 @@ BLUE, YELLOW, GRAVITY_GREEN = "#1971c2", "#f2b705", "#2f9e44"
 SOLDER, SOLDER_EDGE = "#f08c00", "#7a4300"
 PLUGIN = "#495057"
 SIG = {"A0": "#2b8a3e", "A1": "#1864ab", "A2": "#5f3dc4", "D2": "#e8590c", "D3": "#c92a2a", "D4": "#7048e8", "D5": "#0c8599",
-       "D6": "#e64980", "D7": "#a61e4d", "D8": "#5c940d", "A3": "#f76707", "D12": "#9c36b5"}
+       "D6": "#e64980", "D7": "#a61e4d", "D10": "#5c940d", "A3": "#f76707", "D12": "#9c36b5"}
 I2C = [("GND", BLACK), ("VCC", RED), ("SDA", BLUE), ("SCL", YELLOW)]
 STICK_WIRE = "#adb5bd"   # factory leads (the joystick's twist and button wires, the light string)
 
@@ -238,7 +238,7 @@ ov_box(40, TOP + 530, PX - 40, 90, "H5  Throttle fader: Bourns PTL01, 100 mm", [
 cable("L", ly_["A3"], PX, [("G", BLACK), ("V", RED), ("S", SIG["A3"])])
 
 # Right side
-right = [("D6", TOP + 110, "light data"), ("D5", TOP + 300, "rumble (PWM)"), ("D8", TOP + 380, "buzzer")]
+right = [("D6", TOP + 110, "light data"), ("D5", TOP + 300, "rumble (PWM)"), ("D10", TOP + 380, "buzzer")]
 for name, y, desc in right:
     row("R", y, name, desc)
 CHAIN = (["#f1f3f5"] * 8 + ["#51cf66", "#339af0", "#ffa94d", "#ff6b6b", "#ffd43b"] + ["#4dabf7"] * 3)
@@ -258,8 +258,8 @@ ov_box(QX, TOP + 272, W - 40 - QX, 64, "H9  Rumble: Gravity vibration module (DF
     "Its Gravity cable + 3 male–female jumpers to the D5 row"], "plug-in", PLUGIN)
 cable("R", TOP + 300, QX, [("G", BLACK), ("V", RED), ("S", SIG["D5"])], plugmark)
 ov_box(QX, TOP + 352, W - 40 - QX, 64, "H6  Buzzer: Gravity digital buzzer (DFR0032)", [
-    "Its Gravity cable plugs onto the D8 row"], "plug-in", PLUGIN)
-cable("R", TOP + 380, QX, [("G", BLACK), ("V", RED), ("S", SIG["D8"])], plugmark)
+    "Its Gravity cable plugs onto the D10 row"], "plug-in", PLUGIN)
+cable("R", TOP + 380, QX, [("G", BLACK), ("V", RED), ("S", SIG["D10"])], plugmark)
 
 y = TOP + 470
 add(f'<rect x="{RX}" y="{y - 22}" width="22" height="44" rx="3" fill="#212529"/>')
@@ -278,7 +278,7 @@ line([(RX + 30, TOP + 560), (QX, TOP + 560)], GRAY, 6)
 ov_box(QX, TOP + 530, W - 40 - QX, 60, "H10  Panel USB cable (StarTech USBPNLBFBM1)", ["Uno to a socket in the back wall"],
        "plug-in", PLUGIN)
 t(QX + 12, TOP + 610, "D11 LOCK and D9 RIBBON: COM → G, NO → S; V and NC unused. Same wiring as H3.", "tiny")
-t(QX + 12, TOP + 628, "RIBBON waits for light ribbons in the game. Free: D10, D13 and I2C #2.", "tiny")
+t(QX + 12, TOP + 628, "RIBBON waits for light ribbons in the game. Free: D13 and I2C #2.", "tiny")
 
 # =====================================================================
 # 2  Harness details
@@ -415,14 +415,14 @@ notes(16, 202, [
     "Meter first: 1 to 3 reads about 10 kΩ; 1 to 2 changes as the lever moves.",
     "Put the pin 1 end at the back, towards the Uno; the pin 3 wire runs along the body to the front.",
     "It is about 16 cm from the shield: cut a 3-pin cable well off centre, so the long end reaches.",
-    "Which end gets 5 V only sets the direction. Calibration takes min and max, so either way works.",
+    "Which end gets 5 V only sets the direction: THROTTLE_REVERSED in the firmware matches it.",
     "Two M3 × 6 screws through the panel into its tapped holes. The LED in the lever stays unwired.",
-    "Replaces the HC-SR04 on D9 and D10, which are free now."], 17)
+    "Replaces the HC-SR04 on D9 and D10 (D9 is RIBBON now, D10 the buzzer)."], 17)
 add("</g>")
 
 # H6 buzzer ------------------------------------------------------------------------
-panel(COLS[2], R2, PW, PH, "H6  Buzzer: DFRobot Gravity DFR0032 (D8)", "plug-in", PLUGIN)
-ys = header(44, 90, "D8")
+panel(COLS[2], R2, PW, PH, "H6  Buzzer: DFRobot Gravity DFR0032 (D10)", "plug-in", PLUGIN)
+ys = header(44, 90, "D10")
 sock = gravity_module(TX, 64, 130, 76, "buzzer")
 for py, sy, c in zip(ys, sock, (BLACK, RED, GRAVITY_GREEN)):
     line([(60, py), (130, py), (200, sy), (TX - 4, sy)], c, 2.5)
@@ -430,7 +430,7 @@ for py, sy, c in zip(ys, sock, (BLACK, RED, GRAVITY_GREEN)):
 add(f'<circle cx="{TX + 110}" cy="102" r="13" fill="#212529"/>')
 t(170, 168, "Gravity cable (in the box)", "tiny", "middle")
 notes(16, 206, [
-    "No solder: its cable plugs onto the D8 row at one end and into the module at the other.",
+    "No solder: its cable plugs onto the D10 row at one end and into the module at the other.",
     "Black → G, red → V, green → S. It has its own transistor, so the pin isn't overloaded.",
     "Passive buzzer: it plays the pitch the game sends (the proximity beeps rise properly).",
     "Mount it anywhere near the Uno with two M3 screws or double-sided tape.",

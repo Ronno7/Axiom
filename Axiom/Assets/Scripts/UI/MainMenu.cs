@@ -22,7 +22,6 @@ namespace GeometricFlight.UI
         private VisualElement titlePanel;
         private VisualElement helpPanel;
         private OptionsPanel options;
-        private CalibrationPanel calibration;
         private Button playButton;
         private Button helpBack;
 
@@ -32,8 +31,7 @@ namespace GeometricFlight.UI
             root = GetComponent<UIDocument>().rootVisualElement;
             titlePanel = root.Q("title-panel");
             helpPanel = root.Q("help-panel");
-            options = new OptionsPanel(root.Q("options-panel"), ShowTitle, ShowCalibration);
-            calibration = new CalibrationPanel(root.Q("calibration-panel"), ShowOptions);
+            options = new OptionsPanel(root.Q("options-panel"), ShowTitle);
             playButton = root.Q<Button>("play-button");
             helpBack = root.Q<Button>("help-back");
             if (titleTexture != null)
@@ -48,7 +46,7 @@ namespace GeometricFlight.UI
             ShowTitle();
         }
 
-        private VisualElement[] Panels => new[] { titlePanel, options.Root, helpPanel, calibration.Root };
+        private VisualElement[] Panels => new[] { titlePanel, options.Root, helpPanel };
 
         /// <summary>PLAY, as the button presses it (the dev flight range presses it too).</summary>
         public void RequestPlay()
@@ -56,7 +54,7 @@ namespace GeometricFlight.UI
             if (!Suspended) PlayRequested?.Invoke();
         }
 
-        // The LCD mirrors the selected item; calibration replaces it while open.
+        // The LCD mirrors the selected item.
         private void Update()
         {
             if (Suspended) return;
@@ -71,7 +69,6 @@ namespace GeometricFlight.UI
             string bottom = armed ? $"{LcdGlyph.Right} ARM TO SAFE" : focused == null ? ""
                 : focused == "PLAY" ? $"{LcdGlyph.Right} PLAY [FIRE]" : $"{LcdGlyph.Right} {focused}";
             ControllerService.Instance.Display.Show(LcdTitle, bottom);
-            calibration.Tick();
         }
 
         private void ShowOptions()
@@ -80,19 +77,12 @@ namespace GeometricFlight.UI
             UiScreens.ShowOnly(options.Root, options.FirstFocus, Panels);
         }
 
-        private void ShowCalibration()
-        {
-            calibration.Open();
-            UiScreens.ShowOnly(calibration.Root, calibration.FirstFocus, Panels);
-        }
-
         private void ShowTitle() => UiScreens.ShowOnly(titlePanel, playButton, Panels);
 
         private void Back()
         {
             if (Suspended) return;
-            if (calibration.IsOpen) calibration.Cancel();
-            else if (options.Root.resolvedStyle.display == DisplayStyle.Flex) options.Close();
+            if (options.Root.resolvedStyle.display == DisplayStyle.Flex) options.Close();
             else if (helpPanel.resolvedStyle.display == DisplayStyle.Flex) ShowTitle();
         }
     }

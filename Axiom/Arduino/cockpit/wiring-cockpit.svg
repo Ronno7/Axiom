@@ -190,7 +190,7 @@
 <rect x="927" y="587" width="8" height="6" fill="#ced4da"/>
 <rect x="927" y="597" width="8" height="6" fill="#ced4da"/>
 <rect x="927" y="607" width="8" height="6" fill="#ced4da"/>
-<text x="910" y="598" class="pin" text-anchor="end" >D8</text>
+<text x="910" y="598" class="pin" text-anchor="end" >D10</text>
 <text x="910" y="613" class="tiny" text-anchor="end" style="fill:#a5d8ff">buzzer</text>
 <rect x="1000" y="290" width="560" height="190" rx="8" fill="#f8f9fa" stroke="#adb5bd"/>
 <text x="1012" y="312" class="part" text-anchor="start" >H7  Light string: 16 pre-wired LED modules</text>
@@ -255,7 +255,7 @@
 <line x1="1488" y1="430" x2="1499" y2="430" stroke="#e64980" stroke-width="2" marker-end="url(#arr)"/>
 <circle cx="1510" cy="430" r="10" fill="#4dabf7" stroke="#495057" stroke-width="1.3"/>
 <text x="1510" y="434" class="tinyb" text-anchor="middle" >16</text>
-<text x="1030" y="460" class="tiny" text-anchor="start" >1–8 throttle (front → back) · 9–13 LINK SLOW FAST PROX EMP · 14–16 shield</text>
+<text x="1030" y="460" class="tiny" text-anchor="start" >1–8 throttle (front → back) · 9–13 ARM LOCK MISSILE PROX EMP · 14–16 shield</text>
 <rect x="1000" y="492" width="560" height="64" rx="8" fill="#f8f9fa" stroke="#adb5bd"/>
 <text x="1012" y="514" class="part" text-anchor="start" >H9  Rumble: Gravity vibration module (DFR0440)</text>
 <rect x="1493.7" y="500" width="56.3" height="22" rx="11" fill="#495057"/>
@@ -271,7 +271,7 @@
 <text x="1012" y="594" class="part" text-anchor="start" >H6  Buzzer: Gravity digital buzzer (DFR0032)</text>
 <rect x="1493.7" y="580" width="56.3" height="22" rx="11" fill="#495057"/>
 <text x="1521.85" y="595" class="chip" text-anchor="middle" >plug-in</text>
-<text x="1012" y="614" class="small" text-anchor="start" >Its Gravity cable plugs onto the D8 row</text>
+<text x="1012" y="614" class="small" text-anchor="start" >Its Gravity cable plugs onto the D10 row</text>
 <polyline class="halo" points="1000,590 942,590"/><polyline points="1000,590 942,590" fill="none" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="985" y="585" width="10" height="10" rx="2" fill="#fff" stroke="#495057" stroke-width="2"/>
 <polyline class="halo" points="1000,600 942,600"/><polyline points="1000,600 942,600" fill="none" stroke="#d62828" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -307,7 +307,7 @@
 <text x="1521.85" y="773" class="chip" text-anchor="middle" >plug-in</text>
 <text x="1012" y="792" class="small" text-anchor="start" >Uno to a socket in the back wall</text>
 <text x="1012" y="830" class="tiny" text-anchor="start" >D11 LOCK and D9 RIBBON: COM → G, NO → S; V and NC unused. Same wiring as H3.</text>
-<text x="1012" y="848" class="tiny" text-anchor="start" >RIBBON waits for light ribbons in the game. Free: D10, D13 and I2C #2.</text>
+<text x="1012" y="848" class="tiny" text-anchor="start" >RIBBON waits for light ribbons in the game. Free: D13 and I2C #2.</text>
 <rect x="40" y="900" width="1520" height="3" fill="#212529"/>
 <text x="40" y="934" class="title2" text-anchor="start" >2  Harness by harness</text>
 <text x="40" y="956" class="small" text-anchor="start" >Where a 3-pin cable is cut in half, the plug goes on the shield row and the cut end is soldered to the part. Strip 5 mm, tin both ends, slide the heat-shrink on first.</text>
@@ -542,13 +542,13 @@
 <text x="16" y="219" class="tiny" text-anchor="start" >Meter first: 1 to 3 reads about 10 kΩ; 1 to 2 changes as the lever moves.</text>
 <text x="16" y="236" class="tiny" text-anchor="start" >Put the pin 1 end at the back, towards the Uno; the pin 3 wire runs along the body to the front.</text>
 <text x="16" y="253" class="tiny" text-anchor="start" >It is about 16 cm from the shield: cut a 3-pin cable well off centre, so the long end reaches.</text>
-<text x="16" y="270" class="tiny" text-anchor="start" >Which end gets 5 V only sets the direction. Calibration takes min and max, so either way works.</text>
+<text x="16" y="270" class="tiny" text-anchor="start" >Which end gets 5 V only sets the direction: THROTTLE_REVERSED in the firmware matches it.</text>
 <text x="16" y="287" class="tiny" text-anchor="start" >Two M3 × 6 screws through the panel into its tapped holes. The LED in the lever stays unwired.</text>
-<text x="16" y="304" class="tiny" text-anchor="start" >Replaces the HC-SR04 on D9 and D10, which are free now.</text>
+<text x="16" y="304" class="tiny" text-anchor="start" >Replaces the HC-SR04 on D9 and D10 (D9 is RIBBON now, D10 the buzzer).</text>
 </g>
 <g transform="translate(1070,1364)">
 <rect width="490" height="360" rx="10" fill="#f8f9fa" stroke="#ced4da"/>
-<text x="16" y="28" class="part" text-anchor="start" >H6  Buzzer: DFRobot Gravity DFR0032 (D8)</text>
+<text x="16" y="28" class="part" text-anchor="start" >H6  Buzzer: DFRobot Gravity DFR0032 (D10)</text>
 <rect x="419.7" y="11" width="56.3" height="22" rx="11" fill="#495057"/>
 <text x="447.85" y="26" class="chip" text-anchor="middle" >plug-in</text>
 <rect x="44" y="82" width="16" height="40" rx="3" fill="#212529"/>
@@ -558,7 +558,7 @@
 <text x="39" y="106" class="tinyb" text-anchor="end" >V</text>
 <rect x="49" y="111" width="6" height="6" fill="#ced4da"/>
 <text x="39" y="118" class="tinyb" text-anchor="end" >S</text>
-<text x="52" y="76" class="rowname" text-anchor="middle" >D8</text>
+<text x="52" y="76" class="rowname" text-anchor="middle" >D10</text>
 <rect x="300" y="64" width="130" height="76" rx="6" fill="#1c7ed6"/>
 <text x="354" y="107" class="pin" text-anchor="middle" font-size="12">buzzer</text>
 <rect x="296" y="84" width="12" height="36" rx="2" fill="#f1f3f5" stroke="#495057"/>
@@ -570,7 +570,7 @@
 <rect x="65" y="109" width="10" height="10" rx="2" fill="#fff" stroke="#495057" stroke-width="2"/>
 <circle cx="410" cy="102" r="13" fill="#212529"/>
 <text x="170" y="168" class="tiny" text-anchor="middle" >Gravity cable (in the box)</text>
-<text x="16" y="206" class="tiny" text-anchor="start" >No solder: its cable plugs onto the D8 row at one end and into the module at the other.</text>
+<text x="16" y="206" class="tiny" text-anchor="start" >No solder: its cable plugs onto the D10 row at one end and into the module at the other.</text>
 <text x="16" y="223" class="tiny" text-anchor="start" >Black → G, red → V, green → S. It has its own transistor, so the pin isn't overloaded.</text>
 <text x="16" y="240" class="tiny" text-anchor="start" >Passive buzzer: it plays the pitch the game sends (the proximity beeps rise properly).</text>
 <text x="16" y="257" class="tiny" text-anchor="start" >Mount it anywhere near the Uno with two M3 screws or double-sided tape.</text>
