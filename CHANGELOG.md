@@ -62,6 +62,7 @@
 - After a crash on the rail, the targets ahead come back and still count once.
 - LOCK targets arrive ahead of you after skipped rings or a crash.
 - The arena's flag waits at the lift while a wave rises, instead of pointing into the floor.
+- The GATE flag goes once you're in the exit, instead of pointing back at the gate behind you.
 
 ## [0.2.2] - 2026-11-23
 

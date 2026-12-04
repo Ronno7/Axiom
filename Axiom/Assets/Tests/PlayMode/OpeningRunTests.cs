@@ -791,6 +791,12 @@ namespace GeometricFlight.Tests
             if (gate != null && gate.isActiveAndEnabled)
             {
                 yield return game.Until("the exit gate to open", () => gate.IsOpen, 8f);
+                yield return game.Wait(3.2f); // the door clears the opening
+                game.Flight.Respawn(gate.transform.TransformPoint(0f, 0f, 10f));
+                yield return null;
+                yield return null;
+                Assert.That(gate.InOpening && !gate.Passed, "the jet is in the opening");
+                Assert.That(game.Flagged, Is.Null, "the flag no longer points back at the gate behind it");
                 game.Flight.Respawn(gate.Beyond);
             }
             yield return game.Until("the results", () => game.Flow.State == RunState.Completed, 8f);

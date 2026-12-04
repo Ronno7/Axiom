@@ -25,6 +25,8 @@ namespace GeometricFlight.Core
         public bool IsOpen => openedAt >= 0f;
         /// <summary>The ship has flown out through the open gate.</summary>
         public bool Passed { get; private set; }
+        /// <summary>The ship is in the opening, past the wall's inner face (as of the last <see cref="Watch"/>).</summary>
+        public bool InOpening { get; private set; }
         /// <summary>A point just beyond the opening, outside the stadium: a ship there has flown out.</summary>
         public Vector3 Beyond => transform.TransformPoint(0f, 0f, clearance + 10f);
 
@@ -43,7 +45,9 @@ namespace GeometricFlight.Core
         {
             if (!IsOpen || Passed) return;
             Vector3 local = transform.InverseTransformPoint(ship);
-            Passed = local.z > clearance && Mathf.Abs(local.x) < opening.x * 0.5f && Mathf.Abs(local.y) < opening.y * 0.5f;
+            bool across = Mathf.Abs(local.x) < opening.x * 0.5f && Mathf.Abs(local.y) < opening.y * 0.5f;
+            InOpening = across && local.z > 0f;
+            Passed = across && local.z > clearance;
         }
 
         private void Update()

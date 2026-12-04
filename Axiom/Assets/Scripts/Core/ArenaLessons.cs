@@ -194,7 +194,13 @@ namespace GeometricFlight.Core
                     else GuideWave();
                     break;
                 case Step.Ending:
-                    if (ExitGate != null) ExitGate.Watch(ship.transform.position);
+                    if (ExitGate != null)
+                    {
+                        ExitGate.Watch(ship.transform.position);
+                        // In the opening the flag would point back at the gate behind the ship.
+                        if (ExitGate.InOpening) guidance.ClearObjective();
+                        else guidance.ShowObjective(ExitGate.transform, "GATE");
+                    }
                     bool over = ExitGate != null
                         ? ExitGate.Passed || Time.time - stepStarted >= gateWaitSeconds
                         : Time.time - stepStarted >= endingSeconds;
