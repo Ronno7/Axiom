@@ -13,7 +13,6 @@ namespace GeometricFlight.Core
         private const string InvertVerticalKey = "axiom.invertVertical";
         private const string BuzzerKey = "axiom.buzzerEnabled";
         private const string ArcadeKey = "axiom.arcadeMode";
-        private const string KeyboardThrottleKey = "axiom.keyboardThrottleWithController";
         private const string ReducedEntryKey = "axiom.reducedEntryAnimation";
         private const string CockpitKey = "axiom.cockpitEnabled";
         /// <summary>The port of the last cockpit that connected, saved by ControllerService.</summary>
@@ -24,7 +23,6 @@ namespace GeometricFlight.Core
         private static bool invertVertical;
         private static bool buzzerEnabled = true;
         private static bool arcadeMode;
-        private static bool keyboardThrottleWithController;
         private static bool reducedEntryAnimation;
         private static bool cockpitEnabled;
 
@@ -75,19 +73,6 @@ namespace GeometricFlight.Core
             }
         }
 
-        /// <summary>Use the latched Q/E throttle while retaining the connected cockpit's stick,
-        /// buttons and MASTER ARM. Useful before the physical throttle is installed.</summary>
-        public static bool KeyboardThrottleWithController
-        {
-            get { Load(); return keyboardThrottleWithController; }
-            set
-            {
-                Load();
-                keyboardThrottleWithController = value;
-                PlayerPrefs.SetInt(KeyboardThrottleKey, value ? 1 : 0);
-            }
-        }
-
         /// <summary>Quiet entry preference shared by first and returning players.</summary>
         public static bool ReducedEntryAnimation
         {
@@ -124,7 +109,6 @@ namespace GeometricFlight.Core
             invertVertical = PlayerPrefs.GetInt(InvertVerticalKey, 0) == 1;
             buzzerEnabled = PlayerPrefs.GetInt(BuzzerKey, 1) == 1;
             arcadeMode = PlayerPrefs.GetInt(ArcadeKey, 0) == 1;
-            keyboardThrottleWithController = PlayerPrefs.GetInt(KeyboardThrottleKey, 0) == 1;
             reducedEntryAnimation = PlayerPrefs.GetInt(ReducedEntryKey, 0) == 1;
             cockpitEnabled = PlayerPrefs.GetInt(CockpitKey, PlayerPrefs.HasKey(ControllerPortKey) ? 1 : 0) == 1;
         }

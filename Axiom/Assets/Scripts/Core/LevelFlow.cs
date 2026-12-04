@@ -133,8 +133,11 @@ namespace GeometricFlight.Core
             if (!focused) Pause(PauseReason.FocusLost);
         }
 
-        // Safe response to losing the controller mid-run: stop, and say so.
-        private void OnControllerLost() => Pause(PauseReason.ControllerLost);
+        // Safe response to losing the controller mid-run: stop, and say so. A cockpit nobody flies can come and go.
+        private void OnControllerLost()
+        {
+            if (ControllerService.Instance.FliesRun) Pause(PauseReason.ControllerLost);
+        }
 
         // ControllerService runs before flight input. Its first reconnect packet can turn a held MENU
         // into a press edge; only a later deliberate press may resume the paused run.

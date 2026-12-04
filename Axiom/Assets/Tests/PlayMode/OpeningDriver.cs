@@ -214,12 +214,15 @@ namespace GeometricFlight.Tests
             }
         }
 
-        /// <summary>The quickest way from the title screen to the rail: the reduced entry.</summary>
-        public IEnumerator ReachControl()
+        /// <summary>The quickest way from the title screen to the rail: the reduced entry. PLAY is pressed with the
+        /// simulated cockpit's FIRE, so the cockpit flies the run; <paramref name="cockpit"/> false presses it as a
+        /// pad or the keyboard would, and the run is flown as if no cockpit were plugged in.</summary>
+        public IEnumerator ReachControl(bool cockpit = true)
         {
             GameSettings.ReducedEntryAnimation = true;
             yield return Wait(0.5f); // The waiting entry picks the option up.
-            ClickMenu("play-button");
+            if (cockpit) yield return PressPlayOnCockpit();
+            else ClickMenu("play-button");
             yield return Until("control arrives", () => !Flow.EntryHeld, 5f);
             yield return Wait(0.3f);
         }
@@ -230,6 +233,9 @@ namespace GeometricFlight.Tests
         public Toggle HudToggle(string name) => HudRoot.Q<Toggle>(name);
         public Toggle MenuToggle(string name) => MenuRoot.Q<Toggle>(name);
         public void ClickHud(string name) => Click(HudRoot.Q(name));
+
+        /// <summary>As a click on empty space does: the title's focused button lets go of its focus.</summary>
+        public void BlurMenu() => (MenuRoot.focusController?.focusedElement as VisualElement)?.Blur();
         public void ClickMenu(string name) => Click(MenuRoot.Q(name));
 
         private static bool IsShown(VisualElement element)
@@ -282,6 +288,14 @@ namespace GeometricFlight.Tests
         }
 
         public void Hands(bool fire = false, bool menuButton = false) => Cockpit.Set(512, 512, 597, fire, menuButton);
+
+        /// <summary>FIRE on the cockpit while the title's PLAY has focus, held until the game reads it.</summary>
+        public IEnumerator PressPlayOnCockpit()
+        {
+            Hands(fire: true);
+            yield return Until("the cockpit's FIRE to press PLAY", () => ControllerService.Instance.FliesRun, 3f);
+            Hands();
+        }
 
         public void SetKey(Key? key)
         {

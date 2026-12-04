@@ -226,45 +226,21 @@ namespace GeometricFlight.Tests
             Assert.That(heldKeys.Steering, Is.EqualTo(Vector2.left));
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
-        public void KeyboardThrottleWorksWithControllerStickAndButtonsRegardlessOfSensor(bool throttleValid)
-        {
-            var keys = new FlightInput(Vector2.zero, 0.6f, false, false);
-            var controller = new ControllerState(true, Vector2.up, -0.8f, throttleValid, true, true,
-                twist: 0.4f, lockHeld: true, empHeld: true);
-            FlightInput result = FlightInputMerge.Merge(keys, controller, true);
-            Assert.That(result.Throttle, Is.EqualTo(0.6f));
-            Assert.That(result.Steering, Is.EqualTo(Vector2.up));
-            Assert.That(result.Twist, Is.EqualTo(0.4f));
-            Assert.That(result.FireHeld && result.LockHeld && result.EmpHeld && result.PausePressed, Is.True);
-        }
-
-        [Test]
-        public void SelectedKeyboardThrottleCanHoldCruiseWithoutFallingBackToHardware()
-        {
-            var controller = new ControllerState(true, Vector2.up, 1f, true, false, false);
-            FlightInput result = FlightInputMerge.Merge(default, controller, true);
-            Assert.That(result.Throttle, Is.Zero, "Cruise is a valid selected setpoint, not an idle keyboard.");
-            Assert.That(result.Steering, Is.EqualTo(Vector2.up));
-        }
-
         [Test]
         public void HardwareThrottleLossKeepsFilteredSetpointInsteadOfSwitchingToStaleKeys()
         {
             var keys = new FlightInput(Vector2.zero, 1f, false, false);
             var controller = new ControllerState(true, Vector2.up, 0.3f, false, false, false);
-            FlightInput result = FlightInputMerge.Merge(keys, controller, false);
+            FlightInput result = FlightInputMerge.Merge(keys, controller);
             Assert.That(result.Throttle, Is.EqualTo(0.3f), "ThrottleFilter owns the existing ease back to cruise.");
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
-        public void DisconnectedInputDoesNotDependOnThrottlePreference(bool keyboardThrottle)
+        [Test]
+        public void WithoutACockpitEveryKeyboardControlPassesThrough()
         {
             var keys = new FlightInput(Vector2.left, -0.4f, true, true, twist: -0.2f,
                 lockHeld: true, empHeld: true);
-            FlightInput result = FlightInputMerge.Merge(keys, default, keyboardThrottle);
+            FlightInput result = FlightInputMerge.Merge(keys, default);
             Assert.That(result.Throttle, Is.EqualTo(-0.4f));
             Assert.That(result.Steering, Is.EqualTo(Vector2.left));
             Assert.That(result.Twist, Is.EqualTo(-0.2f));

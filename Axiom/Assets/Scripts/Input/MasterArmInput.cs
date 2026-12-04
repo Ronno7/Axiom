@@ -3,8 +3,8 @@ using UnityEngine.InputSystem;
 
 namespace GeometricFlight.Input
 {
-    /// <summary>Weapons authority: the MASTER ARM switch while a cockpit is connected, T on the keyboard or View on a
-    /// gamepad otherwise.</summary>
+    /// <summary>Weapons authority: the MASTER ARM switch while the cockpit flies the run, T on the keyboard or View on
+    /// a gamepad otherwise.</summary>
     [DefaultExecutionOrder(-25), DisallowMultipleComponent]
     public sealed class MasterArmInput : FlightInputSource
     {
@@ -15,8 +15,8 @@ namespace GeometricFlight.Input
         private bool previousArmed;
         private bool previousPhysical;
         public bool WeaponsAvailable { get; set; }
-        public bool HasPhysicalSwitch => ControllerService.Current != null && ControllerService.Current.State.Connected;
-        public bool Armed => HasPhysicalSwitch ? ControllerService.Current.State.Armed : keyboardArmed;
+        public bool HasPhysicalSwitch => ControllerService.Current != null && ControllerService.Current.Flight.Connected;
+        public bool Armed => HasPhysicalSwitch ? ControllerService.Current.Flight.Armed : keyboardArmed;
         public FlightInput RawInput { get; private set; }
         public bool RefusedThisFrame => authority.RefusedThisFrame;
 

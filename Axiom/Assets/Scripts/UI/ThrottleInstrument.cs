@@ -96,7 +96,7 @@ namespace GeometricFlight.UI
 
             Vector2 speeds = zone.RecommendedCruiseMultiple * flight.CruiseSpeed;
             Guidance = flight.TargetSpeed < speeds.x - 0.01f ? 1 : flight.TargetSpeed > speeds.y + 0.01f ? -1 : 0;
-            bool keys = !ControllerService.Instance.State.Connected || GameSettings.KeyboardThrottleWithController;
+            bool keys = !ControllerService.Instance.Flight.Connected;
             string hint = Guidance > 0 ? (keys ? "RAISE  [E]" : "RAISE")
                 : Guidance < 0 ? (keys ? "LOWER  [Q]" : "LOWER") : "HOLD";
             if (hint == shownHint) return;

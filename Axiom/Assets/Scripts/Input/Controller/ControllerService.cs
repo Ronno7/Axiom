@@ -76,6 +76,33 @@ namespace GeometricFlight.Input
         public event Action Connected;
         public event Action Disconnected;
         public ControllerState State { get; private set; }
+
+        /// <summary>The cockpit flies the current run: its FIRE pressed PLAY. A run started from a pad, the keyboard or
+        /// the mouse is flown as if no cockpit were plugged in, and the cockpit stays dark and quiet through it; the
+        /// menus answer the cockpit either way.</summary>
+        public bool FliesRun { get; private set; }
+
+        /// <summary>The cockpit as a run's flight sees it: <see cref="State"/> while it flies the run, unplugged
+        /// otherwise.</summary>
+        public ControllerState Flight => FliesRun ? State : default;
+
+        /// <summary>A run begins: <paramref name="cockpit"/> when the cockpit's FIRE pressed PLAY.</summary>
+        public void BeginRun(bool cockpit)
+        {
+            if (!cockpit) EndRun();
+            FliesRun = cockpit;
+        }
+
+        /// <summary>Back on the title, nothing flies yet: the cockpit's lights and EMP lamp go dark until the next
+        /// PLAY chooses.</summary>
+        public void EndRun()
+        {
+            FliesRun = false;
+            if (!State.Connected || link == null) return;
+            SetLights("");
+            link.Send(ControllerProtocol.FormatLamp(ControllerProtocol.Lamp.Off));
+            empLamp = ControllerProtocol.Lamp.Off;
+        }
         public LinkSnapshot Link { get; private set; }
         public ControllerCalibration Calibration { get; private set; }
         public ThrottleFilter Throttle { get; } = new ThrottleFilter();
@@ -137,12 +164,12 @@ namespace GeometricFlight.Input
         /// <summary>Buzzer tone, if a controller is connected and the buzzer is enabled in Options.</summary>
         public void PlayTone(int hz, int milliseconds)
         {
-            if (GameSettings.BuzzerEnabled && link != null) link.Send(ControllerProtocol.FormatTone(hz, milliseconds));
+            if (FliesRun && GameSettings.BuzzerEnabled && link != null) link.Send(ControllerProtocol.FormatTone(hz, milliseconds));
         }
 
         public void SetEmpLamp(ControllerProtocol.Lamp mode)
         {
-            if (!State.Connected || empLamp == mode) return;
+            if (!Flight.Connected || empLamp == mode) return;
             link?.Send(ControllerProtocol.FormatLamp(mode));
             empLamp = mode;
         }
@@ -162,7 +189,10 @@ namespace GeometricFlight.Input
             lightsSentAt = now;
         }
 
-        public void PulseRumble(int level, int milliseconds) => link?.Send(ControllerProtocol.FormatRumble(level, milliseconds));
+        public void PulseRumble(int level, int milliseconds)
+        {
+            if (FliesRun) link?.Send(ControllerProtocol.FormatRumble(level, milliseconds));
+        }
 
         private void StartLink(SimulatedLineTransport simulator)
         {
@@ -221,7 +251,7 @@ namespace GeometricFlight.Input
             }
 
             bool throttleLost = connected && Throttle.SignalLost;
-            if (throttleLost && !wasThrottleLost && !GameSettings.KeyboardThrottleWithController) PlayTone(330, 250);
+            if (throttleLost && !wasThrottleLost) PlayTone(330, 250);
             wasThrottleLost = throttleLost;
         }
 

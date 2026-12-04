@@ -105,6 +105,7 @@ namespace GeometricFlight.Core
             cameraRotation = view.transform.rotation;
             cameraFov = view.fieldOfView;
             chase.enabled = false;
+            ControllerService.Instance.EndRun(); // Nothing flies on the title; the next PLAY chooses.
             authority.PrepareRun(tutorial: true); // SAFE on the keyboard: the rail's weapons lesson teaches arming.
             hull.enabled = false;
             shield.TakesHits = false;
@@ -142,6 +143,11 @@ namespace GeometricFlight.Core
             if (!isActiveAndEnabled || started || root == null ||
                 titlePanel.resolvedStyle.display == DisplayStyle.None || !presentation.IsConfigured) return;
             if (!flow.BeginEntry()) return;
+            // The device that pressed PLAY flies the run: the cockpit if its FIRE is down now, otherwise the pad, keys
+            // or mouse, as if no cockpit were plugged in.
+            ControllerState device = ControllerService.Instance.State;
+            bool cockpit = device.Connected && device.Fire;
+            ControllerService.Instance.BeginRun(cockpit);
             foreach (string name in new[] { "game-title", "play-button", "options-button", "help-button", "quit-button" })
             {
                 VisualElement element = root.Q(name);
@@ -169,7 +175,7 @@ namespace GeometricFlight.Core
             Vector3 glided = Vector3.forward * backdrop.Travelled;
             cameraStart += glided;
             admission += glided;
-            levelUi.CockpitEnabled = true;
+            levelUi.CockpitEnabled = cockpit;
             look.EntryControlled = true;
             // Menu input has ended. The existing run document now owns all navigation and pause UI.
             menuDocument.sortingOrder = levelDocument.sortingOrder - 1f;
@@ -341,9 +347,8 @@ namespace GeometricFlight.Core
             {
                 case "route": return returning ? "RETURN RUN" : "TRAINING";
                 case "input":
-                    ControllerState device = ControllerService.Instance.State;
-                    return !device.Connected ? (CombinedFlightInput.GamepadInUse ? "GAMEPAD" : "KEYBOARD")
-                        : GameSettings.KeyboardThrottleWithController ? "COCKPIT + KEYBOARD THROTTLE" : "COCKPIT";
+                    return ControllerService.Instance.Flight.Connected ? "COCKPIT"
+                        : CombinedFlightInput.GamepadInUse ? "GAMEPAD" : "KEYBOARD";
                 case "handling": return "ROLL & PITCH";
                 case "passage": return $"PASSAGE {passage.Width:0} X {passage.Height:0} M";
                 case "shield": return shield.State == null ? "-" : $"{shield.State.Current} / {shield.State.Max}";

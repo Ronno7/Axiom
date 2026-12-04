@@ -9,22 +9,21 @@ namespace GeometricFlight.Core
     {
         public enum Controls { Keyboard, Gamepad, Cockpit }
 
-        /// <summary>What the player is flying with: the cockpit while connected, else the keyboard or pad last used.</summary>
-        public static Controls Current => ControllerService.Instance.State.Connected ? Controls.Cockpit
+        /// <summary>What the player is flying with: the cockpit while it flies the run, else the keyboard or pad last
+        /// used.</summary>
+        public static Controls Current => ControllerService.Instance.Flight.Connected ? Controls.Cockpit
             : CombinedFlightInput.GamepadInUse ? Controls.Gamepad : Controls.Keyboard;
 
-        public static string Resolve(string line) =>
-            Resolve(line, Current, GameSettings.KeyboardThrottleWithController);
+        public static string Resolve(string line) => Resolve(line, Current);
 
-        public static string Resolve(string line, Controls controls, bool keyboardThrottleWithCockpit)
+        public static string Resolve(string line, Controls controls)
         {
             if (string.IsNullOrEmpty(line)) return line;
             bool pad = controls == Controls.Gamepad, keys = controls == Controls.Keyboard;
-            bool keyThrottle = keys || (controls == Controls.Cockpit && keyboardThrottleWithCockpit);
             return line.Replace("{fire}", pad ? "[A]" : keys ? "[SPACE]" : "[FIRE]")
-                .Replace("{lower}", pad ? "[LT]" : keyThrottle ? "[Q]" : "THROTTLE BACK")
-                .Replace("{raise}", pad ? "[RT]" : keyThrottle ? "[E]" : "THROTTLE FORWARD")
-                .Replace("{boost}", pad ? "HOLD [RT]" : keyThrottle ? "HOLD [E]" : "TO THE FINAL STOP")
+                .Replace("{lower}", pad ? "[LT]" : keys ? "[Q]" : "THROTTLE BACK")
+                .Replace("{raise}", pad ? "[RT]" : keys ? "[E]" : "THROTTLE FORWARD")
+                .Replace("{boost}", pad ? "HOLD [RT]" : keys ? "HOLD [E]" : "TO THE FINAL STOP")
                 .Replace("{arm}", pad ? "[VIEW]" : keys ? "[T]" : "[MASTER ARM]")
                 .Replace("{lock}", pad ? "[B]" : keys ? "[LEFT SHIFT]" : "[LOCK]")
                 .Replace("{emp}", pad ? "[Y]" : keys ? "[R]" : "[EMP]")

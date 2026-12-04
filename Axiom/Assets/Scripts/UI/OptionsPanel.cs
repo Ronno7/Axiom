@@ -47,8 +47,6 @@ namespace GeometricFlight.UI
                 GameSettings.CockpitEnabled = v;
                 ControllerService.Instance.RefreshLink();
             });
-            Bind("keyboard-throttle", () => GameSettings.KeyboardThrottleWithController,
-                v => GameSettings.KeyboardThrottleWithController = v);
             Bind("controller-buzzer", () => GameSettings.BuzzerEnabled, v => GameSettings.BuzzerEnabled = v);
             Bind("arcade-mode", () => GameSettings.ArcadeMode, v => GameSettings.ArcadeMode = v);
             Bind("reduced-entry", () => GameSettings.ReducedEntryAnimation, v => GameSettings.ReducedEntryAnimation = v);

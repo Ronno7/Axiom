@@ -81,7 +81,7 @@ namespace GeometricFlight.UI
             float now)
         {
             ControllerState controller = ControllerService.Instance.State;
-            if (controller.Connected && !GameSettings.KeyboardThrottleWithController && !controller.ThrottleValid)
+            if (controller.Connected && !controller.ThrottleValid)
                 return LcdGlyph.Center(now % 1f < 0.5f ? "THROTTLE LOST" : "HOLDING CRUISE");
             if (proximity.Active)
                 return LcdGlyph.Center(proximity.Pulse ? "! PROXIMITY !" : "");

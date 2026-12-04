@@ -60,6 +60,10 @@ namespace GeometricFlight.UI
         private void Update()
         {
             if (Suspended) return;
+            // A click on empty space (or the window losing focus) leaves the title with nothing focused, and the
+            // cockpit's FIRE and a pad's A press only the focused button: PLAY takes the focus back.
+            if (titlePanel.resolvedStyle.display == DisplayStyle.Flex && root.focusController?.focusedElement == null)
+                playButton.Focus();
             string focused = UiScreens.FocusedLabel(root);
             // On the LCD only: a cockpit left ARMED by the last pilot would skip the arming lesson, so ask for SAFE.
             ControllerState cockpit = ControllerService.Instance.State;

@@ -24,6 +24,7 @@
 - A calm British voice reports shields and flight control online as the entry ends.
 - Far off behind the title, two jets dogfight until you press PLAY.
 - The cockpit's lights show the throttle, the ARM, LOCK, MISSILE, PROX and EMP warnings, and the shield.
+- When it isn't flying, the cockpit plays its own light patterns (hold MENU, tap LOCK) and a showcase (hold MENU, press EMP).
 - The cockpit's display names the control each lesson asks for.
 - Rumble on the cockpit and the Xbox controller gives each event its own feel, down to each scored ring.
 - The results show your best time.
@@ -42,9 +43,10 @@
 - Auto aim holds a target a little past the edge of its cone.
 - The last shield cell stays bright, so danger never looks like an enemy's orange.
 - The CRT mode no longer flickers, and its scanlines are softer.
-- The cockpit's buzzer tones are higher, so every one is heard.
+- The cockpit's buzzer plays short plucked notes where it is loudest, so every one is heard.
 - Help covers the ribbon and turning the camera to your target.
 - The lattice gates are smoked on their blocked side, so the open gap stands out.
+- The controller that presses PLAY flies the run, so a gamepad works with the cockpit plugged in.
 
 ### Removed
 - The tutorial's second slow weave.
@@ -52,8 +54,10 @@
 - The par time on the results.
 - Free look on the right stick.
 - The two aim diamonds ahead of the ship.
+- The Keyboard throttle option; the cockpit's lever is always its throttle.
 
 ### Fixed
+- A click on empty space no longer leaves the title with nothing for FIRE or A to press.
 - After a crash on the rail, the targets ahead come back and still count once.
 - LOCK targets arrive ahead of you after skipped rings or a crash.
 

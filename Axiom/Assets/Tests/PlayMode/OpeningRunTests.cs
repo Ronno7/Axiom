@@ -375,6 +375,38 @@ namespace GeometricFlight.Tests
         }
 
         [UnityTest]
+        public IEnumerator AClickOnEmptySpaceLeavesPlayReadyForTheCockpit()
+        {
+            yield return game.Wait(0.3f);
+            game.BlurMenu();
+            yield return null;
+            yield return game.ReachControl(); // the cockpit's FIRE presses PLAY
+            Assert.That(ControllerService.Instance.FliesRun, "the cockpit flies the run");
+        }
+
+        [UnityTest]
+        public IEnumerator AStartFromTheKeyboardFliesAsIfNoCockpitWerePluggedIn()
+        {
+            yield return game.ReachControl(cockpit: false);
+            Assert.That(ControllerService.Instance.State.Connected, "the cockpit is still plugged in");
+            Assert.That(ControllerService.Instance.FliesRun, Is.False, "but the keyboard pressed PLAY");
+            Assert.That(TutorialCaptions.Current, Is.Not.EqualTo(TutorialCaptions.Controls.Cockpit),
+                "the prompts name keys or pad buttons");
+
+            game.Cockpit.Set(512, 512, 1023, false); // the lever at full
+            yield return game.Wait(0.6f);
+            Assert.That(game.Flight.Throttle, Is.LessThan(0.2f), "the cockpit's lever doesn't move the throttle");
+            yield return game.PressKey(Key.T);
+            Assert.That(game.Authority.Armed, "T arms with a cockpit plugged in");
+
+            game.Cockpit.SetUnplugged(true);
+            yield return game.Until("the cockpit to drop", () => !ControllerService.Instance.State.Connected, 4f);
+            yield return game.Wait(0.3f);
+            Assert.That(game.Flow.State, Is.EqualTo(RunState.Playing), "losing a cockpit nobody flies doesn't pause");
+            Assert.That(game.Authority.Armed, "and the weapons stay armed");
+        }
+
+        [UnityTest]
         public IEnumerator LosingFocusPauses()
         {
             yield return game.ReachControl();

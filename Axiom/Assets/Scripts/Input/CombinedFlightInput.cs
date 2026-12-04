@@ -3,8 +3,9 @@ using UnityEngine;
 
 namespace GeometricFlight.Input
 {
-    /// <summary>The ship's input: the keyboard and a gamepad always work; the Arduino controller joins in when
-    /// connected. The flight reads this source, and it reads each device exactly once per frame.</summary>
+    /// <summary>The ship's input: the keyboard and a gamepad always work; the cockpit joins in when it flies the run
+    /// (<see cref="ControllerService.FliesRun"/>). The flight reads this source, and it reads each device exactly once
+    /// per frame.</summary>
     [DisallowMultipleComponent]
     public sealed class CombinedFlightInput : FlightInputSource
     {
@@ -12,7 +13,7 @@ namespace GeometricFlight.Input
         [Tooltip("An Xbox-style gamepad, flown alongside the keyboard.")]
         [SerializeField] private GamepadFlightInput gamepad;
 
-        /// <summary>True while a controller is connected (HUD prompts adapt to it).</summary>
+        /// <summary>True while the cockpit flies the run (its lever is the throttle).</summary>
         public bool UsingController { get; private set; }
 
         /// <summary>The gamepad, rather than the keyboard, was the last one used; prompts name its buttons.</summary>
@@ -27,16 +28,15 @@ namespace GeometricFlight.Input
             FlightInput keys = keyboard != null && keyboard.isActiveAndEnabled ? keyboard.ReadInput(deltaTime) : default;
             if (gamepad != null && gamepad.Actuated) GamepadInUse = true;
             else if (keyboard != null && keyboard.Actuated) GamepadInUse = false;
-            ControllerState controller = ControllerService.Instance.State;
+            ControllerState controller = ControllerService.Instance.Flight;
             UsingController = controller.Connected;
             FlightInput local = FlightInputMerge.Local(keys, pad);
-            return FlightInputMerge.Merge(local, controller, GameSettings.KeyboardThrottleWithController);
+            return FlightInputMerge.Merge(local, controller);
         }
 
         /// <summary>Only the latched throttle (keys and triggers) can be moved; a connected lever stays where it is.</summary>
         public override bool LimitThrottle(float setpoint) =>
-            keyboard != null && (!UsingController || GameSettings.KeyboardThrottleWithController)
-            && keyboard.LimitThrottle(setpoint);
+            keyboard != null && !UsingController && keyboard.LimitThrottle(setpoint);
     }
 
     public static class FlightInputMerge
@@ -56,12 +56,11 @@ namespace GeometricFlight.Input
         }
 
         /// <summary>Without a controller, keyboard input passes through. With one: its stick (and twist)
-        /// steers unless a steering (or twist) key is held. The selected throttle source supplies its
-        /// setpoint, and weapons, the ribbon and pause come from either device. The cockpit has no target view
-        /// button, so the local one passes through. Hardware throttle retains its filtered ease to cruise on sensor
-        /// loss; it never silently switches to a stale keyboard setpoint.</summary>
-        public static FlightInput Merge(FlightInput keyboard, ControllerState controller,
-            bool keyboardThrottleWithController = false)
+        /// steers unless a steering (or twist) key is held, its lever is the throttle, and weapons, the ribbon and
+        /// pause come from either device. The cockpit has no target view button, so the local one passes through.
+        /// The lever keeps its filtered ease to cruise on sensor loss; it never switches to a stale keyboard
+        /// setpoint.</summary>
+        public static FlightInput Merge(FlightInput keyboard, ControllerState controller)
         {
             if (!controller.Connected)
                 return new FlightInput(keyboard.Steering, keyboard.Throttle, keyboard.FireHeld,
@@ -70,8 +69,7 @@ namespace GeometricFlight.Input
                     keyboard.TargetViewHeld);
             Vector2 steering = keyboard.Steering.sqrMagnitude > 0.0001f ? keyboard.Steering : controller.Stick;
             float twist = Mathf.Abs(keyboard.Twist) > 0.0001f ? keyboard.Twist : controller.Twist;
-            float throttle = keyboardThrottleWithController ? keyboard.Throttle : controller.Throttle;
-            return new FlightInput(steering, throttle,
+            return new FlightInput(steering, controller.Throttle,
                 keyboard.FireHeld || controller.Fire, keyboard.PausePressed || controller.MenuPressed,
                 twist, keyboard.LockHeld || controller.LockHeld,
                 keyboard.LockCancelled || controller.LockCancelled, keyboard.EmpHeld || controller.EmpHeld,

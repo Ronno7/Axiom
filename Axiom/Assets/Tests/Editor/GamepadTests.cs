@@ -98,14 +98,12 @@ namespace GeometricFlight.Tests
         public void PromptsNameTheButtonsOfWhateverIsFlying()
         {
             const string line = "{fire} {lower} {raise} {boost} {arm} {lock} {emp}";
-            Assert.That(TutorialCaptions.Resolve(line, TutorialCaptions.Controls.Gamepad, false),
+            Assert.That(TutorialCaptions.Resolve(line, TutorialCaptions.Controls.Gamepad),
                 Is.EqualTo("[A] [LT] [RT] HOLD [RT] [VIEW] [B] [Y]"));
-            Assert.That(TutorialCaptions.Resolve(line, TutorialCaptions.Controls.Keyboard, false),
+            Assert.That(TutorialCaptions.Resolve(line, TutorialCaptions.Controls.Keyboard),
                 Is.EqualTo("[SPACE] [Q] [E] HOLD [E] [T] [LEFT SHIFT] [R]"));
-            Assert.That(TutorialCaptions.Resolve(line, TutorialCaptions.Controls.Cockpit, false),
+            Assert.That(TutorialCaptions.Resolve(line, TutorialCaptions.Controls.Cockpit),
                 Is.EqualTo("[FIRE] THROTTLE BACK THROTTLE FORWARD TO THE FINAL STOP [MASTER ARM] [LOCK] [EMP]"));
-            Assert.That(TutorialCaptions.Resolve("{raise}", TutorialCaptions.Controls.Cockpit, true), Is.EqualTo("[E]"),
-                "the cockpit with keyboard throttle names the keys for the throttle only");
         }
 
         // Every card line in the opening that names a panel control, and what the cockpit's LCD says for it.

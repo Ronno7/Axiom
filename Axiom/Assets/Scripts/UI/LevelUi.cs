@@ -282,11 +282,9 @@ namespace GeometricFlight.UI
         /// throttle has no signal. While paused by a disconnect, the pause panel explains it.</summary>
         private void UpdateControllerStatus()
         {
-            ControllerState controller = ControllerService.Instance.State;
-            bool keyboardThrottle = GameSettings.KeyboardThrottleWithController;
-            bool warning = controller.Connected && !keyboardThrottle && !controller.ThrottleValid;
+            ControllerState controller = ControllerService.Instance.Flight;
+            bool warning = controller.Connected && !controller.ThrottleValid;
             string text = !controller.Connected ? (CombinedFlightInput.GamepadInUse ? "GAMEPAD" : "KEYBOARD")
-                : keyboardThrottle ? "CONTROLLER + KEYBOARD THROTTLE"
                 : warning ? "THROTTLE: NO SIGNAL" : "CONTROLLER";
             if (text != shownController)
             {
