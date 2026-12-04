@@ -43,6 +43,7 @@
 - The last shield cell stays bright, so danger never looks like an enemy's orange.
 - The CRT mode no longer flickers, and its scanlines are softer.
 - The cockpit's buzzer tones are higher, so every one is heard.
+- Help covers the ribbon and turning the camera to your target.
 
 ### Removed
 - The tutorial's second slow weave.

@@ -201,6 +201,7 @@ namespace GeometricFlight.Core
                     if (over && flow != null && flow.State == RunState.Playing)
                     {
                         Current = Step.Done;
+                        ClearGuidance(); // the gate is behind you, its card and mark with it; the results say so
                         flow.Complete();
                     }
                     break;

@@ -86,12 +86,15 @@ namespace GeometricFlight.UI
             ShowMarker(GunMarker, gunTarget, Cyan, string.Empty, view, 44f);
             for (int i = 0; i < state.Locks.Count; i++)
                 ShowMarker(i, weapon.Target(state.Locks[i]), Ready, "LOCK " + (i + 1), view, 48f);
-            // Acquiring closes in on the target as it completes.
+            // Acquiring closes in on the target and brightens as it completes; its words stay at full strength, since a
+            // faded label disappears against bright scenery.
             ShowMarker(CandidateMarker, weapon.Target(state.CandidateId), Color.Lerp(Cyan * 0.55f, Ready, state.Progress),
-                "ACQUIRE " + Mathf.RoundToInt(state.Progress * 100f) + "%", view, Mathf.Lerp(80f, 48f, state.Progress));
+                "ACQUIRE " + Mathf.RoundToInt(state.Progress * 100f) + "%", view, Mathf.Lerp(80f, 48f, state.Progress),
+                Color.Lerp(Cyan, Ready, state.Progress));
         }
 
-        private void ShowMarker(int index, ShootableTarget target, Color color, string text, Camera view, float size)
+        private void ShowMarker(int index, ShootableTarget target, Color color, string text, Camera view, float size,
+            Color? textColor = null)
         {
             if (target == null || target.IsDestroyed || view == null) return;
             Vector3 point = view.WorldToScreenPoint(target.transform.position);
@@ -110,7 +113,7 @@ namespace GeometricFlight.UI
             // Beside the corners, never below them, where the aim diamonds usually sit.
             numbers[index].style.left = size + 6f;
             numbers[index].style.top = size * 0.5f - 9f;
-            numbers[index].style.color = color;
+            numbers[index].style.color = textColor ?? color;
             numbers[index].text = text;
         }
 

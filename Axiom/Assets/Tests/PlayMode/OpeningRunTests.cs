@@ -758,6 +758,10 @@ namespace GeometricFlight.Tests
             yield return game.Until("the results", () => game.Flow.State == RunState.Completed, 8f);
             yield return game.Wait(1.2f);
             Assert.That(game.HudShows("results-panel"), "the results show");
+            Assert.That(game.HudShows("guidance-flag"), Is.False, "the gate's mark leaves with the gate behind you");
+            // The closing announcement holds the line for a few seconds; once it passes, nothing is left asking for the gate.
+            yield return game.Until("the closing announcement to pass", () => !game.Header.Contains("TRAINING"), 6f);
+            Assert.That(game.Header, Does.Not.Contain("GATE"), "and so does its instruction");
             Assert.That(game.HudShows("hud"), Is.False, "the HUD is hidden");
             Assert.That(game.HudText("results-title"), Does.Contain("TRAINING"));
             Assert.That(game.Flow.Results.TargetsTotal, Is.EqualTo(23), "the rail's targets and the arena's");
