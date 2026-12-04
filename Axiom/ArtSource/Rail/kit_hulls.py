@@ -43,7 +43,7 @@ class Kit:
     def strip(self, material, start, end, width, depth):
         f.beam(material, self.local(start), self.local(end), width, depth)
 
-    def export(self, area="Rail"):
-        f.export(area, self.name)
+    def export(self, area="Rail", objects=None):
+        f.export(area, self.name, objects)
         path = f.ROOT / "Axiom/Temp/ArtExport" / area / self.name / "collision.xml"
         ET.ElementTree(self.collision).write(path, encoding="utf-8", xml_declaration=True)

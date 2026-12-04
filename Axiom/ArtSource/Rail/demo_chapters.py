@@ -1,12 +1,25 @@
 """Metre-scale chapter fittings. The lower 72 by 34 metres remain clear in every joint."""
 from pathlib import Path
 import sys
+import bpy
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from kit_hulls import Kit, f
 
 def mouth(k):
     # A short narrow mouth opens into a 120 m hall. The returns live on the hall side.
+    steel = bpy.data.materials.new("DarkGray")
+    steel.diffuse_color = (.15, .21, .26, 1)
+    facings = [
+        [(.7,12.4),(1.65,11.25),(6.7,11.25),(7.55,12.1),(7.55,24.1),
+         (5.45,27.5),(2.15,27.5),(.7,25.2)],
+        [(.7,28.1),(2.25,28.1),(3.05,29.0),(5.65,29.0),(7.55,26.2),
+         (7.55,31.2),(5.65,33.5),(.7,33.5)],
+        [(.8,3.1),(6.8,3.1),(9.2,5.2),(9.2,8.8),(7.7,10.5),(.8,10.5)],
+    ]
     for s in (-1,1):
+        # The original lamps stand proud of these skins. The narrow face stays outside x = ±36.
+        for outline in facings:
+            k.prism("Return facing", outline, s*36.14, s*36.175, "yz", steel.name, False)
         # Split the flared footing from the upright so each collision hull is convex.
         k.prism("Foot",[(s*36.18,.1),(s*51,.1),(s*51,11),(s*47,17),(s*36.18,17)],.2,10)
         k.prism("Cheek",[(s*36.18,11),(s*47,11),(s*47,39),(s*40,46),(s*36.18,42)],.2,8)
@@ -70,6 +83,16 @@ def outrigger(k):
         k.box("Service stripe",(-.16,y,0),(.32,.62,12.6),f.LINE,False)
     for z in (-5.6,0,5.6):
         k.box("Launch index",(-.17,0,z),(.34,1.15,2.6),f.LAMP,False)
+    steel = "DarkGray"
+    bpy.data.materials.new(steel).diffuse_color = (.15, .21, .26, 1)
+    # A flush contact plate joins the three launch indices between the existing guide strips.
+    # Keep a window around each lens so its face stays exposed from either direction.
+    def plate(outline):
+        k.prism("Contact plate", outline, .002, .009, "yz", steel, False)
+    plate([(-8.75,.99),(-7.55,1.83),(7.55,1.83),(8.75,.99),(7.83,.74),(-7.83,.74)])
+    plate([(-8.75,-1.25),(-7.67,-2.36),(7.67,-2.36),(8.75,-1.25),(7.85,-.75),(-7.85,-.75)])
+    for z in (-8.0,-2.8,2.8,8.0):
+        plate([(z-.58,-.75),(z+.58,-.75),(z+.47,.74),(z-.47,.74)])
 
 def approach(k):
     # The glass flank reveals bearings on the outside of the original 72 m link.

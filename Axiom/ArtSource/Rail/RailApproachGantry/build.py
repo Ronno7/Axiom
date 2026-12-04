@@ -17,8 +17,19 @@ def deck(x,z,y,width,depth,height,cut,mat):
 for x in (-18.8,-39.5):
     for z in (-40,-13,16):
         deck(x,z,-59.8,7.8,8.7,3.7,1.2,STEEL)
-        f.solid(f.BODY,[[(a,-56.1,b) for a,b in f.rect(x,z,5.3,6.2,.65)],
-                        [(a,-10.5,b) for a,b in f.rect(x,z,3.7,4.5,.65)]])
+        if (x,z) == (-39.5,-40):
+            # The outer leading guide rises from the excavated floor past deck level.
+            rings = [(-56.1,7.2,7.8),(-48.0,6.9,7.5),(8.2,6.9,7.5),(11.0,5.6,6.2)]
+            f.solid(STEEL,[[(a,y,b) for a,b in f.rect(x,z,w,d,1.1)] for y,w,d in rings])
+            for low,high in ((-47.8,-24.1),(-21.9,8.2)):
+                f.box(f.BODY,x,(low+high)/2,z-3.78,2.6,high-low,.18,.65)
+                f.box(f.BODY,x+3.48,(low+high)/2,z,.18,high-low,2.8)
+            deck(x,z,-24.1,11.8,11.1,2.2,1.15,STEEL)
+            f.box(f.LINE,x,-22.8,z-5.6,5.8,.38,.17,.12)
+            f.box(f.LINE,x+5.95,-22.8,z,.17,.38,5.1)
+        else:
+            f.solid(f.BODY,[[(a,-56.1,b) for a,b in f.rect(x,z,5.3,6.2,.65)],
+                            [(a,-10.5,b) for a,b in f.rect(x,z,3.7,4.5,.65)]])
         f.beam(f.BODY,(x,-27,z),(x,-9,z+9),1.65,2.25)
     deck(x,-5,-9.2,5.3,86,1.6,.45,STEEL)
     deck(x,-5,-7.6,3.1,86,6.3,.35,f.BODY)

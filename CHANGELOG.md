@@ -44,6 +44,7 @@
 - The CRT mode no longer flickers, and its scanlines are softer.
 - The cockpit's buzzer tones are higher, so every one is heard.
 - Help covers the ribbon and turning the camera to your target.
+- The lattice gates are smoked on their blocked side, so the open gap stands out.
 
 ### Removed
 - The tutorial's second slow weave.

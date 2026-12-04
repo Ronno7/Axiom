@@ -541,6 +541,14 @@ PrefabInstance:
       propertyPath: m_StaticEditorFlags
       value: 2147483647
       objectReference: {fileID: 0}
+    - target: {fileID: 129041909313410282, guid: 2ea245947469db843a1e31ab7b32be7e, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 129041909313410282, guid: 2ea245947469db843a1e31ab7b32be7e, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 2ea245947469db843a1e31ab7b32be7e, type: 3}
       propertyPath: m_Name
       value: Model
@@ -572,6 +580,10 @@ PrefabInstance:
     - target: {fileID: 6627797118931829288, guid: 2ea245947469db843a1e31ab7b32be7e, type: 3}
       propertyPath: m_ReceiveShadows
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7915452876789394198, guid: 2ea245947469db843a1e31ab7b32be7e, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     - target: {fileID: 9089355993005856311, guid: 2ea245947469db843a1e31ab7b32be7e, type: 3}
       propertyPath: m_StaticEditorFlags

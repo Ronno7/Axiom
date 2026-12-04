@@ -2,6 +2,7 @@
 import math
 from pathlib import Path
 import sys
+import bpy
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"Architecture"))
 import form as f
 sys.path.insert(0,str(f.SOURCE/"Enemies"))
@@ -12,6 +13,8 @@ def ring_points(radius,count,z,phase=0):
 
 def hoop():
     # Build the broad backs and the separate continuous scoring light on the original six chords.
+    steel = "DarkGray"
+    bpy.data.materials.new(steel).diffuse_color = (.15, .21, .24, 1)
     nodes=ring_points(10,6,0)
     for i,a in enumerate(nodes):
         b=nodes[(i+1)%6]
@@ -22,9 +25,14 @@ def hoop():
             f.beam(f.LINE,chord(.038,face*.42),chord(.962,face*.42),.27,.060)
         f.box(f.BODY,*a,1.24,1.04,1.25,.24)
         for face in (-1,1):
-            f.box(f.VOID,a[0],a[1],face*.65,.72,.61,.11,.13)
+            f.box(steel, a[0], a[1], face * .638, 1.14, .94, .082, .21)
+            f.box(f.BODY,a[0],a[1],face*.65,.72,.61,.11,.13)
             f.box(f.LAMP,a[0],a[1],face*.715,.43,.36,.05,.085)
-    f.export("Rail","LessonHoop")
+    # Keep the socket mesh identity used by all installed hoop prefabs.
+    objects = f.mesh_objects()
+    sockets = next(obj for obj in objects if obj.name == steel)
+    sockets.name = sockets.data.name = "Recesses"
+    f.export("Rail", "LessonHoop", objects)
 
 def bezel(mat,count,inner,outer,z,depth,phase=0):
     lo=ring_points(inner,count,z,phase);hi=ring_points(outer,count,z,phase)
@@ -42,9 +50,9 @@ def target():
         for i in range(4):
             x,y=math.cos(i*math.pi/2),math.sin(i*math.pi/2)
             f.beam(f.BODY,(x*.73,y*.73,side*.12),(x*1.28,y*1.28,side*.28),.25,.19)
-            f.beam(f.LAMP,(x*.83,y*.83,side*.26),(x*1.22,y*1.22,side*.38),.125,.09)
+            f.beam(f.LAMP,(x*.96,y*.96,side*.26),(x*1.22,y*1.22,side*.38),.125,.09)
     def diamond(w,h,z):return [(0,h,z),(w,0,z),(0,-h,z),(-w,0,z)]
-    f.solid(f.LAMP,[diamond(.018,.02,-.56),diamond(.42,.63,-.13),diamond(.42,.63,.13),diamond(.018,.02,.56)])
+    f.solid(f.LAMP,[diamond(.018,.02,-.56),diamond(.67,.80,-.13),diamond(.67,.80,.13),diamond(.018,.02,.56)])
     f.export("Rail","LessonTarget")
 
 def turret():
