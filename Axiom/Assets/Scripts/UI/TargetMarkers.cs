@@ -29,7 +29,8 @@ namespace GeometricFlight.UI
             safeMark = new Cross(2.5f) { pickingMode = PickingMode.Ignore };
             safeMark.AddToClassList("safe-mark");
             layer.Add(safeMark);
-            safeWord = new Label("SAFE") { pickingMode = PickingMode.Ignore };
+            // GUN SAFE, not SAFE alone: over a lattice gap a lone SAFE can read as "this way is safe".
+            safeWord = new Label("GUN SAFE") { pickingMode = PickingMode.Ignore };
             safeWord.AddToClassList("safe-word");
             layer.Add(safeWord);
             for (int i = 0; i < markers.Length; i++)

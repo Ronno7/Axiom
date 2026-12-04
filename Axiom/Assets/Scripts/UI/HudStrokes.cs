@@ -10,6 +10,7 @@ namespace GeometricFlight.UI
     public sealed class HudStrokes : VisualElement
     {
         private static readonly Color Backing = AxiomPalette.WithAlpha(AxiomPalette.Void, 0.65f);
+        private static readonly Color LabelPlate = AxiomPalette.WithAlpha(AxiomPalette.Void, 0.8f);
 
         private struct Stroke
         {
@@ -126,7 +127,10 @@ namespace GeometricFlight.UI
         }
 
         /// <summary>Text at <paramref name="at"/>: its left edge there, or centred on it.</summary>
-        public void Label(Vector2 at, string text, Color colour, float size = 18f, bool centred = false, float spacing = 0f)
+        /// <param name="backed">A dark plate behind the text, for a label that sits over bright light (the skim distance
+        /// over a ribbon).</param>
+        public void Label(Vector2 at, string text, Color colour, float size = 18f, bool centred = false, float spacing = 0f,
+            bool backed = false)
         {
             if (labelCount == labels.Count)
             {
@@ -146,6 +150,9 @@ namespace GeometricFlight.UI
             l.style.unityTextAlign = centred ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             l.style.left = centred ? at.x - 120f : at.x;
             l.style.top = at.y - size * 0.7f;
+            l.style.backgroundColor = backed ? LabelPlate : Color.clear;
+            l.style.paddingLeft = l.style.paddingRight = backed ? 5f : 0f;
+            l.style.paddingTop = l.style.paddingBottom = backed ? 1f : 0f;
             l.text = text;
         }
 

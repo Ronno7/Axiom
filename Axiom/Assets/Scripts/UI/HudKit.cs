@@ -414,7 +414,7 @@ namespace GeometricFlight.UI
             Color colour = gap < 2f ? Ember : Cyan;
             for (int i = 0; i < 8; i += 2) marks.Line(Vector2.Lerp(a, b, i / 8f), Vector2.Lerp(a, b, (i + 1) / 8f), colour, 2f);
             marks.Line(b + new Vector2(0f, -8f), b + new Vector2(0f, 8f), colour, 2f);
-            marks.Label((a + b) * 0.5f + new Vector2(-14f, -30f), Mathf.RoundToInt(gap) + " m", colour, 20f);
+            marks.Label((a + b) * 0.5f + new Vector2(-14f, -30f), Mathf.RoundToInt(gap) + " m", colour, 20f, backed: true);
         }
 
         /// <summary>How brightly a hit on <paramref name="target"/> still shows: 1 as it loses a hit and for
