@@ -53648,6 +53648,7 @@ GameObject:
   - component: {fileID: 1293384990}
   - component: {fileID: 1293384991}
   - component: {fileID: 1293384992}
+  - component: {fileID: 1293384993}
   m_Layer: 8
   m_Name: 10_Player
   m_TagString: Untagged
@@ -54027,6 +54028,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GeometricFlight.Runtime::GeometricFlight.Combat.PlayerRibbon
   lifetime: 8
+--- !u!114 &1293384993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1293384974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61260aa5957ff3f43b6d34e3a3d80a7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GeometricFlight.Runtime::GeometricFlight.Presentation.CombatEffects
+  shotContact: {fileID: 16489860962947643, guid: d34b022cdfcd33a4ea5c854f5ff6f2d3, type: 3}
+  targetBreak: {fileID: 6223431112179088047, guid: d095b68bfb8bdba418343ceeec574532, type: 3}
+  lifetime: 2
 --- !u!1 &1293922254
 GameObject:
   m_ObjectHideFlags: 0

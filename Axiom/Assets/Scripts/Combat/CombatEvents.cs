@@ -35,21 +35,44 @@ namespace GeometricFlight.Combat
         }
     }
 
+    /// <summary>A shot stopped against anything, a target or a wall: where, flying which way, and whether it was hostile.</summary>
+    public readonly struct ShotImpact
+    {
+        public readonly Vector3 Point;
+        public readonly Vector3 Direction;
+        public readonly bool Hostile;
+
+        public ShotImpact(Vector3 point, Vector3 direction, bool hostile)
+        {
+            Point = point;
+            Direction = direction;
+            Hostile = hostile;
+        }
+    }
+
     /// <summary>The one feed of combat events for what shows them (the HUD kit's kill marks and sound, the rumble), so each reads
     /// the same event instead of subscribing to every source.</summary>
     public static class CombatEvents
     {
         public static event Action<RibbonStrike> RibbonStruck;
         public static event Action<ShotStrike> ShotStruck;
+        /// <summary>Any shot stopping, damaging or not (the spark where it lands).</summary>
+        public static event Action<ShotImpact> ShotLanded;
+        /// <summary>Any target breaking, however it was destroyed.</summary>
+        public static event Action<ShootableTarget> TargetBroke;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatic()
         {
             RibbonStruck = null;
             ShotStruck = null;
+            ShotLanded = null;
+            TargetBroke = null;
         }
 
         internal static void Raise(RibbonStrike strike) => RibbonStruck?.Invoke(strike);
         internal static void Raise(ShotStrike strike) => ShotStruck?.Invoke(strike);
+        internal static void Raise(ShotImpact impact) => ShotLanded?.Invoke(impact);
+        internal static void Broke(ShootableTarget target) => TargetBroke?.Invoke(target);
     }
 }

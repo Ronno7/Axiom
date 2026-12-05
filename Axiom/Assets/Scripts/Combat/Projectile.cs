@@ -59,6 +59,7 @@ namespace GeometricFlight.Combat
                     onStruck?.Invoke(hit.collider);
                     if (damageable.ApplyHit()) onDamageDealt?.Invoke();
                 }
+                CombatEvents.Raise(new ShotImpact(hit.point, velocity.normalized, Hostile));
                 gameObject.SetActive(false);
                 return;
             }

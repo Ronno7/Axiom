@@ -106,6 +106,7 @@ namespace GeometricFlight.Combat
             foreach (Collider c in colliders) c.enabled = false;
             foreach (Renderer visual in visuals) visual.enabled = false;
             Destroyed?.Invoke(this);
+            CombatEvents.Broke(this);
 
             if (destructionEffect != null) destructionEffect.Play(() => gameObject.SetActive(false));
             else gameObject.SetActive(false);
