@@ -130,3 +130,6 @@ __pycache__/
 /Axiom/ArtSource/Stadium/**/*.blend
 /Axiom/ArtSource/Enemies/**/*.blend
 /Axiom/ArtSource/Effects/**/*.blend
+
+# Local soundtrack for the demo build only: never committed, never in a release zip
+/Axiom/LocalMusic/

@@ -7,6 +7,7 @@
         <ui:Toggle name="controller-buzzer" label="Controller buzzer" value="true" class="option" />
         <ui:Toggle name="arcade-mode" label="CRT display" class="option" />
         <ui:Toggle name="reduced-entry" label="Reduced entry animation" class="option" />
+        <ui:Slider name="music-volume" label="Music volume" low-value="0" high-value="1" value="0.7" class="option" />
         <GeometricFlight.UI.SlantButton name="options-back" text="BACK" class="menu-button" />
     </ui:VisualElement>
 </ui:UXML>

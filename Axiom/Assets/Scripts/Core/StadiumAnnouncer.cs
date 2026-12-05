@@ -23,7 +23,11 @@ namespace GeometricFlight.Core
         private float speakingUntil;
         private bool arrived, wasDown;
 
-        private void Awake() => source = GetComponent<AudioSource>();
+        private void Awake()
+        {
+            source = GetComponent<AudioSource>();
+            Voices.Add(source);
+        }
 
         private void OnEnable()
         {

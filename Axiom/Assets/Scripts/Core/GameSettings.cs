@@ -15,6 +15,7 @@ namespace GeometricFlight.Core
         private const string ArcadeKey = "axiom.arcadeMode";
         private const string ReducedEntryKey = "axiom.reducedEntryAnimation";
         private const string CockpitKey = "axiom.cockpitEnabled";
+        private const string MusicVolumeKey = "axiom.musicVolume";
         /// <summary>The port of the last cockpit that connected, saved by ControllerService.</summary>
         public const string ControllerPortKey = "axiom.controllerPort";
 
@@ -25,6 +26,7 @@ namespace GeometricFlight.Core
         private static bool arcadeMode;
         private static bool reducedEntryAnimation;
         private static bool cockpitEnabled;
+        private static float musicVolume = 0.7f;
 
         /// <summary>Multiplies steering speed. 1 is the tuned default.</summary>
         public static float SteeringSensitivity
@@ -98,6 +100,18 @@ namespace GeometricFlight.Core
             }
         }
 
+        /// <summary>The music's level, 0 to 1 (only heard where the local music folder is).</summary>
+        public static float MusicVolume
+        {
+            get { Load(); return musicVolume; }
+            set
+            {
+                Load();
+                musicVolume = Mathf.Clamp01(value);
+                PlayerPrefs.SetFloat(MusicVolumeKey, musicVolume);
+            }
+        }
+
         public static void Save() => PlayerPrefs.Save();
 
         private static void Load()
@@ -111,6 +125,7 @@ namespace GeometricFlight.Core
             arcadeMode = PlayerPrefs.GetInt(ArcadeKey, 0) == 1;
             reducedEntryAnimation = PlayerPrefs.GetInt(ReducedEntryKey, 0) == 1;
             cockpitEnabled = PlayerPrefs.GetInt(CockpitKey, PlayerPrefs.HasKey(ControllerPortKey) ? 1 : 0) == 1;
+            musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumeKey, 0.7f));
         }
     }
 }

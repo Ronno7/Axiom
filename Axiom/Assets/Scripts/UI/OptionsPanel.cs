@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using GeometricFlight.Core;
 using GeometricFlight.Input;
+using GeometricFlight.Presentation;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -50,6 +51,9 @@ namespace GeometricFlight.UI
             Bind("controller-buzzer", () => GameSettings.BuzzerEnabled, v => GameSettings.BuzzerEnabled = v);
             Bind("arcade-mode", () => GameSettings.ArcadeMode, v => GameSettings.ArcadeMode = v);
             Bind("reduced-entry", () => GameSettings.ReducedEntryAnimation, v => GameSettings.ReducedEntryAnimation = v);
+            Slider music = root.Q<Slider>("music-volume");
+            music.style.display = LocalMusic.Available ? DisplayStyle.Flex : DisplayStyle.None;
+            BindLevel(music, "Music volume", () => GameSettings.MusicVolume, v => GameSettings.MusicVolume = v);
             Refresh();
 
             root.Q<Button>("options-back").clicked += Close;
@@ -74,6 +78,27 @@ namespace GeometricFlight.UI
             toggle.RegisterValueChangedCallback(e => set(e.newValue));
             UiScreens.MarkFocusWithin(toggle);
             refreshes.Add(() => toggle.SetValueWithoutNotify(get()));
+        }
+
+        /// <summary>A 0 to 100% slider in 5% steps, its label showing the level.</summary>
+        private void BindLevel(Slider slider, string label, Func<float> get, Action<float> set)
+        {
+            void Show(float value) => slider.label = $"{label}  {Mathf.RoundToInt(value * 100f)}%";
+            slider.lowValue = 0f;
+            slider.highValue = 1f;
+            slider.RegisterValueChangedCallback(e =>
+            {
+                float snapped = Mathf.Round(e.newValue * 20f) / 20f;
+                set(snapped);
+                slider.SetValueWithoutNotify(snapped);
+                Show(snapped);
+            });
+            UiScreens.MarkFocusWithin(slider);
+            refreshes.Add(() =>
+            {
+                slider.SetValueWithoutNotify(get());
+                Show(get());
+            });
         }
 
         private void ShowSensitivity(float value) =>

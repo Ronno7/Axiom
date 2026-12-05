@@ -96,6 +96,7 @@ namespace GeometricFlight.Core
                 return;
             }
             view = chase.GetComponent<Camera>();
+            Voices.Add(voice);
             if (music != null) musicVolume = music.volume;
             authority = flight.GetComponent<MasterArmInput>();
             hull = flight.GetComponent<ShipHull>();
