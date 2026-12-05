@@ -792,9 +792,14 @@ namespace GeometricFlight.Tests
             yield return game.Until("the line to ask for the pulse", () => game.Header.StartsWith("PRESS"), 25f);
             yield return game.Capture("press-emp");
             yield return game.PressEmp();
-            yield return game.Wait(0.9f);
+            yield return game.Until("the crest to light the world's surfaces",
+                () => Shader.GetGlobalFloat("_EmpWaveStrength") > 0.5f, 2f);
+            yield return game.Wait(0.5f);
             yield return game.Capture("emp-pulse");
-            yield return game.Until("the ribbon lesson", () => game.Lessons.Current == ArenaLessons.Step.RibbonLay, 15f);
+            yield return game.Until("the pulse to end", () => !game.Emp.Pulsing, 6f);
+            yield return game.Wait(0.1f);
+            Assert.That(Shader.GetGlobalFloat("_EmpWaveStrength"), Is.Zero, "the surfaces go dark once the pulse is over");
+            yield return game.Until("the ribbon lesson", () => game.Lessons.Current >= ArenaLessons.Step.RibbonLay, 15f);
             game.ChaseWave = false;
             yield return game.Capture("ribbon-lesson");
             while (game.Lessons.Current < ArenaLessons.Step.Breather) game.Lessons.SkipStep(); // its own run is flown by hand

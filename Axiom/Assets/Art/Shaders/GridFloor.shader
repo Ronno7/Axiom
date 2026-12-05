@@ -37,6 +37,7 @@ Shader "GeometricFlight/Grid Floor"
             #pragma fragment Frag
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "EmpWave.hlsl"
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float fog : TEXCOORD1; };
             CBUFFER_START(UnityPerMaterial)
@@ -117,6 +118,12 @@ Shader "GeometricFlight/Grid Floor"
                     float up = saturate(normalize(_WorldSpaceCameraPos - i.positionWS).y);
                     half fresnel = _ReflectionF0 + (1.0h - _ReflectionF0) * pow(1.0h - up, 5.0h);
                     color += Reflection(i.positionCS) * fresnel * _Reflection;
+                }
+                if (_EmpWaveStrength > 0.0)
+                {
+                    half conductors = max(Grid(p, _MajorSpacing, _MajorWidth + 2.2),
+                        Grid(p, _MinorSpacing, _MinorWidth + 1.4) * 0.75);
+                    color += EmpSurface(i.positionWS, conductors);
                 }
                 if (_UseFog > 0.5) color = MixFog(color, i.fog);
                 return half4(color, 1.0h);

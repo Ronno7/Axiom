@@ -17,6 +17,8 @@ namespace GeometricFlight.Combat
         private ShootableTarget[] victims = new ShootableTarget[32];
         public EmpChargeState State { get; } = new EmpChargeState();
         public event Action Detonated;
+        /// <summary>The front has just removed something here: a target, a hostile shot or a missile.</summary>
+        public event Action<Vector3> Struck;
         public bool Pulsing { get; private set; }
         public Vector3 Origin { get; private set; }
         public Quaternion Orientation { get; private set; }
@@ -57,12 +59,17 @@ namespace GeometricFlight.Combat
                 ShootableTarget target = victims[i];
                 if (target != null && !target.IsDestroyed &&
                     (target.transform.position - Origin).sqrMagnitude <= squared &&
-                    target.ApplyHit(target.RemainingHitPoints)) EnemiesDestroyed++;
+                    target.ApplyHit(target.RemainingHitPoints))
+                {
+                    EnemiesDestroyed++;
+                    Struck?.Invoke(target.transform.position);
+                }
                 victims[i] = null;
             }
             foreach (Projectile shot in FindObjectsByType<Projectile>(FindObjectsSortMode.None))
                 if (shot.Hostile && (shot.transform.position - Origin).sqrMagnitude <= squared)
                 {
+                    Struck?.Invoke(shot.transform.position);
                     shot.gameObject.SetActive(false);
                     ShotsCleared++;
                 }
@@ -70,6 +77,7 @@ namespace GeometricFlight.Combat
             {
                 HomingMissile missile = HomingMissile.Active[i];
                 if (!missile.Hostile || (missile.transform.position - Origin).sqrMagnitude > squared) continue;
+                Struck?.Invoke(missile.transform.position);
                 missile.Clear();
                 ShotsCleared++;
             }

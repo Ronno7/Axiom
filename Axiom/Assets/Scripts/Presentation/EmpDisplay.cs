@@ -22,6 +22,20 @@ namespace GeometricFlight.Presentation
         private AudioClip impact;
         private bool impactPlayed;
         private ChaseCamera chase;
+
+        [Tooltip("Optional: the expanding front, a radius 1 mesh scaled to the pulse's reach; its renderers get _Progress "
+                 + "(0 to 1 over the expansion). Empty keeps the line rings.")]
+        [SerializeField] private GameObject frontPrefab;
+        [Tooltip("Optional: a self-playing effect spawned once where the front removes a target or a hostile shot.")]
+        [SerializeField] private GameObject contactPrefab;
+        [Tooltip("Seconds a contact effect lives.")]
+        [SerializeField, Min(0.1f)] private float contactSeconds = 3f;
+        private static readonly int ProgressId = Shader.PropertyToID("_Progress");
+        private static readonly int WaveId = Shader.PropertyToID("_EmpWave"),
+            WaveStrengthId = Shader.PropertyToID("_EmpWaveStrength");
+        private Transform front;
+        private Renderer[] frontRenderers;
+        private MaterialPropertyBlock frontBlock;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         private void Awake()
@@ -29,6 +43,15 @@ namespace GeometricFlight.Presentation
             weapon = GetComponent<EmpWeapon>();
             authority = GetComponent<MasterArmInput>();
             weapon.Detonated += Detonate;
+            weapon.Struck += OnStruck;
+            if (frontPrefab != null)
+            {
+                front = Instantiate(frontPrefab).transform;
+                front.name = "EMP Front";
+                front.gameObject.SetActive(false);
+                frontRenderers = front.GetComponentsInChildren<Renderer>(true);
+                frontBlock = new MaterialPropertyBlock();
+            }
             shell = new GameObject("EMP Shock Front").transform;
             properties = new MaterialPropertyBlock();
             for (int r = 0; r < rings.Length; r++)
@@ -109,6 +132,8 @@ namespace GeometricFlight.Presentation
             ControllerService.Current?.SetEmpLamp(weapon.State.Ready && available
                 ? ControllerProtocol.Lamp.On : ControllerProtocol.Lamp.Off);
             shell.gameObject.SetActive(weapon.Pulsing);
+            ShowFront();
+            ShowWave();
             if (!weapon.Pulsing) return;
             // The audible/physical impact follows compression, synchronized to the world clock.
             if (!weapon.Compressing && !impactPlayed && Time.timeScale > 0f)
@@ -126,7 +151,7 @@ namespace GeometricFlight.Presentation
             for (int r = 0; r < rings.Length; r++)
             {
                 LineRenderer line = rings[r];
-                line.enabled = !weapon.Compressing || r == 0;
+                line.enabled = weapon.Compressing ? r == 0 : front == null; // the front prefab replaces the rings
                 float ringRadius = weapon.Compressing ? Mathf.Lerp(7f, 0.7f, weapon.CompressionProgress)
                     : radius * (r == 1 ? 0.965f : 1f);
                 line.widthMultiplier = (r == 0 ? 1.2f : r == 1 ? 0.35f : 0.32f) * fade;
@@ -141,7 +166,7 @@ namespace GeometricFlight.Presentation
             for (int i = 0; i < fragments.Length; i++)
             {
                 LineRenderer line = fragments[i];
-                line.enabled = !weapon.Compressing;
+                line.enabled = !weapon.Compressing && front == null;
                 line.widthMultiplier = 0.16f * fade;
                 SetLight(line, 1.4f * fade);
                 float tail = Mathf.Min(radius, 5f + (i % 5) * 1.5f);
@@ -150,17 +175,63 @@ namespace GeometricFlight.Presentation
             }
         }
 
+        /// <summary>The front prefab, if any, at the pulse's origin, scaled to its reach over the expansion.</summary>
+        private void ShowFront()
+        {
+            if (front == null) return;
+            bool show = weapon.Pulsing && !weapon.Compressing;
+            front.gameObject.SetActive(show);
+            if (!show) return;
+            front.SetPositionAndRotation(weapon.Origin, weapon.Orientation);
+            front.localScale = Vector3.one * Mathf.Max(0.01f, weapon.Radius * weapon.Progress);
+            foreach (Renderer part in frontRenderers)
+            {
+                part.GetPropertyBlock(frontBlock);
+                frontBlock.SetFloat(ProgressId, weapon.Progress);
+                part.SetPropertyBlock(frontBlock);
+            }
+        }
+
+        /// <summary>A contact effect where the front removed something, on its own, so it outlives what it struck.</summary>
+        private void OnStruck(Vector3 at)
+        {
+            if (contactPrefab == null) return;
+            GameObject contact = Instantiate(contactPrefab, at, weapon.Orientation);
+            Destroy(contact, contactSeconds);
+        }
+
+        /// <summary>The crest as the world's surfaces see it: the floor grid and the walls light along it (shader
+        /// globals <c>_EmpWave</c>, origin and crest radius, and <c>_EmpWaveStrength</c>, fading out near full reach).</summary>
+        private void ShowWave()
+        {
+            bool running = weapon.Pulsing && !weapon.Compressing;
+            float strength = running ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.7f, 1f, weapon.Progress)) : 0f;
+            Shader.SetGlobalFloat(WaveStrengthId, strength);
+            if (running)
+            {
+                Vector3 origin = weapon.Origin;
+                Shader.SetGlobalVector(WaveId, new Vector4(origin.x, origin.y, origin.z, weapon.Radius * weapon.Progress));
+            }
+        }
+
         private void OnDisable()
         {
+            Shader.SetGlobalFloat(WaveStrengthId, 0f);
             if (shell != null) shell.gameObject.SetActive(false);
+            if (front != null) front.gameObject.SetActive(false);
             if (sound != null) sound.Stop();
             ControllerService.Current?.SetEmpLamp(ControllerProtocol.Lamp.Off);
         }
 
         private void OnDestroy()
         {
-            if (weapon != null) weapon.Detonated -= Detonate;
+            if (weapon != null)
+            {
+                weapon.Detonated -= Detonate;
+                weapon.Struck -= OnStruck;
+            }
             if (shell != null) Destroy(shell.gameObject);
+            if (front != null) Destroy(front.gameObject);
             if (impact != null) Destroy(impact);
             if (sound != null) Destroy(sound);
         }

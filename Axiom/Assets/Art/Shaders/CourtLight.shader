@@ -15,6 +15,7 @@ Shader "GeometricFlight/Court Light"
             #pragma fragment Fragment
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "EmpWave.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
@@ -32,12 +33,14 @@ Shader "GeometricFlight/Court Light"
                 float4 positionCS : SV_POSITION;
                 half luminance : TEXCOORD0;
                 half fog : TEXCOORD1;
+                float3 positionWS : TEXCOORD2;
             };
 
             Varyings Vertex(Attributes input)
             {
                 Varyings output;
-                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionCS = TransformWorldToHClip(output.positionWS);
                 half arrival = smoothstep(input.reveal.x, input.reveal.x + 0.13, _ArenaReveal);
                 output.luminance = lerp(0.36h, 1.05h, arrival) + 0.52h * saturate(_ArenaBeat);
                 output.fog = ComputeFogFactor(output.positionCS.z);
@@ -46,7 +49,8 @@ Shader "GeometricFlight/Court Light"
 
             half4 Fragment(Varyings input) : SV_Target
             {
-                return half4(MixFog(_BaseColor.rgb * input.luminance, input.fog), 1);
+                half3 light = _BaseColor.rgb * input.luminance + EmpSurface(input.positionWS, 1.0);
+                return half4(MixFog(light, input.fog), 1);
             }
             ENDHLSL
         }

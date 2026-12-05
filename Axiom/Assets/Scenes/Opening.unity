@@ -53855,6 +53855,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GeometricFlight.Runtime::GeometricFlight.Presentation.EmpDisplay
   pulseMaterial: {fileID: 2100000, guid: 6c8c2087bdac42e449afb2c0e912deaf, type: 2}
+  frontPrefab: {fileID: 645206040955735637, guid: b1976a13f95c0ef418d71207dc41f6ba, type: 3}
+  contactPrefab: {fileID: 3234755809079741763, guid: 816300e6cd1fb2f49863b1197dea20ae, type: 3}
+  contactSeconds: 3
 --- !u!114 &1293384982
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -19,9 +19,10 @@ Shader "GeometricFlight/Foundation Flat"
             #pragma fragment Frag
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "EmpWave.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
-            struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; float fogCoord : TEXCOORD1; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; float fogCoord : TEXCOORD1; float3 positionWS : TEXCOORD2; };
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
                 half _ShadeStrength;
@@ -30,7 +31,8 @@ Shader "GeometricFlight/Foundation Flat"
             Varyings Vert(Attributes input)
             {
                 Varyings output;
-                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.fogCoord = output.positionCS.z;
                 return output;
@@ -45,7 +47,8 @@ Shader "GeometricFlight/Foundation Flat"
                 // Scene fog (off unless enabled in Lighting settings) fades distant geometry. Worked out per pixel:
                 // the floor is two huge triangles, and a per-vertex fog factor (clamped at the far vertex) would
                 // leave its distant end brighter than the sky.
-                return half4(MixFog(_BaseColor.rgb * shade, ComputeFogFactor(input.fogCoord)), 1.0h);
+                half3 color = _BaseColor.rgb * shade + EmpFace(input.positionWS, input.normalWS);
+                return half4(MixFog(color, ComputeFogFactor(input.fogCoord)), 1.0h);
             }
             ENDHLSL
         }
