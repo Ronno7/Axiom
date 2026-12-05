@@ -44,6 +44,10 @@ namespace GeometricFlight.Core
         public event Action Killed;
 
         public bool Running => !float.IsNaN(startedAt);
+        /// <summary>RIBBON BATTLE: the Programs carry no guns and fight with their ribbons.</summary>
+        public bool RibbonsOnly { get; set; }
+        /// <summary>In a ribbon battle a Program skimming this close to a ribbon has flown into it, metres.</summary>
+        public const float RibbonBattleContact = 3f;
         public float Remaining => Running ? Mathf.Max(0f, MatchSeconds - (Time.time - startedAt)) : MatchSeconds;
         public bool Over => Running && Remaining <= 0f;
         public bool Available => arena != null && ship != null;
@@ -236,10 +240,11 @@ namespace GeometricFlight.Core
             inward.y = 0f;
             ProgramPilot pilot = builder.Build(parent, spot, Quaternion.LookRotation(inward, Vector3.up), ship.Tuning,
                 limits, ship.transform, Array.Empty<Post>(), Array.Empty<DrawFireTurret>(), ship.CruiseSpeed + SpeedGain,
-                true, guns: true, missiles: false);
+                true, guns: !RibbonsOnly, missiles: false);
             pilot.name = "Program " + (slot + 1);
-            pilot.Tactics = new ProgramTactics(SkillOf(slot), slot * 7919 + (int)(Time.time * 10f));
+            pilot.Tactics = new ProgramTactics(SkillOf(slot), slot * 7919 + (int)(Time.time * 10f)) { RibbonsOnly = RibbonsOnly };
             pilot.Contacts = () => contacts;
+            if (RibbonsOnly) pilot.GetComponent<RibbonContact>().Radius = RibbonBattleContact;
             pilots[slot] = pilot;
             rebuildAt[slot] = -1f;
             pilot.GetComponent<ShootableTarget>().Destroyed += body => Fallen(slot, body);

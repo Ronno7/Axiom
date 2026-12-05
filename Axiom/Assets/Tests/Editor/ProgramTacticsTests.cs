@@ -132,6 +132,56 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
+        public void InARibbonBattleAGunLineIsNoThreat()
+        {
+            var tactics = new ProgramTactics(PilotSkill.Rookie, 2) { RibbonsOnly = true };
+            var contacts = new List<JetContact>
+            {
+                new JetContact(null, new Vector3(200f, 0f, 0f), Vector3.left, Vector3.left * 40f, false),
+                new JetContact(null, new Vector3(0f, 0f, -60f), Vector3.forward, Vector3.forward * 40f, false),
+            };
+            Move end = Fly(tactics, 2f, new Vector3(0f, 0f, 600f), Vector3.forward * 30f, false, contacts, Move.Evade,
+                out float jinked);
+            Assert.That(jinked, Is.LessThan(0f), "no jink: nobody carries a gun");
+            Assert.That(end, Is.Not.EqualTo(Move.Brake), "and no brake for a jet behind; its ribbon answers that");
+        }
+
+        [Test]
+        public void InARibbonBattleItCrossesTheQuarrysPathJustAheadOfIt()
+        {
+            var tactics = new ProgramTactics(PilotSkill.Veteran, 3) { RibbonsOnly = true };
+            Vector3 quarry = new Vector3(0f, 0f, 300f), crossing = Vector3.right * 40f;
+            const float speed = 60f;
+            TacticalSteer steer = tactics.Plan(0f, Flying(Vector3.zero, speed), self.transform, quarry, crossing, true,
+                Vector3.forward, new List<JetContact>(), Arena);
+            Assert.That(tactics.Current, Is.EqualTo(Move.Attack));
+            // Where its line meets the quarry's path (z 300), and who gets there first.
+            Vector3 meets = steer.Aim * (quarry.z / steer.Aim.z);
+            float mine = meets.magnitude / speed, theirs = meets.x / crossing.x;
+            Assert.That(theirs - mine, Is.InRange(0.3f, 1.5f), "it crosses first, a moment ahead of the quarry");
+            Assert.That(ProgramTactics.Intercept(quarry, crossing, 30f), Is.NaN, "too slow to meet a faster quarry");
+            Vector3 chase = ProgramTactics.CutAcross(quarry, crossing, 30f, Vector3.forward);
+            Assert.That(Vector3.Angle(chase, quarry + crossing * ProgramTactics.CutAhead), Is.LessThan(0.5f),
+                "then it heads along its path");
+            Assert.That(ProgramTactics.CutAcross(Vector3.zero, Vector3.zero, 30f, Vector3.up), Is.EqualTo(Vector3.up),
+                "on top of a still quarry it holds its nose");
+        }
+
+        [Test]
+        public void InARibbonBattleACutCountsAsAHitAndKeepsTheAttackGoing()
+        {
+            Vector3 path = Vector3.forward * 40f;
+            Assert.That(ProgramTactics.CutMade(new Vector3(8f, 0f, 40f), path), "just ahead, across its line");
+            Assert.That(ProgramTactics.CutMade(new Vector3(8f, 0f, -40f), path), Is.False, "behind it");
+            Assert.That(ProgramTactics.CutMade(new Vector3(40f, 0f, 40f), path), Is.False, "wide of its line");
+
+            // Six seconds of cutting ahead of a quarry: no gun ever hits, yet it doesn't break off.
+            var tactics = new ProgramTactics(PilotSkill.Rookie, 4) { RibbonsOnly = true };
+            Fly(tactics, 8f, new Vector3(5f, 0f, -50f), path, false, new List<JetContact>(), Move.Extend, out float broke);
+            Assert.That(broke, Is.LessThan(0f), "its cuts keep the attack's clock fresh");
+        }
+
+        [Test]
         public void AfterABreakItHoldsOffForItsRestBeforeBreakingAgain()
         {
             PilotSkill veteran = PilotSkill.Veteran;

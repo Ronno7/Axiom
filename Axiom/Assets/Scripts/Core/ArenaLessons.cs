@@ -195,7 +195,7 @@ namespace GeometricFlight.Core
                 if (ship.RailReleased)
                 {
                     revealedAt = Time.time;
-                    Begin(!RunMode.Arena ? Step.FreeFlight : RunMode.FreeForAll ? Step.FreeForAll : Step.Endless);
+                    Begin(!RunMode.Arena ? Step.FreeFlight : RunMode.Match ? Step.FreeForAll : Step.Endless);
                 }
                 ShowLight();
                 return;
@@ -407,11 +407,13 @@ namespace GeometricFlight.Core
                     break;
                 case Step.FreeForAll:
                     ribbon.Issue();
+                    // RIBBON BATTLE: the ribbon is the only weapon; the gun, LOCK and the EMP hold.
+                    if (RunMode.RibbonsOnly && authority != null) authority.WeaponsAvailable = false;
                     RunMode.ArenaRound = 0;
                     RunMode.ArenaLosses = 0;
                     matchCalled = 0;
                     foreach (RingGate ring in arc) if (ring != null) ring.ResetPass();
-                    Say("FREE FOR ALL", FirstRoundDelay);
+                    Say(RunMode.Name(RunMode.Mode), FirstRoundDelay);
                     break;
                 case Step.Endless:
                     ribbon.Issue();
@@ -442,6 +444,7 @@ namespace GeometricFlight.Core
         /// <summary>Each step issues the weapon it teaches and says so; the instrument's empty stores load as it does.</summary>
         private void IssueWeapons(Step step)
         {
+            if (RunMode.RibbonsOnly) return; // no missiles or EMP in a ribbon battle
             if (step >= Step.LockSingle && missiles.State.Unloaded)
             {
                 missiles.ResetBank();
@@ -490,6 +493,7 @@ namespace GeometricFlight.Core
                     return;
                 }
                 ClearGuidance();
+                match.RibbonsOnly = RunMode.RibbonsOnly;
                 match.Begin();
                 RunMode.ArenaRound = 1; // the fight is on (the music's arena moment)
                 Say("FIGHT", 2f);
@@ -734,7 +738,7 @@ namespace GeometricFlight.Core
         }
 
         private bool Guiding => guidance != null && ship != null && ship.isActiveAndEnabled && !ship.InputLocked;
-        private bool Safe => authority != null && !authority.Armed;
+        private bool Safe => authority != null && !authority.Armed && !RunMode.RibbonsOnly; // the ribbon needs no arming
 
         private void ClearGuidance()
         {

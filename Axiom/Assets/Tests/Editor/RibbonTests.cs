@@ -196,6 +196,20 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
+        public void AStretchLaidWithinTheUnseenTimeIsNotThereYet()
+        {
+            List<RibbonSample> ribbon = Straight(); // laid at 30 m/s, the last sample at z 100 at 3.33 s
+            float now = 100f / 30f;
+            var beside = new Vector3(7f, 50f, 95f);
+            Assert.That(RibbonRules.Nearest(ribbon, now, Ribbon.Spared, false, beside, out _), Is.EqualTo(7f).Within(0.01f));
+            float unseen = RibbonRules.Nearest(ribbon, now, Ribbon.Spared, false, beside, out Vector3 closest, 0.5f);
+            Assert.That(closest.z, Is.EqualTo(85f).Within(0.01f), "the last half second, z 85 to 100, isn't seen yet");
+            Assert.That(unseen, Is.GreaterThan(12f));
+            Assert.That(RibbonRules.Nearest(ribbon, now, Ribbon.Spared, false, new Vector3(7f, 50f, 40f), out _, 0.5f),
+                Is.EqualTo(7f).Within(0.01f), "the older stretch is seen as ever");
+        }
+
+        [Test]
         public void SkimmingChargesBoostAndAnEnemysRibbonChargesTwice()
         {
             Assert.That(RibbonRules.SkimRate(12f, false), Is.EqualTo(0f), "Too far to skim.");

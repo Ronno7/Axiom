@@ -64,6 +64,8 @@ namespace GeometricFlight.Combat
         private const float Separation = 25f;
         /// <summary>How close to a ribbon, a moment ahead, the pilot starts to turn away from it, metres.</summary>
         private const float RibbonClearance = 25f;
+        /// <summary>How far ahead the pilot watches for ribbons, seconds.</summary>
+        private const float RibbonLookAhead = 0.8f;
 
         [Header("Ribbon")]
         [Tooltip("With the target this close behind, within the cone below, the pilot lays its ribbon.")]
@@ -155,6 +157,9 @@ namespace GeometricFlight.Combat
         public float GunTell => gunTell > 0f ? 1f - gunTell / GunTellSeconds : 0f;
         /// <summary>Seconds its gun glows before a burst: the cue a pilot can read and break from.</summary>
         public const float GunTellSeconds = 0.3f;
+        /// <summary>In a ribbon battle it lays its ribbon whenever its quarry is this close, metres, resting this long
+        /// between bursts, seconds.</summary>
+        public const float RibbonReach = 220f, RibbonBattleRest = 0.5f;
 
         /// <summary>How near it is to firing on the pilot, for the HUD's warning: 1 through its gun's glow and its burst,
         /// half while it hunts the pilot with its nose on the pilot inside half again its gun's range, 0 otherwise (and
@@ -190,6 +195,8 @@ namespace GeometricFlight.Combat
 
         /// <summary>A shot left its gun.</summary>
         public event Action Fired;
+        /// <summary>It carries a gun (a ribbon battle's Programs don't).</summary>
+        public bool HasGun => pool != null;
 
         /// <summary>Where its gun fires from, and where its ribbon leaves it.</summary>
         public Vector3 Muzzle => state.Position + state.Forward * muzzleOffset;
@@ -289,10 +296,12 @@ namespace GeometricFlight.Combat
                 ribbonArming -= deltaTime; // the tell: its emitter brightens, then the ribbon comes
                 if (ribbonArming <= 0f) { ribbonArming = 0f; ribbonLeft = ribbonBurst; }
             }
-            else if (ribbonWait <= 0f && !HoldFire && (Chased() || Tactics != null && Tactics.MissileInbound))
+            else if (ribbonWait <= 0f && !HoldFire && (Chased() || Tactics != null && (Tactics.MissileInbound
+                         || Tactics.RibbonsOnly && (target.position - state.Position).sqrMagnitude < RibbonReach * RibbonReach)))
             {
                 ribbonArming = RibbonTell;
-                ribbonWait = RibbonTell + ribbonBurst + ribbonRest;
+                // In a ribbon battle the ribbon is its only weapon: barely a rest between bursts.
+                ribbonWait = RibbonTell + ribbonBurst + (Tactics != null && Tactics.RibbonsOnly ? RibbonBattleRest : ribbonRest);
             }
             OwnRibbon.Laying = ribbonLeft > 0f && !HoldFire;
         }
@@ -460,18 +469,23 @@ namespace GeometricFlight.Combat
         }
 
         /// <summary>A push away from any ribbon this jet would be near in a moment (its own older stretch included), and
-        /// from any draw-fire line committed on it that it would be near in half a second.</summary>
+        /// from any draw-fire line committed on it that it would be near in half a second. In a ribbon battle its eye for
+        /// ribbons is its skill: it sees a fresh stretch only after its reaction time, looks that much less far ahead and
+        /// steers away only as hard as its ribbon sense, so a ribbon laid across its nose can catch it (a Rookie more
+        /// often than an Ace).</summary>
         private Vector3 Dodge()
         {
             Vector3 dodge = Vector3.zero;
-            Vector3 soon = state.Position + Velocity * 0.8f;
+            bool battle = Tactics != null && Tactics.RibbonsOnly;
+            float unseen = battle ? Tactics.Skill.Reaction : 0f, sense = battle ? Tactics.Skill.RibbonSense : 1f;
+            Vector3 soon = state.Position + Velocity * (RibbonLookAhead - unseen);
             foreach (Ribbon ribbon in Ribbon.All)
             {
                 if (!AvoidsRibbons) break;
-                float distance = ribbon.Nearest(soon, transform, out Vector3 closest);
+                float distance = ribbon.Nearest(soon, transform, out Vector3 closest, unseen);
                 if (distance >= RibbonClearance) continue;
                 Vector3 away = soon - closest;
-                dodge += (away.sqrMagnitude > 0.01f ? away.normalized : Vector3.up) * (2f * (1f - distance / RibbonClearance));
+                dodge += (away.sqrMagnitude > 0.01f ? away.normalized : Vector3.up) * (2f * sense * (1f - distance / RibbonClearance));
             }
             if (turrets == null) return dodge;
             Vector3 ahead = state.Position + Velocity * 0.5f;

@@ -117,7 +117,7 @@ namespace GeometricFlight.UI
             if (pauseCard == null) return;
             RunResults run = flow.SoFar;
             pauseCard.Q<Label>("pause-time").text = UiScreens.FormatTime(run.Time);
-            pauseCard.Q("pause-round-row").style.display = RunMode.Arena && !RunMode.FreeForAll ? DisplayStyle.Flex
+            pauseCard.Q("pause-round-row").style.display = RunMode.Arena && !RunMode.Match ? DisplayStyle.Flex
                 : DisplayStyle.None;
             pauseCard.Q<Label>("pause-round").text = Mathf.Max(1, RunMode.ArenaRound).ToString();
             pauseCard.Q<Label>("pause-targets").text = RunMode.Arena ? run.TargetsDestroyed.ToString()
@@ -139,14 +139,14 @@ namespace GeometricFlight.UI
             // The numbers captured when the run ended (the cockpit LCD shows the same ones).
             RunResults results = flow.Results;
             bool completed = results.Completed;
-            resultsTitle.text = RunMode.FreeForAll ? "FREE FOR ALL" : RunMode.Arena ? "ROUND " + RunMode.ArenaRound
+            resultsTitle.text = RunMode.Match ? RunMode.Name(RunMode.Mode) : RunMode.Arena ? "ROUND " + RunMode.ArenaRound
                 : completed ? flow.CompletedTitle : "SHIP DESTROYED";
             SetStat("result-time", UiScreens.FormatTime(results.Time));
             // The arena mode has no fixed total (the rail it skips isn't counted): just the kills.
             SetStat("result-targets", RunMode.Arena ? results.TargetsDestroyed.ToString()
                 : $"{results.TargetsDestroyed} / {results.TargetsTotal}");
             SetStat("result-shield", $"{results.ShieldRemaining} / {results.ShieldMax}");
-            if (RunMode.FreeForAll) bestRow.style.display = DisplayStyle.None; // its board says it
+            if (RunMode.Match) bestRow.style.display = DisplayStyle.None; // its board says it
             else if (RunMode.Arena) ShowBestRound();
             else ShowBestTime(completed, results.Time);
             bool canContinue = completed && flow.HasNextLevel;
@@ -167,7 +167,7 @@ namespace GeometricFlight.UI
         {
             ArenaBoard board = ArenaBoard.Of(RunMode.Mode);
             RunMode.ArenaMode mode = RunMode.Mode;
-            resultsBoardTitle.text = (mode == RunMode.ArenaMode.FreeForAll ? "FREE FOR ALL" : "WAVES") + " · TOP PILOTS";
+            resultsBoardTitle.text = RunMode.Name(mode) + " · TOP PILOTS";
             int place = board.Add(new ArenaBoard.Entry(ArenaBoard.Unnamed, RunMode.ArenaRound,
                 results.TargetsDestroyed, results.Time, RunMode.ArenaLosses));
             initials = place >= 0 ? new InitialsField(place + 1) : null;

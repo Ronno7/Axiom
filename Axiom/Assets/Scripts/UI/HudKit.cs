@@ -400,7 +400,7 @@ namespace GeometricFlight.UI
             boresight = ship + line * HudRules.CrossDepth(ahead);
             if (weapons != null) weapons.KitAimPoint = boresight;
 
-            bool armed = arm == null || arm.Armed;
+            bool armed = (arm == null || arm.Armed) && !RunMode.RibbonsOnly; // no gun sight in a ribbon battle
             if (armed && !wasArmed) armedAt = Time.unscaledTime;
             wasArmed = armed;
             ShootableTarget assist = armed ? gun.AssistTarget : null;

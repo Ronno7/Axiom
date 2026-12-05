@@ -130,8 +130,8 @@ namespace GeometricFlight.Combat
             }
         }
 
-        public float Nearest(Vector3 point, Transform asker, out Vector3 closest) =>
-            RibbonRules.Nearest(samples, Time.time, Spared, asker == jet, point, out closest);
+        public float Nearest(Vector3 point, Transform asker, out Vector3 closest, float unseenFor = 0f) =>
+            RibbonRules.Nearest(samples, Time.time, Spared, asker == jet, point, out closest, unseenFor);
 
         private void OnEnable()
         {

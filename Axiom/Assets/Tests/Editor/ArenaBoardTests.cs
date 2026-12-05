@@ -15,7 +15,7 @@ namespace GeometricFlight.Tests
         [SetUp]
         public void KeepThePlayersBoards()
         {
-            foreach (ArenaBoard board in new[] { ArenaBoard.Waves, ArenaBoard.FreeForAll })
+            foreach (ArenaBoard board in new[] { ArenaBoard.Waves, ArenaBoard.FreeForAll, ArenaBoard.RibbonBattle })
             {
                 saved[board.Key] = PlayerPrefs.HasKey(board.Key) ? PlayerPrefs.GetString(board.Key) : null;
                 PlayerPrefs.DeleteKey(board.Key);
@@ -53,6 +53,20 @@ namespace GeometricFlight.Tests
             Assert.That(ffa.Add(Run(1, 3)), Is.EqualTo(0));
             Assert.That(ArenaBoard.Waves.Load(), Is.Empty, "each mode keeps its own board");
             Assert.That(ArenaBoard.Of(RunMode.ArenaMode.FreeForAll), Is.SameAs(ffa));
+        }
+
+        [Test]
+        public void RibbonBattleKeepsItsOwnBoardRankedLikeFreeForAll()
+        {
+            ArenaBoard ribbons = ArenaBoard.RibbonBattle;
+            Assert.That(ArenaBoard.Of(RunMode.ArenaMode.RibbonBattle), Is.SameAs(ribbons));
+            Assert.That(ribbons.Key, Is.Not.EqualTo(ArenaBoard.FreeForAll.Key));
+            Assert.That(ribbons.Beats(Run(1, 4, 180f, 3), Run(1, 3, 180f, 0)), "more kills, whatever was lost");
+            Assert.That(ribbons.Beats(Run(1, 4, 180f, 1), Run(1, 4, 180f, 2)), "then fewer ships lost");
+            Assert.That(ribbons.Add(Run(1, 0)), Is.EqualTo(-1), "no kill never makes the board");
+            Assert.That(ribbons.Add(Run(1, 2)), Is.EqualTo(0));
+            Assert.That(ArenaBoard.FreeForAll.Load(), Is.Empty, "not on FREE FOR ALL's");
+            Assert.That(RunMode.Name(RunMode.ArenaMode.RibbonBattle), Is.EqualTo("RIBBON BATTLE"));
         }
 
         [Test]

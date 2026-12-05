@@ -64,8 +64,9 @@ namespace GeometricFlight.UI
 
         private void ShowArmBar(bool armed, Color safeColour)
         {
+            if (RunMode.RibbonsOnly) armed = true; // the ribbon needs no arming
             armBar.Set(armed, armed ? Cyan : safeColour);
-            armLabel.text = armed ? "ARMED" : "SAFE";
+            armLabel.text = RunMode.RibbonsOnly ? "RIBBONS ONLY" : armed ? "ARMED" : "SAFE";
             armLabel.style.color = armed ? AxiomPalette.Void : safeColour;
             armLabel.style.backgroundColor = armed ? AxiomPalette.Clear : AxiomPalette.WithAlpha(AxiomPalette.Void, 0.85f);
         }
@@ -73,6 +74,7 @@ namespace GeometricFlight.UI
         private void ShowStores(MissileLockState state, bool armed)
         {
             bool safe = !armed;
+            gunRow.Root.style.display = RunMode.RibbonsOnly ? DisplayStyle.None : DisplayStyle.Flex;
             gunRow.Show(safe, armed);
             gunRow.Rest(false, gun != null ? gun.ShotsFired : 0, armed);
             missileRow.Root.style.display = state.Unloaded ? DisplayStyle.None : DisplayStyle.Flex;

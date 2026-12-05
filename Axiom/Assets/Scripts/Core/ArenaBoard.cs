@@ -6,7 +6,7 @@ namespace GeometricFlight.Core
 {
     /// <summary>
     /// An arena mode's board on this machine: its ten best runs. WAVES ranks by the round reached, then the kills, then
-    /// the shorter time; FREE FOR ALL by kills, then the fewer ships lost. A run that makes the board is saved the moment
+    /// the shorter time; FREE FOR ALL and RIBBON BATTLE by kills, then the fewer ships lost. A run that makes the board is saved the moment
     /// it ends, as <see cref="Unnamed"/> until the pilot enters initials, so a pilot who walks away keeps the place.
     /// </summary>
     public sealed class ArenaBoard
@@ -18,8 +18,12 @@ namespace GeometricFlight.Core
         public static readonly ArenaBoard FreeForAll =
             new ArenaBoard("axiom.arenaBoard.freeForAll", ByKills, run => run.Kills >= 1);
 
+        public static readonly ArenaBoard RibbonBattle =
+            new ArenaBoard("axiom.arenaBoard.ribbonBattle", ByKills, run => run.Kills >= 1);
+
         /// <summary>The board of <paramref name="mode"/>.</summary>
-        public static ArenaBoard Of(RunMode.ArenaMode mode) => mode == RunMode.ArenaMode.FreeForAll ? FreeForAll : Waves;
+        public static ArenaBoard Of(RunMode.ArenaMode mode) =>
+            mode == RunMode.ArenaMode.FreeForAll ? FreeForAll : mode == RunMode.ArenaMode.RibbonBattle ? RibbonBattle : Waves;
 
         [Serializable]
         public struct Entry

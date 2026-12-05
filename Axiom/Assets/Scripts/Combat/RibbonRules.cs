@@ -141,15 +141,16 @@ namespace GeometricFlight.Combat
             return false;
         }
 
-        /// <summary>Distance and closest point on the physical ribbon, or infinity if none is eligible.</summary>
+        /// <summary>Distance and closest point on the physical ribbon, or infinity if none is eligible. Stretches laid
+        /// less than <paramref name="unseenFor"/> seconds ago don't count: a pilot hasn't seen them yet.</summary>
         public static float Nearest(IReadOnlyList<RibbonSample> samples, float now, float spared, bool own,
-            Vector3 point, out Vector3 closest)
+            Vector3 point, out Vector3 closest, float unseenFor = 0f)
         {
             var probe = new Probe { To = point, Closest = point, BestSquared = float.PositiveInfinity };
             for (int i = samples.Count - 2; i >= 0; i--)
             {
                 RibbonSample a = samples[i], b = samples[i + 1];
-                if (a.Stroke != b.Stroke || (own && b.Time > now - spared)) continue;
+                if (a.Stroke != b.Stroke || (own && b.Time > now - spared) || b.Time > now - unseenFor) continue;
                 Bounds bounds = a.Bounds;
                 bounds.Encapsulate(b.Bounds);
                 Vector3 nearestBound = Vector3.Min(bounds.max, Vector3.Max(bounds.min, point));

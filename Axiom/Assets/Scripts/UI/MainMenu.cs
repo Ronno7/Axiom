@@ -56,6 +56,7 @@ namespace GeometricFlight.UI
             arenaButton.clicked += () => { if (!Suspended) ShowPanel(arenaPanel, wavesButton); };
             BindMode(wavesButton, RunMode.ArenaMode.Waves);
             BindMode(root.Q<Button>("ffa-button"), RunMode.ArenaMode.FreeForAll);
+            BindMode(root.Q<Button>("ribbon-button"), RunMode.ArenaMode.RibbonBattle);
             root.Q<Button>("arena-back").clicked += () => ShowPanel(titlePanel, arenaButton);
             root.Q<Button>("options-button").clicked += () => { if (!Suspended) ShowOptions(); };
             root.Q<Button>("help-button").clicked += () => { if (!Suspended) ShowPanel(helpPanel, help.Open()); };
@@ -77,7 +78,7 @@ namespace GeometricFlight.UI
         /// <summary>The selected mode's top ten beside the modes.</summary>
         private void ShowBoard(RunMode.ArenaMode mode)
         {
-            arenaBoardTitle.text = (mode == RunMode.ArenaMode.FreeForAll ? "FREE FOR ALL" : "WAVES") + " · TOP PILOTS";
+            arenaBoardTitle.text = RunMode.Name(mode) + " · TOP PILOTS";
             BoardView.Fill(arenaBoardList, ArenaBoard.Of(mode).Load(), mode);
         }
 

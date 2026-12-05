@@ -34,6 +34,9 @@
                     <GeometricFlight.UI.SlantButton name="ffa-button" text="FREE FOR ALL" class="menu-button">
                         <ui:VisualElement class="focus-marker" picking-mode="Ignore" />
                     </GeometricFlight.UI.SlantButton>
+                    <GeometricFlight.UI.SlantButton name="ribbon-button" text="RIBBON BATTLE" class="menu-button">
+                        <ui:VisualElement class="focus-marker" picking-mode="Ignore" />
+                    </GeometricFlight.UI.SlantButton>
                     <GeometricFlight.UI.SlantButton name="arena-back" text="BACK" class="menu-button">
                         <ui:VisualElement class="focus-marker" picking-mode="Ignore" />
                     </GeometricFlight.UI.SlantButton>

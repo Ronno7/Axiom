@@ -7,8 +7,13 @@ namespace GeometricFlight.Core
     public static class RunMode
     {
         /// <summary>The arena's modes: WAVES, rounds of the lessons' waves until the ship is lost; FREE FOR ALL, the pilot
-        /// and six Programs, every ship for itself, for three minutes.</summary>
-        public enum ArenaMode { Waves, FreeForAll }
+        /// and six Programs, every ship for itself, for three minutes; RIBBON BATTLE, the same match with ribbons the only
+        /// weapon.</summary>
+        public enum ArenaMode { Waves, FreeForAll, RibbonBattle }
+
+        /// <summary>A mode's name as the screens show it.</summary>
+        public static string Name(ArenaMode mode) =>
+            mode == ArenaMode.FreeForAll ? "FREE FOR ALL" : mode == ArenaMode.RibbonBattle ? "RIBBON BATTLE" : "WAVES";
 
         /// <summary>The PlayerPrefs key of the best WAVES round on this machine.</summary>
         public const string BestArenaKey = "axiom.bestArenaRound";
@@ -19,8 +24,11 @@ namespace GeometricFlight.Core
         /// <summary>Which arena mode, when <see cref="Arena"/>.</summary>
         public static ArenaMode Mode { get; set; }
 
-        /// <summary>The run is FREE FOR ALL.</summary>
-        public static bool FreeForAll => Arena && Mode == ArenaMode.FreeForAll;
+        /// <summary>The run is a match against six Programs: FREE FOR ALL or RIBBON BATTLE.</summary>
+        public static bool Match => Arena && Mode != ArenaMode.Waves;
+
+        /// <summary>The run is RIBBON BATTLE: ribbons are the only weapon, the pilot's and the Programs'.</summary>
+        public static bool RibbonsOnly => Arena && Mode == ArenaMode.RibbonBattle;
 
         /// <summary>The WAVES round this run has reached (0 before the first; FREE FOR ALL's match counts as 1).</summary>
         public static int ArenaRound { get; set; }

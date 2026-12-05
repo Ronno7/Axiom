@@ -50,21 +50,26 @@ namespace GeometricFlight.Combat
         public float DefendRest;
         /// <summary>0 to 1: the chance it sees a given homing missile coming at all (FreeSpace 2's dice roll).</summary>
         public float MissileSense;
+        /// <summary>0 to 1: in a ribbon battle, how hard it steers away from a ribbon it has seen.</summary>
+        public float RibbonSense;
 
         public static readonly PilotSkill Rookie = new PilotSkill
         {
             Name = "Rookie", Reaction = 0.45f, AimWarmup = 3.5f, Miss = 1.2f, BurstPause = 2.2f,
             TrailAuthority = 0.6f, Courage = 0.25f, TailLimit = 6f, DefendRest = 4f, MissileSense = 0.3f,
+            RibbonSense = 0.35f,
         };
         public static readonly PilotSkill Veteran = new PilotSkill
         {
             Name = "Veteran", Reaction = 0.32f, AimWarmup = 2.5f, Miss = 0.8f, BurstPause = 1.4f,
             TrailAuthority = 0.75f, Courage = 0.5f, TailLimit = 5f, DefendRest = 3f, MissileSense = 0.5f,
+            RibbonSense = 0.55f,
         };
         public static readonly PilotSkill Ace = new PilotSkill
         {
             Name = "Ace", Reaction = 0.22f, AimWarmup = 1.5f, Miss = 0.4f, BurstPause = 0.8f,
             TrailAuthority = 0.9f, Courage = 0.75f, TailLimit = 4f, DefendRest = 2f, MissileSense = 0.8f,
+            RibbonSense = 0.8f,
         };
     }
 
@@ -114,6 +119,14 @@ namespace GeometricFlight.Combat
         public float Tracking { get; private set; }
         /// <summary>A homing missile is coming for it: it jinks, and its ribbon goes down across the missile's path.</summary>
         public bool MissileInbound { get; private set; }
+        /// <summary>A ribbon battle: no guns, so it neither fears a gun line nor chases a tail; it cuts across the quarry's
+        /// path, its ribbon laid behind it.</summary>
+        public bool RibbonsOnly { get; set; }
+        /// <summary>A ribbon fighter crosses the quarry's path this many seconds ahead of it; one that can't reach the path
+        /// in time aims <see cref="CutAhead"/> seconds along it.</summary>
+        public const float CutMargin = 1f, CutAhead = 2f;
+        /// <summary>Metres off the quarry's line, and ahead of it along it, that count as a cut made.</summary>
+        public const float CutWidth = 15f, CutReach = 80f;
         /// <summary>Missiles closer than this, homing on it, set it evading.</summary>
         public const float MissileRange = 400f;
 
@@ -203,7 +216,7 @@ namespace GeometricFlight.Combat
                 nextThink = now + ThinkSeconds;
                 Think(self, selfJet, quarry, quarryVelocity, quarryIsPilot, range, myNose, contacts, limits);
             }
-            return Steer(self, offset, range, lead, limits);
+            return Steer(self, offset, range, quarryVelocity, lead, limits);
         }
 
         private void Begin(Move move, float seconds)
@@ -225,6 +238,9 @@ namespace GeometricFlight.Combat
         private void Think(ArenaFlightState self, Transform selfJet, Vector3 quarry, Vector3 quarryVelocity,
             bool quarryIsPilot, float range, float myNose, IReadOnlyList<JetContact> contacts, ArenaLimits limits)
         {
+            // A ribbon fighter's hit is a cut: crossing close ahead of its quarry. It restarts the attack's clock.
+            if (RibbonsOnly && CutMade(self.Position - quarry, quarryVelocity)) lastHitAt = now;
+
             // Defence first: a jet with its nose on this one, better than this one's nose is on it, seen for a reaction
             // time. Courage widens the margin it needs before it gives up its own attack.
             int threat = Threat(self.Position, selfJet, contacts, out float threatNose);
@@ -262,7 +278,7 @@ namespace GeometricFlight.Combat
             // one's is on it by a margin its courage widens, seen for a reaction time.
             bool gunLine = false;
             JetContact t = default;
-            if (threat >= 0 && !defending && now >= restUntil)
+            if (threat >= 0 && !defending && now >= restUntil && !RibbonsOnly)
             {
                 t = contacts[threat];
                 gunLine = threatNose + 10f + 30f * Skill.Courage < Vector3.Angle(self.Forward, t.Position - self.Position);
@@ -332,7 +348,8 @@ namespace GeometricFlight.Combat
             if (next != Current) Begin(next, 1f);
         }
 
-        private TacticalSteer Steer(ArenaFlightState self, Vector3 offset, float range, Vector3 lead, ArenaLimits limits)
+        private TacticalSteer Steer(ArenaFlightState self, Vector3 offset, float range, Vector3 quarryVelocity, Vector3 lead,
+            ArenaLimits limits)
         {
             Vector3 forward = self.Forward;
             Vector3 toQuarry = range > 0.01f ? offset / range : forward;
@@ -346,6 +363,7 @@ namespace GeometricFlight.Combat
                 case Move.Trail:
                     steer.Authority = Current == Move.Trail ? Skill.TrailAuthority : 1f;
                     steer.MayFire = true;
+                    if (RibbonsOnly) steer.Aim = CutAcross(offset, quarryVelocity, self.Speed, forward);
                     break;
                 case Move.Pass:
                     steer.Aim = (forward * 2f + lead).normalized; // hold course through the pass, snapping a shot
@@ -374,6 +392,40 @@ namespace GeometricFlight.Combat
                     break;
             }
             return steer;
+        }
+
+        /// <summary>A ribbon fighter's way in: to the quarry's path where it can meet it, then <see cref="CutMargin"/>
+        /// seconds further along, so it crosses just ahead of the quarry and leaves its ribbon where the quarry is about
+        /// to fly.</summary>
+        public static Vector3 CutAcross(Vector3 offset, Vector3 quarryVelocity, float speed, Vector3 forward)
+        {
+            float meet = Intercept(offset, quarryVelocity, Mathf.Max(1f, speed));
+            Vector3 cut = offset + quarryVelocity * (float.IsNaN(meet) ? CutAhead : meet + CutMargin);
+            return cut.sqrMagnitude > 1e-4f ? cut.normalized : forward;
+        }
+
+        /// <summary>Whether a jet <paramref name="fromQuarry"/> from its quarry is close across its path just ahead of it,
+        /// within <see cref="CutWidth"/> of its line and <see cref="CutReach"/> along it.</summary>
+        public static bool CutMade(Vector3 fromQuarry, Vector3 quarryVelocity)
+        {
+            if (quarryVelocity.sqrMagnitude < 1f) return false;
+            Vector3 path = quarryVelocity.normalized;
+            float along = Vector3.Dot(fromQuarry, path);
+            return along > 0f && along < CutReach && (fromQuarry - path * along).sqrMagnitude < CutWidth * CutWidth;
+        }
+
+        /// <summary>The soonest time a jet at <paramref name="speed"/> can be where a quarry at
+        /// <paramref name="offset"/>, flying <paramref name="velocity"/>, will be; NaN if it can't catch it.</summary>
+        public static float Intercept(Vector3 offset, Vector3 velocity, float speed)
+        {
+            float a = velocity.sqrMagnitude - speed * speed, b = 2f * Vector3.Dot(offset, velocity), c = offset.sqrMagnitude;
+            if (Mathf.Abs(a) < 1e-4f) return b < 0f ? -c / b : float.NaN;
+            float root = b * b - 4f * a * c;
+            if (root < 0f) return float.NaN;
+            root = Mathf.Sqrt(root);
+            float first = (-b - root) / (2f * a), second = (-b + root) / (2f * a);
+            float soonest = Mathf.Min(first, second) > 0f ? Mathf.Min(first, second) : Mathf.Max(first, second);
+            return soonest > 0f ? soonest : float.NaN;
         }
 
         /// <summary>The aim turned <paramref name="degrees"/> about an axis redrawn once a second: a pilot's aim

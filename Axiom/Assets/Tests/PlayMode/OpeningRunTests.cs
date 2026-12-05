@@ -763,7 +763,7 @@ namespace GeometricFlight.Tests
                 game.ClickMenu("arena-button");
                 yield return game.Wait(0.2f);
                 game.ClickMenu("ffa-button");
-                Assert.That(RunMode.FreeForAll, "FREE FOR ALL chosen");
+                Assert.That(RunMode.Match && RunMode.Mode == RunMode.ArenaMode.FreeForAll, "FREE FOR ALL chosen");
                 yield return game.Until("free for all", () => game.Lessons.Current == ArenaLessons.Step.FreeForAll, 25f);
                 Assert.That(game.Lessons.Match.Running, Is.False, "the climb comes first");
                 game.Lessons.SkipStep(); // the climb's time is up
@@ -787,6 +787,59 @@ namespace GeometricFlight.Tests
                 Assert.That(game.HudText("results-title"), Is.EqualTo("FREE FOR ALL"));
                 Assert.That(ArenaBoard.FreeForAll.Load()[0].Kills, Is.EqualTo(1), "on FREE FOR ALL's own board");
                 yield return game.Capture("ffa-results");
+            }
+            finally
+            {
+                if (savedBoard == null) PlayerPrefs.DeleteKey(key);
+                else PlayerPrefs.SetString(key, savedBoard);
+                RunMode.Arena = false;
+                RunMode.Mode = RunMode.ArenaMode.Waves;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator RibbonBattleIsTheMatchWithRibbonsTheOnlyWeapon()
+        {
+            string key = ArenaBoard.RibbonBattle.Key;
+            string savedBoard = PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null;
+            PlayerPrefs.DeleteKey(key);
+            try
+            {
+                GameSettings.ReducedEntryAnimation = true;
+                yield return game.Wait(0.5f);
+                game.ClickMenu("arena-button");
+                yield return game.Wait(0.2f);
+                Assert.That(game.MenuShows("ribbon-button"), "the third arena mode");
+                yield return game.Capture("arena-modes");
+                game.ClickMenu("ribbon-button");
+                Assert.That(RunMode.RibbonsOnly && RunMode.Match, "RIBBON BATTLE chosen");
+                yield return game.Until("the match's climb", () => game.Lessons.Current == ArenaLessons.Step.FreeForAll, 25f);
+                game.Lessons.SkipStep();
+                yield return game.Until("the match", () => game.Lessons.Match.Running, 5f);
+                FreeForAllMatch match = game.Lessons.Match;
+                Assert.That(match.Pilots.Count(p => p != null), Is.EqualTo(FreeForAllMatch.Programs), "six Programs");
+                Assert.That(match.Pilots.All(p => p == null || !p.HasGun), "no Program carries a gun");
+                Assert.That(Object.FindAnyObjectByType<PlayerRibbon>().Issued, "the pilot's ribbon is issued");
+                Assert.That(Object.FindAnyObjectByType<MasterArmInput>().WeaponsAvailable, Is.False,
+                    "the gun, LOCK and EMP hold");
+                Assert.That(game.HudText("arm-label"), Is.EqualTo("RIBBONS ONLY"));
+                Assert.That(game.HudShows("store-gun"), Is.False, "no gun on the stores page");
+
+                bool laid = false;
+                yield return game.Until("a Program to lay its ribbon",
+                    () => laid |= match.Pilots.Any(p => p != null && p.OwnRibbon != null && p.OwnRibbon.Laying), 20f);
+                yield return game.Wait(1.5f);
+                yield return game.Capture("ribbon-battle");
+
+                ShootableTarget mine = match.Pilots.First(p => p != null).GetComponent<ShootableTarget>();
+                mine.LastHitByPlayer = true; // the pilot's ribbon
+                mine.ApplyHit(999);
+                Assert.That(match.Kills, Is.EqualTo(1));
+                game.Lessons.SkipStep(); // the clock runs out
+                yield return game.Until("the results", () => game.HudShows("results-panel"), 8f);
+                Assert.That(game.HudText("results-title"), Is.EqualTo("RIBBON BATTLE"));
+                Assert.That(ArenaBoard.RibbonBattle.Load()[0].Kills, Is.EqualTo(1), "on RIBBON BATTLE's own board");
+                yield return game.Capture("ribbon-battle-results");
             }
             finally
             {
