@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace GeometricFlight.Combat
 {
-    /// <summary>A single destructive pulse per life. Expands from the firing position, through scenery.
+    /// <summary>A single destructive pulse per life. Expands from the ship and travels with it, through scenery.
     /// Only enemy targets and hostile projectiles are affected; wave recovery does not refill it.</summary>
     [DefaultExecutionOrder(6), DisallowMultipleComponent, RequireComponent(typeof(ShipFlight))]
     public sealed class EmpWeapon : MonoBehaviour
@@ -45,6 +45,7 @@ namespace GeometricFlight.Combat
             }
             if (!available) Pulsing = false;
             if (!Pulsing || Time.deltaTime <= 0f) return;
+            Origin = transform.position; // it rides with the ship, keeping the orientation it was fired with
             age += Time.deltaTime;
             if (Compressing) return;
             float reach = radius * Progress;

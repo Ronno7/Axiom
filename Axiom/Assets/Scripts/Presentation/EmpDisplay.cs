@@ -6,7 +6,7 @@ using UnityEngine;
 namespace GeometricFlight.Presentation
 {
     /// <summary>A dominant planar shock ring, with lighter spherical arcs and radial energy fragments.
-    /// All fronts read the gameplay clock, and stay at the ship's position/orientation at discharge.</summary>
+    /// All fronts read the gameplay clock and ride with the ship, keeping the orientation it had at discharge.</summary>
     [RequireComponent(typeof(EmpWeapon))]
     public sealed class EmpDisplay : MonoBehaviour
     {
@@ -132,6 +132,7 @@ namespace GeometricFlight.Presentation
             ControllerService.Current?.SetEmpLamp(weapon.State.Ready && available
                 ? ControllerProtocol.Lamp.On : ControllerProtocol.Lamp.Off);
             shell.gameObject.SetActive(weapon.Pulsing);
+            if (weapon.Pulsing) shell.position = weapon.Origin;
             ShowFront();
             ShowWave();
             if (!weapon.Pulsing) return;
