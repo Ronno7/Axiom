@@ -3,28 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Axiom — Interface &amp; interaction</title>
-    <meta
-      name="description"
-      content="Explore Axiom's interface: a flight game's opening, its HUD, a CRT display mode and a physical cockpit. An interactive UI design study."
-    />
+    <title>Axiom</title>
+    <meta name="description" content="Axiom: a flight game in a world of light, flown on a physical cockpit." />
     <meta name="theme-color" content="#060a0c" />
-    <meta property="og:title" content="Axiom — Interface &amp; interaction" />
-    <meta
-      property="og:description"
-      content="A flight game. A physical cockpit. Explore the interface."
-    />
-    <meta
-      property="og:image"
-      content="https://ronno7.github.io/Axiom/img/menu.jpg"
-    />
+    <meta property="og:title" content="Axiom" />
+    <meta property="og:description" content="A flight game. A physical cockpit." />
+    <meta property="og:image" content="https://ronno7.github.io/Axiom/img/menu.jpg" />
     <meta property="og:type" content="website" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500&amp;family=Share+Tech+Mono&amp;display=swap"
     />
     <link rel="stylesheet" href="showcase.css" />
     <script src="showcase.js" defer></script>
@@ -33,718 +24,167 @@
     <a class="skip" href="#opening">Skip to the showcase</a>
     <header class="masthead">
       <div class="wrap masthead-inner">
-        <a class="wordmark" href="#top" aria-label="Axiom, back to top"
-          >AXIOM</a
-        >
+        <a class="wordmark" href="#top" aria-label="Axiom, back to top">AXIOM</a>
         <nav aria-label="Sections">
           <ol>
-            <li><a href="#opening"><span>01</span>Opening</a></li>
-            <li><a href="#in-play"><span>02</span>In play</a></li>
-            <li><a href="#look"><span>03</span>Look</a></li>
-            <li><a href="#cockpit"><span>04</span>Cockpit</a></li>
-            <li><a href="#ship"><span>05</span>Ship</a></li>
-            <li><a href="#history"><span>06</span>History</a></li>
+            <li><a href="#opening">Opening</a></li>
+            <li><a href="#lessons">Lessons</a></li>
+            <li><a href="#world">World</a></li>
+            <li><a href="#arena">Arena</a></li>
+            <li><a href="#hud">HUD</a></li>
+            <li><a href="#look">Look</a></li>
+            <li><a href="#cockpit">Cockpit</a></li>
           </ol>
         </nav>
       </div>
     </header>
+
+    <div class="hero" id="top">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="wrap hero-copy">
+        <h1>A flight game.<br />A physical cockpit.</h1>
+        <p class="hero-links">
+          <a class="cta" href="https://github.com/Ronno7/Axiom/releases/latest">Download</a>
+          <a href="https://github.com/Ronno7/Axiom">Repository</a>
+          <a href="https://github.com/Ronno7/Axiom/blob/main/CHANGELOG.md">Changelog</a>
+        </p>
+      </div>
+    </div>
+
     <div class="wrap">
-      <main id="top">
-        <div class="intro">
-          <div>
-            <span class="eyebrow">A game interface study</span>
-            <h1>Interface &amp;<br />interaction.</h1>
-          </div>
-          <p>
-            A flight game.<br />A physical cockpit.<br />One visual language.
-          </p>
-        </div>
+      <main>
         <section id="opening">
-          <header class="section-head">
-            <div>
-              <span class="eyebrow">01 / Opening</span>
-              <h2>One continuous flight.</h2>
-            </div>
-            <p>
-              The menu, tutorial rail and first arena share one space. Select a
-              step on the route to see it.
-            </p>
-          </header>
-          <figure class="film">
-            <div class="frame">
-              <video
-                data-play-in-view
-                controls
-                muted
-                loop
-                playsinline
-                preload="metadata"
-                poster="img/opening-poster.jpg"
-                aria-label="The opening in one take: the menu, then the passage, ship and HUD building themselves"
-              >
-                <source src="img/opening.mp4" type="video/mp4" />
-              </video>
-            </div>
-            <figcaption>
-              The opening in one take: the menu, then the passage, ship and HUD
-              building themselves. Rendered from the game in 4K at 120 fps, with no
-              audio yet.
-            </figcaption>
-          </figure>
-          <div class="sub-head">
-            <h3>The route.</h3>
-          </div>
+          <header class="section-head"><h2>One flight.</h2></header>
           <div class="gallery" aria-label="Game screens">
-            <a
-              class="frame image-link"
-              href="img/menu.jpg"
-              aria-label="Enlarge main menu"
+            <a class="frame image-link" href="img/menu.jpg" aria-label="Enlarge the screen"
               ><img
                 src="img/menu.jpg"
-                alt="Axiom's main menu with the geometric title and angular controls"
+                alt="The title: the AXIOM wordmark above PLAY, ARENA, OPTIONS, HELP and QUIT"
                 width="2560"
                 height="1440"
                 fetchpriority="high"
             /></a>
-            <div
-              class="controls flow-map"
-              id="flow"
-              role="group"
-              aria-label="The route through the opening: choose a step"
-            >
-              <button
-                type="button"
-                class="node-menu"
-                data-img="img/menu.jpg"
-                data-caption="The title over an endless grid. PLAY flies you straight out of it."
-              >
-                Menu
-              </button>
+            <div class="controls flow-map" id="flow" role="group" aria-label="The route: choose a screen">
+              <button type="button" class="node-menu" data-img="img/menu.jpg" data-caption="">Menu</button>
               <i class="arrow-1" aria-hidden="true">→</i>
-              <button
-                type="button"
-                class="node-entry"
-                data-img="img/entry.jpg"
-                data-caption="The passage, ship and HUD build themselves around the camera while terminals print the build."
-              >
-                Entry
-              </button>
+              <button type="button" class="node-rail" data-img="img/rail-hall.jpg" data-caption="">Rail</button>
               <i class="arrow-2" aria-hidden="true">→</i>
-              <button
-                type="button"
-                class="node-rail"
-                data-img="img/rail-safe.jpg"
-                data-caption="Seven lessons. One line of guidance appears only when there's something new to do."
-              >
-                Rail
-              </button>
+              <button type="button" class="node-arena" data-img="img/stadium-entry.jpg" data-caption="">Stadium</button>
               <i class="arrow-3" aria-hidden="true">→</i>
-              <button
-                type="button"
-                class="node-arena"
-                data-img="img/arena.jpg"
-                data-caption="The rail seals behind you. Open space teaches missiles and the EMP, then tests them."
-              >
-                Arena
-              </button>
-              <i class="arrow-4" aria-hidden="true">→</i>
-              <button
-                type="button"
-                class="node-results"
-                data-img="img/results.jpg"
-                data-caption="Time, targets, accuracy and shield, with a route back in."
-              >
-                Results
-              </button>
-              <button
-                type="button"
-                class="branch node-options"
-                data-img="img/options.jpg"
-                data-caption="Flight controls, the cockpit, calibration and the CRT display. Opens from the menu or Pause."
-              >
-                Options
-              </button>
-              <button
-                type="button"
-                class="branch node-pause"
-                data-img="img/pause.jpg"
-                data-caption="A clear break in the action, with a direct route back to flight."
-              >
-                Pause
-              </button>
-              <span class="counter" aria-hidden="true">01 / 07</span>
-            </div>
-            <div class="media-footer">
-              <p class="caption" aria-live="polite">
-                The title over an endless grid. PLAY flies you straight out of
-                it.
-              </p>
-              <span class="caption-meta"
-                >Captured in Unity · click to explore</span
-              >
+              <button type="button" class="node-results" data-img="img/results.jpg" data-caption="">Results</button>
+              <button type="button" class="branch node-modes" data-img="img/arena.jpg" data-caption="">Arena</button>
+              <button type="button" class="branch node-options" data-img="img/options.jpg" data-caption="">Options</button>
+              <button type="button" class="branch node-help" data-img="img/help.jpg" data-caption="">Help</button>
+              <button type="button" class="branch node-pause" data-img="img/pause.jpg" data-caption="">Pause</button>
             </div>
           </div>
-          <details>
-            <summary>How the screens connect</summary>
-            <div class="details-body">
-              <p>
-                Pause returns directly to flight. Options and Help open from the
-                menu or Pause, and Options leads to controller calibration.
-                Results offers Retry or Main menu. A destroyed ship is rebuilt at
-                the last checkpoint.
-              </p>
-              <p>
-                Losing focus or disconnecting the cockpit pauses the run. Mouse,
-                keyboard, an Xbox controller and the cockpit stick all drive the
-                menus.
-              </p>
-            </div>
-          </details>
-          <div class="sub-head" id="lessons">
-            <h3>One line at a time.</h3>
-            <p>The tutorial teaches each system when you first need it.</p>
-          </div>
+        </section>
+
+        <section id="lessons">
+          <header class="section-head"><h2>One lesson at a time.</h2></header>
           <div class="stepper" data-start="0">
             <ol class="steps">
-              <li data-img="img/lesson-rings.jpg">
-                <b>Rings</b><span>Steering first, with the next ring lit ahead.</span>
-              </li>
-              <li data-img="img/rail-safe.jpg">
-                <b>Arm</b><span>Weapons start SAFE. The X on the reticle says why nothing fires.</span>
-              </li>
-              <li data-img="img/lesson-shoot.jpg">
-                <b>Shoot</b><span>Armed, with a flag on the first target.</span>
-              </li>
-              <li data-img="img/lesson-slow.jpg">
-                <b>Slow</b><span>Tight turns ask for less throttle, with the key on the line.</span>
-              </li>
-              <li data-img="img/lesson-iris.jpg">
-                <b>Iris</b><span>A closing iris only admits a fast ship.</span>
-              </li>
-              <li data-img="img/lesson-boost.jpg">
-                <b>Boost</b><span>A burst on the throttle's final travel.</span>
-              </li>
-              <li data-img="img/lesson-arena.jpg">
-                <b>Arena</b><span>The rail seals behind you and the space opens up.</span>
-              </li>
-              <li data-img="img/arena.jpg">
-                <b>Lock</b><span>Paint targets, then release to fire. Missiles arrive only now.</span>
-              </li>
-              <li data-img="img/lesson-emp.jpg">
-                <b>EMP</b><span>One pulse per life, offered once the drones are in range.</span>
-              </li>
-              <li data-img="img/lesson-wave.jpg">
-                <b>Final wave</b><span>No more lessons. Clear the sector.</span>
-              </li>
+              <li data-img="img/lesson-rings.jpg"><b>Rings</b><span></span></li>
+              <li data-img="img/rail-safe.jpg"><b>Arm</b><span></span></li>
+              <li data-img="img/lesson-shoot.jpg"><b>Shoot</b><span></span></li>
+              <li data-img="img/lesson-slow.jpg"><b>Slow</b><span></span></li>
+              <li data-img="img/lesson-iris.jpg"><b>Iris</b><span></span></li>
+              <li data-img="img/lesson-boost.jpg"><b>Boost</b><span></span></li>
+              <li data-img="img/stadium-entry.jpg"><b>Climb</b><span></span></li>
+              <li data-img="img/lifts.jpg"><b>Lock</b><span></span></li>
+              <li data-img="img/lesson-emp.jpg"><b>EMP</b><span></span></li>
+              <li data-img="img/ribbon-skim.jpg"><b>Ribbon</b><span></span></li>
+              <li data-img="img/program-missile.jpg"><b>Missile</b><span></span></li>
+              <li data-img="img/lesson-wave.jpg"><b>Final wave</b><span></span></li>
+              <li data-img="img/gate.jpg"><b>Gate</b><span></span></li>
             </ol>
           </div>
         </section>
-        <section id="in-play">
-          <header class="section-head">
-            <div>
-              <span class="eyebrow">02 / In play</span>
-              <h2>Read the flight.</h2>
-            </div>
-            <p>
-              On the ship, in the world, around the screen. Select a layer to
-              see what it tells you.
-            </p>
-          </header>
+
+        <section id="world">
+          <header class="section-head"><h2>The way through.</h2></header>
+          <ul class="mosaic">
+            <li class="wide"><a class="frame image-link" href="img/stadium-roof.jpg" data-image data-title="Stadium"><img src="img/stadium-roof.jpg" alt="The stadium's glass roof over a city of towers under a storm" width="2560" height="1440" loading="lazy" /></a></li>
+            <li><a class="frame image-link" href="img/rail-hall.jpg" data-image data-title="Hall"><img src="img/rail-hall.jpg" alt="A long hall of lit piers with a hexagonal ring ahead" width="2560" height="1440" loading="lazy" /></a></li>
+            <li><a class="frame image-link" href="img/rail-lattice.jpg" data-image data-title="Lattice"><img src="img/rail-lattice.jpg" alt="Lattice gates, smoked on their blocked side" width="2560" height="1440" loading="lazy" /></a></li>
+            <li><a class="frame image-link" href="img/rail-armoury.jpg" data-image data-title="Armoury"><img src="img/rail-armoury.jpg" alt="The armoury's long racks" width="2560" height="1440" loading="lazy" /></a></li>
+            <li><a class="frame image-link" href="img/rail-drum.jpg" data-image data-title="Drum"><img src="img/rail-drum.jpg" alt="A drum of shutters around the passage" width="2560" height="1440" loading="lazy" /></a></li>
+            <li><a class="frame image-link" href="img/rail-window.jpg" data-image data-title="Window"><img src="img/rail-window.jpg" alt="A glazed approach looking out on the city" width="2560" height="1440" loading="lazy" /></a></li>
+            <li><a class="frame image-link" href="img/stadium-entry.jpg" data-image data-title="Climb"><img src="img/stadium-entry.jpg" alt="A gate of the climb into the stadium" width="2560" height="1440" loading="lazy" /></a></li>
+            <li class="wide"><a class="frame image-link" href="img/gate.jpg" data-image data-title="Gate of Life"><img src="img/gate.jpg" alt="The stadium's exit gate" width="2560" height="1440" loading="lazy" /></a></li>
+          </ul>
+        </section>
+
+        <section id="arena">
+          <header class="section-head"><h2>Two ways back in.</h2></header>
+          <ul class="mosaic two">
+            <li class="wide"><a class="frame image-link" href="img/program-missile.jpg" data-image data-title="Programs"><img src="img/program-missile.jpg" alt="A Program's missile homing in, with the MISSILE warning lit" width="2560" height="1440" loading="lazy" /></a></li>
+            <li><a class="frame image-link" href="img/arena.jpg" data-image data-title="Arena"><img src="img/arena.jpg" alt="The ARENA screen: WAVES and FREE FOR ALL beside the top pilots" width="2560" height="1440" loading="lazy" /></a></li>
+            <li><a class="frame image-link" href="img/ribbon-skim.jpg" data-image data-title="Ribbon"><img src="img/ribbon-skim.jpg" alt="The jet skimming a ribbon of light at surge speed" width="2560" height="1440" loading="lazy" /></a></li>
+            <li><a class="frame image-link" href="img/lifts.jpg" data-image data-title="Lifts"><img src="img/lifts.jpg" alt="A target rising out of the floor on a lift" width="2560" height="1440" loading="lazy" /></a></li>
+            <li><a class="frame image-link" href="img/results-ffa.jpg" data-image data-title="FREE FOR ALL"><img src="img/results-ffa.jpg" alt="FREE FOR ALL results beside the top pilots' board" width="2560" height="1440" loading="lazy" /></a></li>
+          </ul>
+        </section>
+
+        <section id="hud">
+          <header class="section-head"><h2>Read the flight.</h2></header>
           <div
             class="hotspots"
-            data-title="UI in play"
-            data-kinds='{"diegetic":"Diegetic","spatial":"Spatial","non-diegetic":"HUD","meta":"Meta"}'
-            data-img="img/hud-hit.jpg"
-            data-alt="The ship in the rail's passage just after a hit, with the HUD, a target flag and a red pulse at the screen edges"
+            data-title="The HUD"
+            data-kinds='{"hud":"HUD"}'
+            data-img="img/program-missile.jpg"
+            data-alt="The jet in the stadium with a Program's missile homing in and the HUD lit"
           >
             <div class="side">
               <ul class="items">
-                <li
-                  class="item"
-                  data-kind="diegetic"
-                  data-rect="48.9,59.1,2.3,2"
-                >
-                  <b>Shield segments</b
-                  ><span>Three cells on the ship's tail. Take a hit, lose one.</span>
-                </li>
-                <li
-                  class="item"
-                  data-kind="diegetic"
-                  data-rect="43.5,64.5,13,7.8"
-                >
-                  <b>Engine exhaust</b
-                  ><span>The jets stretch with the throttle you ask for.</span>
-                </li>
-                <li
-                  class="item"
-                  data-kind="spatial"
-                  data-rect="48,46,4,9.4"
-                >
-                  <b>Aim reticles</b
-                  ><span
-                    >Two diamonds at 10 m and 25 m. They dim under an X while
-                    weapons are SAFE.</span
-                  >
-                </li>
-                <li
-                  class="item"
-                  data-kind="spatial"
-                  data-rect="45,38,11,8.8"
-                >
-                  <b>Target flag</b
-                  ><span
-                    >A verb and a distance on the target itself: SHOOT here, LOCK
-                    in the arena.</span
-                  >
-                </li>
-                <li
-                  class="item"
-                  data-kind="non-diegetic"
-                  data-rect="40.5,3,19,6"
-                >
-                  <b>Guidance line</b
-                  ><span
-                    >One centred line, silent unless there's something new to do.
-                    Key chips name your own controls.</span
-                  >
-                </li>
-                <li
-                  class="item"
-                  data-kind="non-diegetic"
-                  data-rect="2,3.4,7.4,5.2"
-                >
-                  <b>Run time</b><span>Ticks up from the moment you get control.</span>
-                </li>
-                <li
-                  class="item"
-                  data-kind="non-diegetic"
-                  data-rect="81.7,3.4,16.3,8.2"
-                >
-                  <b>Targets</b
-                  ><span>What you've broken, plus rings on the tutorial.</span>
-                </li>
-                <li
-                  class="item"
-                  data-kind="non-diegetic"
-                  data-rect="2.7,79.6,17.7,2.8"
-                >
-                  <b>Shield gauge</b
-                  ><span
-                    >The ship's three cells again, readable at a glance. Flashes
-                    on a loss, sweeps back at a checkpoint.</span
-                  >
-                </li>
-                <li
-                  class="item"
-                  data-kind="non-diegetic"
-                  data-rect="2.7,84,24.3,11.6"
-                >
-                  <b>Throttle gauge</b
-                  ><span
-                    >The lever's travel in eight segments, with boost at the end
-                    and speed in m/s.</span
-                  >
-                </li>
-                <li
-                  class="item"
-                  data-kind="non-diegetic"
-                  data-rect="79.5,75.5,17.5,16"
-                >
-                  <b>Weapons panel</b
-                  ><span
-                    >Laid out like a stores page: the MASTER ARM bar, then guns,
-                    missiles and EMP.</span
-                  >
-                </li>
-                <li
-                  class="item"
-                  data-kind="non-diegetic"
-                  data-rect="81.5,93.4,15.5,2.2"
-                >
-                  <b>Input tag</b
-                  ><span
-                    >Which controls are live, and a warning if a sensor drops
-                    out.</span
-                  >
-                </li>
-                <li class="item" data-kind="meta" data-rect="edge">
-                  <b>Damage pulse</b
-                  ><span
-                    >Angular edges flash on a hit. Shape and timing carry the
-                    warning, not just the colour.</span
-                  >
-                </li>
+                <li class="item" data-kind="hud" data-rect="53.3,20.5,3.5,5.2"><b>Gun sight</b><span></span></li>
+                <li class="item" data-kind="hud" data-rect="51.4,43.4,6.4,5"><b>Program</b><span></span></li>
+                <li class="item" data-kind="hud" data-rect="45.2,26,7,3.4"><b>Missile</b><span></span></li>
+                <li class="item" data-kind="hud" data-rect="43.8,83.5,12.3,13"><b>Radar</b><span></span></li>
+                <li class="item" data-kind="hud" data-rect="2.8,80.6,17.6,3"><b>Shield</b><span></span></li>
+                <li class="item" data-kind="hud" data-rect="2.8,88,24.2,7.8"><b>Throttle</b><span></span></li>
+                <li class="item" data-kind="hud" data-rect="79.4,75,17.2,16.2"><b>Weapons</b><span></span></li>
               </ul>
             </div>
           </div>
-          <details>
-            <summary>Four kinds of interface</summary>
-            <div class="details-body">
-              <p>
-                <strong>Diegetic</strong> elements belong to the game world.
-                <strong>Spatial</strong> cues sit in 3D but serve the player.
-                The <strong>non-diegetic HUD</strong> gives precise screen-based
-                readouts. <strong>Meta</strong> effects communicate the ship's
-                condition through the screen itself.
-              </p>
-              <p>
-                Cyan is your own systems. Red is damage. Shape, text and timing
-                support the colour. Classification follows Fagerholt and
-                Lorentzon’s <em>Beyond the HUD</em> (2009).
-              </p>
-              <p>
-                This frame comes from a scripted flight, with the hit triggered
-                for the capture.
-              </p>
-            </div>
-          </details>
-          <div class="sub-head" id="weapons">
-            <h3>One panel, four states.</h3>
-            <p>The panel stays on screen and changes state instead of hiding.</p>
-          </div>
-          <ul class="panel-states">
-            <li>
-              <img src="img/panel-safe.jpg" alt="Weapons panel with a hatched SAFE bar and every weapon crossed out" width="480" height="270" loading="lazy" />
-              <b>Safe</b><span>Hatched bar, every weapon crossed out.</span>
-            </li>
-            <li>
-              <img src="img/panel-armed.jpg" alt="Weapons panel with a solid ARMED bar and guns ready" width="480" height="270" loading="lazy" />
-              <b>Armed</b><span>Guns ready. Missiles read 0/4 until they're issued.</span>
-            </li>
-            <li>
-              <img src="img/panel-locked.jpg" alt="Weapons panel showing two targets locked and release to fire" width="480" height="270" loading="lazy" />
-              <b>Locked</b><span>Painted targets and the cue to release.</span>
-            </li>
-            <li>
-              <img src="img/panel-emp.jpg" alt="Weapons panel with the EMP marked ready" width="480" height="270" loading="lazy" />
-              <b>EMP ready</b><span>Everything online.</span>
-            </li>
-          </ul>
-          <div class="sub-head" id="motion">
-            <h3>In motion.</h3>
-            <p>The same systems at speed.</p>
-          </div>
-          <ul class="clips">
-            <li>
-              <div class="frame">
-                <video data-play-in-view muted loop playsinline preload="none" poster="img/clip-arm-poster.jpg" aria-label="The weapons panel going from SAFE to ARMED, then guns breaking targets on the rail">
-                  <source src="img/clip-arm.mp4" type="video/mp4" />
-                </video>
-              </div>
-              <b>Arm and fire</b><span>SAFE clears, the flag calls the target, and the guns open up.</span>
-            </li>
-            <li>
-              <div class="frame">
-                <video data-play-in-view muted loop playsinline preload="none" poster="img/clip-seal-poster.jpg" aria-label="The ship leaving the passage for the arena and flying through a ring">
-                  <source src="img/clip-seal.mp4" type="video/mp4" />
-                </video>
-              </div>
-              <b>Into the arena</b><span>The passage ends and the space opens around the next ring.</span>
-            </li>
-            <li>
-              <div class="frame">
-                <video data-play-in-view muted loop playsinline preload="none" poster="img/clip-lock-poster.jpg" aria-label="A target painted in the arena and a missile launched at it">
-                  <source src="img/clip-lock.mp4" type="video/mp4" />
-                </video>
-              </div>
-              <b>Lock</b><span>Paint, release, and the missile goes.</span>
-            </li>
-            <li>
-              <div class="frame">
-                <video data-play-in-view muted loop playsinline preload="none" poster="img/clip-emp-poster.jpg" aria-label="The EMP pulse expanding from the ship and destroying four drones">
-                  <source src="img/clip-emp.mp4" type="video/mp4" />
-                </video>
-              </div>
-              <b>EMP</b><span>One pulse clears the drones around the ship.</span>
-            </li>
-          </ul>
         </section>
+
         <section id="look">
-          <header class="section-head">
-            <div>
-              <span class="eyebrow">03 / Look</span>
-              <h2>Same world.<br />Different screen.</h2>
-            </div>
-            <p>
-              Turn on the CRT display. The world, title and interface share the
-              glow and curvature of one tube.
-            </p>
-          </header>
+          <header class="section-head"><h2>Same world.<br />Different screen.</h2></header>
           <div
             class="compare"
             data-labels='["Standard","CRT"]'
-            data-sets='[["Menu","img/menu.jpg","img/menu-crt.jpg"],["In flight","img/rail.jpg","img/rail-crt.jpg"]]'
-            data-caption="Matching frames from the current build. Drag the divider, or use arrow keys on the slider."
+            data-sets='[["Menu","img/menu.jpg","img/menu-crt.jpg"],["Rail","img/rail-hall.jpg","img/rail-hall-crt.jpg"],["Stadium","img/stadium-entry.jpg","img/stadium-entry-crt.jpg"]]'
+            data-caption=""
           ></div>
           <noscript
             ><p>
-              <a href="img/menu-crt.jpg">View the CRT menu</a> ·
-              <a href="img/rail-crt.jpg">View CRT flight</a>
+              <a href="img/menu-crt.jpg">CRT menu</a> · <a href="img/rail-hall-crt.jpg">CRT rail</a> ·
+              <a href="img/stadium-entry-crt.jpg">CRT stadium</a>
             </p></noscript
           >
-          <p class="caption">
-            Matching views from the same frozen camera. Drag to compare; expand
-            for a closer look.
-          </p>
-          <details>
-            <summary>How the CRT pass works</summary>
-            <div class="details-body">
-              <p>
-                Standard draws the UI after scene effects. The CRT display
-                composites the interface before its pass, so menus and HUD curve
-                with the image. Pointer positions are mapped to the curved
-                controls.
-              </p>
-            </div>
-          </details>
-          <div class="sub-head" id="layers">
-            <h3>Visual layers.</h3>
-            <p>Seven steps from bare geometry to the finished menu.</p>
-          </div>
-          <div class="stepper" data-start="6">
-            <ol class="steps">
-              <li data-img="img/layer-1-geometry.jpg">
-                <b>Geometry</b
-                ><span>Flat-shaded constructs and the grid against a black sky.</span>
-              </li>
-              <li data-img="img/layer-2-haze.jpg">
-                <b>Haze</b
-                ><span>Fog and sky share a colour, softening the distant floor.</span>
-              </li>
-              <li data-img="img/layer-3-atmosphere.jpg">
-                <b>Atmosphere</b
-                ><span>A cloud deck, horizon glow, stars and drifting dust add depth.</span>
-              </li>
-              <li data-img="img/layer-4-grade.jpg">
-                <b>Grade</b
-                ><span>Tonemapping, exposure and contrast bring the scene together.</span>
-              </li>
-              <li data-img="img/layer-5-bloom.jpg">
-                <b>Bloom</b
-                ><span>Bright geometry spills a little light into the dark.</span>
-              </li>
-              <li data-img="img/layer-6-finish.jpg">
-                <b>Finish</b><span>Vignette and grain finish the image.</span>
-              </li>
-              <li data-img="img/menu.jpg">
-                <b>Interface</b
-                ><span>The title, controls and status line complete the frame.</span>
-              </li>
-            </ol>
-          </div>
         </section>
+
         <section id="cockpit">
-          <header class="section-head">
-            <div>
-              <span class="eyebrow">04 / Cockpit</span>
-              <h2>A physical interface.</h2>
-            </div>
-            <p>
-              A stick, a throttle and a second instrument panel. The cockpit
-              brings flight into your hands.
-            </p>
-          </header>
-          <div
-            class="hotspots"
-            data-title="Cockpit concept"
-            data-ratio="5/3"
-            data-img="img/cockpit-top.jpg"
-            data-alt="Top view of the cockpit model: throttle fader, master arm switch, LCD, warning lights, EMP dome and joystick"
-            data-kinds='{"live":"Implemented","bench":"Planned"}'
-          >
-            <div class="side">
-              <ul class="items">
-                <li
-                  class="item"
-                  data-kind="live"
-                  data-rect="74.8,38.3,12.4,20.4"
-                >
-                  <b>Stick and FIRE</b
-                  ><span
-                    >Steer and hold FIRE to shoot. In the arena, twist is a rudder
-                    for fine aim.</span
-                  >
-                </li>
-                <li class="item" data-kind="live" data-rect="14.9,13.3,6.9,48">
-                  <b>Throttle</b
-                  ><span
-                    >A 100 mm fader. Push forward to go faster; cruise sits in
-                    the middle, and the rumble ticks as you settle into it.</span
-                  >
-                </li>
-                <li
-                  class="item"
-                  data-kind="live"
-                  data-rect="30.8,20,6.6,15.3"
-                >
-                  <b>MASTER ARM</b
-                  ><span
-                    >A flip-cover switch. SAFE inhibits weapons while flight
-                    carries on.</span
-                  >
-                </li>
-                <li
-                  class="item"
-                  data-kind="live"
-                  data-rect="44.8,45.3,16,26.4"
-                >
-                  <b>EMP dome</b
-                  ><span
-                    >One 180 m pulse per life. The lamp stays lit while it's
-                    ready.</span
-                  >
-                </li>
-                <li class="item" data-kind="live">
-                  <b>LOCK button</b
-                  ><span
-                    >Hold to paint up to four targets, release to fire missiles.
-                    Not on this model yet.</span
-                  >
-                </li>
-                <li
-                  class="item"
-                  data-kind="live"
-                  data-rect="44.5,16.9,16.6,9.6"
-                >
-                  <b>LCD</b
-                  ><span
-                    >A second instrument panel: speed, shield, targets and time,
-                    swapping in guidance and warnings.</span
-                  >
-                </li>
-                <li class="item" data-kind="live" data-rect="49,30.7,7.7,12.9">
-                  <b>MENU</b><span>Pause in flight.</span>
-                </li>
-                <li class="item" data-kind="live">
-                  <b>Buzzer</b
-                  ><span
-                    >Tones for hits, zones, proximity and a lost sensor. Can be
-                    muted in Options.</span
-                  >
-                </li>
-                <li class="item" data-kind="bench" data-rect="25.8,19.3,1.8,36">
-                  <b>Throttle lights</b
-                  ><span>A dot at the lever and a recommended throttle range.</span>
-                </li>
-                <li
-                  class="item"
-                  data-kind="bench"
-                  data-rect="62.8,20.3,7.8,3.2"
-                >
-                  <b>Shield lights</b><span>One light per shield segment.</span>
-                </li>
-                <li
-                  class="item"
-                  data-kind="bench"
-                  data-rect="38.9,8.7,27.8,3.6"
-                >
-                  <b>Warning lights</b
-                  ><span>LINK, SLOW, FAST, PROX and EMP cues behind printed labels.</span>
-                </li>
-                <li class="item" data-kind="bench">
-                  <b>Engine rumble</b
-                  ><span>Rumble with speed and a jolt on hits. Today it only kicks on the EMP.</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <p class="legend">
-            <span><i class="on"></i>Implemented: working in the game</span
-            ><span><i class="off"></i>Planned: not in the game yet</span>
-          </p>
-          <p class="note">Concept render of the enclosure.</p>
-        </section>
-        <section id="ship">
-          <header class="section-head">
-            <div>
-              <span class="eyebrow">05 / Ship</span>
-              <h2>The Player Light Jet.</h2>
-            </div>
-            <p>
-              The player ship, with a modelled interior and a three-second
-              materialization. It builds itself in the entry and again after
-              every crash.
-            </p>
-          </header>
-          <div class="ship-media">
-            <a
-              class="frame image-link"
-              href="img/ship.jpg"
-              data-image
-              data-title="Player Light Jet"
-              ><img
-                src="img/ship.jpg"
-                alt="The finished Player Light Jet from above, a white low-poly hull"
-                width="2560"
-                height="1440"
-                loading="lazy"
-            /></a>
-            <div class="frame">
-              <video
-                controls
-                muted
-                loop
-                playsinline
-                preload="metadata"
-                poster="img/ship-poster.jpg"
-                aria-label="The ship's three-second materialization sequence"
-              >
-                <source src="img/ship-sequence.mp4" type="video/mp4" />
-              </video>
-            </div>
-          </div>
-          <p class="caption">
-            Studio renders, not game captures.
-            <a
-              href="https://github.com/Ronno7/Axiom/tree/dev/Axiom/ArtSource/Ships/PlayerLightJet"
-              >The full package is in the repository ↗</a
-            >
-          </p>
-        </section>
-        <section id="history">
-          <header class="section-head">
-            <div>
-              <span class="eyebrow">06 / History</span>
-              <h2>From blockout to now.</h2>
-            </div>
-            <p>The menu through the project so far. Step through each stage.</p>
-          </header>
-          <div class="stepper" data-start="3">
-            <ol class="steps">
-              <li data-img="img/history-menu-1.jpg">
-                <b>Blockout</b
-                ><span>Archive: the first menu, with a flat title and a bare scene.</span>
-              </li>
-              <li data-img="img/history-menu-2.jpg">
-                <b>Early 3D</b
-                ><span>Archive: an earlier title treatment and lighting pass.</span>
-              </li>
-              <li data-img="img/history-menu-3.jpg">
-                <b>Version 0.1.9</b
-                ><span>Archive: the geometric wordmark, before the shared palette.</span>
-              </li>
-              <li data-img="img/menu.jpg">
-                <b>Current</b
-                ><span>One palette, and an endless grid under a cloud deck.</span>
-              </li>
-            </ol>
-          </div>
+          <header class="section-head"><h2>Flight in your hands.</h2></header>
+          <!-- Photos of the built cockpit: drop docs/img/cockpit-photo-1.jpg to -5.jpg (16:9) and each slot fills itself. -->
+          <ul class="mosaic two photos">
+            <li class="wide"><figure class="frame photo-slot" data-photo="img/cockpit-photo-1.jpg" data-title="The cockpit"></figure></li>
+            <li><figure class="frame photo-slot" data-photo="img/cockpit-photo-2.jpg" data-title="The cockpit"></figure></li>
+            <li><figure class="frame photo-slot" data-photo="img/cockpit-photo-3.jpg" data-title="The cockpit"></figure></li>
+            <li><figure class="frame photo-slot" data-photo="img/cockpit-photo-4.jpg" data-title="The cockpit"></figure></li>
+            <li><figure class="frame photo-slot" data-photo="img/cockpit-photo-5.jpg" data-title="The cockpit"></figure></li>
+          </ul>
         </section>
       </main>
       <footer>
         <div>
           <a class="wordmark" href="#top">AXIOM</a>
-          <p>
-            Version 0.2.2 · Updated 23 Nov 2026<br />Unity 6 · URP · UI Toolkit ·
-            Arduino
-          </p>
+          <p>0.2.3</p>
         </div>
         <nav aria-label="Project links">
-          <a href="#top">Back to top ↑</a
-          ><a href="https://github.com/Ronno7/Axiom">Repository ↗</a
-          ><a href="https://github.com/Ronno7/Axiom/blob/main/CHANGELOG.md"
-            >Changelog ↗</a
-          >
+          <a href="https://github.com/Ronno7/Axiom">Repository ↗</a
+          ><a href="https://github.com/Ronno7/Axiom/blob/main/CHANGELOG.md">Changelog ↗</a>
         </nav>
       </footer>
     </div>

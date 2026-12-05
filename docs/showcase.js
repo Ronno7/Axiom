@@ -1,4 +1,4 @@
-﻿/* Progressive enhancement: static screenshots remain ordinary image links. */
+/* Progressive enhancement: static screenshots remain ordinary image links. */
 (() => {
   "use strict";
   const all = (s, root = document) => [...root.querySelectorAll(s)];
@@ -224,6 +224,22 @@
           "",
       },
     ]);
+  });
+
+  // Photo slots fill themselves once their picture exists; until then they show an empty frame.
+  all(".photo-slot[data-photo]").forEach((slot) => {
+    const probe = new Image();
+    probe.onload = () => {
+      const link = make("a", "frame image-link");
+      link.href = slot.dataset.photo;
+      const img = image(slot.dataset.photo, slot.dataset.title);
+      link.append(img);
+      slot.replaceWith(link);
+      wireImageLink(link, [
+        { src: slot.dataset.photo, alt: slot.dataset.title, title: slot.dataset.title, caption: "" },
+      ]);
+    };
+    probe.src = slot.dataset.photo;
   });
 
   // The screen gallery uses real buttons, not incomplete ARIA tabs.

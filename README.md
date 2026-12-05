@@ -6,13 +6,13 @@ or the keyboard.
 ![The main menu](Axiom/Docs/images/menu.webp)
 
 <h3 align="center">
-  <a href="https://github.com/Ronno7/Axiom/releases/latest">Download 0.2.2</a> ·
+  <a href="https://github.com/Ronno7/Axiom/releases/latest">Download 0.2.3</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://ronno7.github.io/Axiom/">Showcase</a>
 </h3>
 
-0.2 is the playable opening: a menu, a tutorial rail and a first arena, in one continuous flight. Windows only. The
-build isn't signed, so Windows may show a warning.
+0.2 is the playable opening: a menu, a tutorial rail and a stadium in one continuous flight, then two arena modes,
+WAVES and FREE FOR ALL. Windows only. The build isn't signed, so Windows may show a warning.
 
 ## Controls
 
@@ -27,7 +27,7 @@ build isn't signed, so Windows may show a warning.
 | Track targets, release to fire missiles | Hold Shift | Hold B |
 | EMP | R | Y |
 | Light ribbon | Hold F | Hold X |
-| Look at your target, in the arena | V | Press the right stick |
+| Look at your target, or back, while held | Hold V | Hold the right stick |
 | Pause | Esc | Menu |
 
 ## Roadmap

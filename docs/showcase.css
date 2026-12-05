@@ -1069,3 +1069,453 @@ footer nav {
   white-space: nowrap;
   border: 0;
 }
+
+/* ------------------------------------------------------------------ */
+/* The Grid: black glass, thin light lines, the game's own palette and
+   its mono. Everything above stays the structure; this is the light. */
+:root {
+  --bg: #060a0c;
+  --panel: #0c141f;
+  --line: #1d3a46;
+  --ink: #e6ffff;
+  --text: #b7c9d1;
+  --muted: #8198a6;
+  --cyan: #6fc3df;
+  --orange: #df740c;
+  --accent: #6fc3df;
+  --rule: rgba(111, 195, 223, 0.22);
+  --glow: 0 0 14px rgba(111, 195, 223, 0.45);
+  --mono: "Share Tech Mono", monospace;
+  --body: "Barlow", "Segoe UI", sans-serif;
+}
+body {
+  color: var(--text);
+  font-weight: 300;
+}
+h1,
+h2,
+h3 {
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  line-height: 1.08;
+  color: var(--ink);
+}
+h1 {
+  font-size: clamp(32px, 5vw, 66px);
+}
+h2 {
+  font-size: clamp(24px, 3.2vw, 40px);
+}
+h3 {
+  font-size: 15px;
+  letter-spacing: 0.24em;
+  color: var(--cyan);
+}
+a:hover {
+  text-decoration-color: var(--cyan);
+}
+:focus-visible {
+  outline-color: var(--cyan);
+}
+.wordmark {
+  font: 400 15px var(--body);
+  letter-spacing: 0.55em;
+  color: var(--ink);
+  text-shadow: var(--glow);
+}
+.masthead {
+  background: rgba(6, 10, 12, 0.8);
+  border-bottom: 0;
+  box-shadow:
+    0 1px 0 rgba(111, 195, 223, 0.4),
+    0 8px 28px -18px rgba(111, 195, 223, 0.7);
+}
+.masthead nav ol {
+  font: 13px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.masthead nav a span {
+  color: rgba(111, 195, 223, 0.55);
+}
+.masthead nav a[aria-current="location"]::after {
+  height: 1px;
+  background: var(--cyan);
+  box-shadow: var(--glow);
+}
+.eyebrow,
+.caption-meta {
+  font: 13px/1.5 var(--mono);
+  letter-spacing: 0.22em;
+  color: var(--cyan);
+}
+.eyebrow::before {
+  width: 32px;
+  height: 1px;
+  margin: 0 14px 4px 0;
+  vertical-align: middle;
+  background: var(--cyan);
+  box-shadow: var(--glow);
+}
+.section-head p,
+.caption,
+figcaption,
+.step-description {
+  color: var(--muted);
+}
+section {
+  padding-top: 128px;
+}
+.sub-head {
+  margin-top: 64px;
+}
+
+/* The opening film runs edge to edge, over a grid floor that never ends. */
+.hero {
+  position: relative;
+  height: min(90vh, 920px);
+  min-height: 520px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: #000;
+}
+.hero-film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Black glass over the film's left, where the words sit; the film burns on the right. */
+  background:
+    linear-gradient(180deg, rgba(6, 10, 12, 0) 55%, var(--bg) 100%),
+    linear-gradient(
+      90deg,
+      rgba(6, 10, 12, 0.96) 0%,
+      rgba(6, 10, 12, 0.86) 34%,
+      rgba(6, 10, 12, 0.2) 68%,
+      rgba(6, 10, 12, 0) 100%
+    );
+}
+.hero-grid {
+  position: absolute;
+  z-index: 1;
+  left: -50%;
+  right: -50%;
+  bottom: -2px;
+  height: 46%;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(111, 195, 223, 0.55) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(111, 195, 223, 0.55) 1px, transparent 1px);
+  background-size: 72px 72px;
+  transform: perspective(380px) rotateX(70deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(0deg, #000 10%, transparent 80%);
+  mask-image: linear-gradient(0deg, #000 10%, transparent 80%);
+  opacity: 0.3;
+  animation: grid-run 5s linear infinite;
+}
+@keyframes grid-run {
+  to {
+    background-position:
+      0 72px,
+      0 0;
+  }
+}
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  padding-bottom: clamp(40px, 8vh, 88px);
+}
+.hero h1 {
+  margin-bottom: 30px;
+  text-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+}
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  max-width: none;
+}
+/* Slanted like the game's own buttons. */
+.hero-links a {
+  position: relative;
+  isolation: isolate;
+  padding: 13px 30px;
+  font: 14px var(--mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink);
+}
+.hero-links a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: skewX(-20deg);
+  border: 1px solid rgba(111, 195, 223, 0.55);
+  background: rgba(6, 10, 12, 0.55);
+  transition:
+    box-shadow 0.25s,
+    border-color 0.25s;
+}
+.hero-links a.cta {
+  color: var(--bg);
+}
+.hero-links a.cta::before {
+  border-color: var(--ink);
+  background: var(--ink);
+  box-shadow: var(--glow);
+}
+.hero-links a:hover::before {
+  border-color: var(--cyan);
+  box-shadow: var(--glow);
+}
+
+/* Frames: a hairline of light that brightens under the pointer. */
+.frame {
+  background: #030506;
+  box-shadow: 0 0 0 1px rgba(111, 195, 223, 0.16);
+  transition: box-shadow 0.3s;
+}
+a.frame:hover,
+.frame:focus-within {
+  box-shadow:
+    0 0 0 1px rgba(111, 195, 223, 0.75),
+    0 0 30px rgba(111, 195, 223, 0.22);
+}
+.frame.image-link::after {
+  content: "+";
+  font: 20px var(--mono);
+  color: var(--ink);
+  background: rgba(6, 10, 12, 0.7);
+  border: 1px solid rgba(111, 195, 223, 0.45);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+a.frame.image-link:hover::after,
+a.frame.image-link:focus-visible::after {
+  opacity: 1;
+}
+
+/* Buttons: hairlines, the game's mono, lit cyan when chosen. */
+.controls button,
+.tabs button,
+.chip,
+.text-button,
+.steps button {
+  font: 13px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.controls button:hover,
+.tabs button:hover,
+.chip:hover,
+.steps button:hover {
+  color: var(--ink);
+  background: rgba(111, 195, 223, 0.06);
+}
+button[aria-pressed="true"],
+.steps button[aria-current="step"],
+.flow-map button[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--cyan);
+  background: rgba(111, 195, 223, 0.08);
+  box-shadow: inset 0 0 12px rgba(111, 195, 223, 0.18);
+}
+.flow-map button {
+  border-color: var(--rule);
+}
+.flow-map i {
+  color: var(--cyan);
+}
+
+/* The route gains the ARENA screen and Help beside Options and Pause. */
+.controls.flow-map {
+  grid-template-areas:
+    "menu a1 entry a2 rail a3 arena a4 results counter"
+    "modes . options . help . pause . . .";
+}
+.node-modes {
+  grid-area: modes;
+}
+.node-help {
+  grid-area: help;
+}
+
+/* Mosaics: one wide frame, then a grid of equals. */
+.mosaic {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.mosaic.two {
+  grid-template-columns: repeat(2, 1fr);
+}
+.mosaic li {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.mosaic li.wide {
+  grid-column: 1 / -1;
+}
+.mosaic li > span,
+.clips b,
+.panel-states b {
+  font: 13px var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.photo-slot {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background:
+    linear-gradient(rgba(111, 195, 223, 0.06) 1px, transparent 1px) 0 0 / 36px 36px,
+    linear-gradient(90deg, rgba(111, 195, 223, 0.06) 1px, transparent 1px) 0 0 / 36px 36px,
+    #030506;
+  box-shadow: inset 0 0 0 1px rgba(111, 195, 223, 0.22);
+}
+.photo-slot span {
+  font: 12px var(--mono);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(111, 195, 223, 0.6);
+}
+.mosaic .frame > img,
+.photos .frame > img {
+  object-fit: cover;
+}
+footer {
+  box-shadow: 0 -1px 0 rgba(111, 195, 223, 0.25);
+}
+
+@media (max-width: 850px) {
+  .mosaic,
+  .mosaic.two {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 540px) {
+  .mosaic,
+  .mosaic.two {
+    grid-template-columns: 1fr;
+  }
+  .controls.flow-map {
+    grid-template-areas:
+      "menu modes"
+      "a1 options"
+      "entry help"
+      "a2 ."
+      "rail pause"
+      "a3 ."
+      "arena ."
+      "a4 ."
+      "results results";
+  }
+  .hero {
+    height: 78vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-grid {
+    animation: none;
+  }
+}
+
+/* Fewer words: each section is its heading and its pictures. */
+.media-footer,
+.flow-map .counter,
+.step-description,
+.next-section,
+.hotspots .chip-row,
+.hotspots .detail,
+.item-number,
+.compare + .caption,
+.compare figcaption {
+  display: none !important;
+}
+.section-head {
+  margin-bottom: 36px;
+}
+
+/* The hero is the Grid itself: a horizon of light over a floor that runs on. */
+.hero {
+  height: min(78vh, 760px);
+  background:
+    radial-gradient(ellipse 60% 22% at 50% 58%, rgba(111, 195, 223, 0.22), transparent 70%),
+    linear-gradient(180deg, #020406 0%, #060d12 57%, #000 58%, #000 100%);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 58%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan) 20%, var(--ink) 50%, var(--cyan) 80%, transparent);
+  box-shadow: 0 0 18px 2px rgba(111, 195, 223, 0.55);
+  z-index: 1;
+}
+.hero::after {
+  background: linear-gradient(180deg, transparent 75%, var(--bg) 100%);
+}
+.hero-grid {
+  top: 58%;
+  bottom: auto;
+  height: 42%;
+  left: -60%;
+  right: -60%;
+  transform: perspective(300px) rotateX(64deg);
+  transform-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 45%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 45%);
+  opacity: 0.55;
+}
+.hero-copy {
+  align-self: center;
+  padding-bottom: 0;
+  margin-bottom: 6vh;
+}
+
+/* The route without the entry. */
+.controls.flow-map {
+  grid-template-areas:
+    "menu a1 rail a2 arena a3 results . . ."
+    "modes . options . help . pause . . .";
+}
+@media (max-width: 540px) {
+  .controls.flow-map {
+    grid-template-areas:
+      "menu modes"
+      "a1 options"
+      "rail help"
+      "a2 pause"
+      "arena ."
+      "a3 ."
+      "results results";
+  }
+}
+.hero {
+  align-items: flex-start;
+}
+.hero-copy {
+  align-self: flex-start;
+  margin-bottom: 0;
+  padding-top: clamp(80px, 15vh, 150px);
+}
