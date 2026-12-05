@@ -132,8 +132,6 @@ namespace GeometricFlight.UI
             pages.Add(LcdGlyph.Spread("TIME", UiScreens.FormatTime(results.Time)));
             pages.Add(LcdGlyph.Spread("TARGETS", RunMode.Arena ? results.TargetsDestroyed.ToString()
                 : $"{results.TargetsDestroyed}/{results.TargetsTotal}"));
-            pages.Add(LcdGlyph.Spread("ACCURACY",
-                results.ShotsFired == 0 ? "-" : $"{Mathf.RoundToInt(results.Accuracy * 100f)}%"));
             pages.Add(LcdGlyph.Spread("SHIELD", Shields(results.ShieldRemaining, results.ShieldMax)));
             return pages;
         }

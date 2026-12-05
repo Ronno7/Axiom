@@ -55,7 +55,6 @@
                     <ui:VisualElement name="pause-round-row" class="stat-row"><ui:Label text="ROUND" class="stat-name" /><ui:Label name="pause-round" class="stat-value" /></ui:VisualElement>
                     <ui:VisualElement class="stat-row"><ui:Label text="TARGETS" class="stat-name" /><ui:Label name="pause-targets" class="stat-value" /></ui:VisualElement>
                     <ui:VisualElement class="stat-row"><ui:Label text="SHIELD" class="stat-name" /><ui:Label name="pause-shield" class="stat-value" /></ui:VisualElement>
-                    <ui:VisualElement class="stat-row"><ui:Label text="ACCURACY" class="stat-name" /><ui:Label name="pause-accuracy" class="stat-value" /></ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
@@ -71,10 +70,6 @@
             <ui:VisualElement class="stat-row">
                 <ui:Label text="TARGETS" class="stat-name" />
                 <ui:Label name="result-targets" class="stat-value" />
-            </ui:VisualElement>
-            <ui:VisualElement class="stat-row">
-                <ui:Label text="ACCURACY" class="stat-name" />
-                <ui:Label name="result-accuracy" class="stat-value" />
             </ui:VisualElement>
             <ui:VisualElement class="stat-row">
                 <ui:Label text="SHIELD" class="stat-name" />

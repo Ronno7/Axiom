@@ -123,8 +123,6 @@ namespace GeometricFlight.UI
             pauseCard.Q<Label>("pause-targets").text = RunMode.Arena ? run.TargetsDestroyed.ToString()
                 : $"{run.TargetsDestroyed} / {run.TargetsTotal}";
             pauseCard.Q<Label>("pause-shield").text = $"{run.ShieldRemaining} / {run.ShieldMax}";
-            pauseCard.Q<Label>("pause-accuracy").text = run.ShotsFired == 0 ? "-"
-                : $"{Mathf.RoundToInt(run.Accuracy * 100f)}%";
         }
 
         /// <summary>A step back leaves a submenu, as on the title screen.</summary>
@@ -147,7 +145,6 @@ namespace GeometricFlight.UI
             // The arena mode has no fixed total (the rail it skips isn't counted): just the kills.
             SetStat("result-targets", RunMode.Arena ? results.TargetsDestroyed.ToString()
                 : $"{results.TargetsDestroyed} / {results.TargetsTotal}");
-            SetStat("result-accuracy", results.ShotsFired == 0 ? "-" : $"{Mathf.RoundToInt(results.Accuracy * 100f)}%");
             SetStat("result-shield", $"{results.ShieldRemaining} / {results.ShieldMax}");
             if (RunMode.FreeForAll) bestRow.style.display = DisplayStyle.None; // its board says it
             else if (RunMode.Arena) ShowBestRound();
