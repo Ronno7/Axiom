@@ -2,65 +2,46 @@
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-05
+
 ### Added
-- The tutorial's first match is in a stadium you climb into through five gates, beneath a twelve-sided halo and a glass roof over a city.
-- The stadium has spectators in its galleries, two Recognizers, start lamps for the final wave and an announcer.
+- The tutorial's first match is in a stadium you climb into through five gates, beneath a halo and a glass roof over a city, with spectators, Recognizers and an announcer.
 - Enemies rise out of the stadium floor on lifts.
-- Programs: orange jets that fly by your rules and fire homing missiles.
-- LOCKED ON and MISSILE warnings sound and show on the HUD and the cockpit while a Program locks and fires.
-- Light ribbons: hold RIBBON to lay a wall of light that derezzes any jet or missile touching it.
-- Skimming close beside a ribbon surges you past boost speed.
-- The arena teaches the ribbon after the EMP.
-- ARENA on the title offers WAVES, round after round until your ship is lost, and FREE FOR ALL, you against six Programs for three minutes.
-- Each arena mode keeps a board of its ten best runs with the pilots' initials, and FLY AGAIN starts the next run at once.
-- In FREE FOR ALL the Programs dogfight, one or two hunting you at a time, and their aim tightens while you fly straight.
-- ARENA adds RIBBON BATTLE: you against six Programs with ribbons the only weapon, theirs cutting across your path.
-- A Program's gun glows before it fires, and an Ember edge mark warns of one lining up off screen.
-- The rail runs through a hall, a trench, an armoury, a drum of shutters and a glazed approach, with windows on the city.
-- Lights run along the rail's seams and the stadium's halo, a Recognizer patrols the skyline and a shuttle circles past the windows.
+- Programs: orange jets that fly by your rules, dogfight, and fire guns and homing missiles.
+- LOCKED ON and MISSILE warnings on the HUD and the cockpit, and an Ember edge mark for a Program lining up off screen.
+- Light ribbons: hold RIBBON to lay a wall of light that derezzes any jet or missile touching it; skim one to surge past boost speed.
+- ARENA offers WAVES, FREE FOR ALL and RIBBON BATTLE, each with a board of its ten best runs and the pilots' initials.
+- WAVES brings dogfighting Program jets every other round from the third, and its turrets fire back.
+- RESTART in the pause menu and FLY AGAIN on the results start a run over at once.
+- The rail runs through a hall, a trench, an armoury, a drum of shutters and a glazed approach, with travelling lights and a Recognizer on patrol.
 - The grid floor is black glass that mirrors the world.
-- A hexagon gun sight closes on a target when your shots will hit.
-- An arena radar shows enemies, their height and ribbons, and enemies off screen get an edge mark with their distance.
+- A hexagon gun sight, an arena radar, and edge marks for enemies off screen.
 - Hold V, R3 or the cockpit's MENU to look at your target, or back over your tail.
-- Shots, hits and kills are heard, and a hit flashes the screen's edge on the side it came from.
-- Shots spark where they land, and a turret's core breaks into glowing fragments.
+- Shots, hits and kills are heard and felt, with sparks, breaking turret cores and edge flashes.
 - A calm voice reports shields and flight control online as the entry ends.
-- Far off behind the title, two jets dogfight until you press PLAY.
-- The cockpit's lights show the throttle, the warnings and the shield, and play their own patterns when it isn't flying.
-- The cockpit's display names the control each lesson asks for.
-- Rumble on the cockpit and the Xbox controller gives each event its own feel.
-- Help has a page for each device, Options explains each setting, and the pause menu shows where your run stands.
-- Options has an Accessibility section, where screen shake, screen flashes and the CRT display can be turned off.
-- The title's footer names your device's controls.
-- Options sets the cockpit buzzer's volume.
-- The results show your best time.
+- The cockpit's lights, display, buzzer and rumble follow the game, and it's found as soon as it's plugged in.
+- Options has an Accessibility section and a buzzer volume, and CONTROLS has a page for each device.
 - A run left alone returns to the title for the next pilot.
 
 ### Changed
 - The Player Light Jet is redesigned, with a dark graphite hull and light lines along its contours.
-- The rings, targets, turrets and drones have new models, and the white LOCK targets are four times larger.
-- The HUD shows only what the pilot needs, in larger text.
-- Lesson prompts are shorter, and painting targets is now called tracking.
-- The EMP charges with a rising whine and lands with a white flash and a crest of light across the world.
-- With MASTER ARM off, the sight shows switched off, with a small SAFE under it.
-- Grey wall panels give way to recessed station lights, on the rail and in the arena.
-- The ship's turns build quickly and ease off, and slowing down on the rail turns it tighter.
-- The arena camera sits further back to show more of the fight.
-- The stadium runs faster: the rail out of sight behind its walls no longer draws.
-- Auto aim holds a target a little past the edge of its cone.
+- The rings, targets, turrets and drones have new models, and the LOCK targets are four times larger.
+- The HUD shows only what the pilot needs, in larger text, and lesson prompts are shorter.
+- The EMP charges with a rising whine and lands with a crest of light that travels with your ship.
+- Arena runs start in the stadium: your ship builds itself up close, then flies in as the view pulls back.
 - The CRT display is on by default, no longer flickers, and its scanlines are softer.
-- The cockpit's buzzer plays short chip-style figures, and its rumble is strong enough to feel every pulse.
-- The entry's build front draws each piece in as it passes.
-- The controller that presses PLAY flies the run, so a gamepad works with the cockpit plugged in.
+- The ship's turns build quickly and ease off, and the arena camera sits further back.
+- The controller that presses PLAY flies the run.
+- The stadium runs faster.
 
 ### Removed
-- The tutorial's second slow weave, RETRY and RESTART LEVEL, and the par time on the results.
-- Free look on the right stick, and the two aim diamonds ahead of the ship.
-- The Keyboard throttle option and the controller calibration screen: the cockpit's lever is always the throttle and calibrates itself.
-- Accuracy from the results, the pause menu and the cockpit's display.
+- The tutorial's second slow weave, RETRY and the par time.
+- Free look on the right stick, the aim diamonds, the Keyboard throttle option and the calibration screen.
+- Accuracy from the results, the pause menu and the cockpit.
 
 ### Fixed
 - A click on empty space no longer leaves the title with nothing for FIRE or A to press.
+- The gun sight no longer shows before the entry hands you the weapons.
 - After a crash on the rail, the targets ahead come back and still count once.
 - LOCK targets arrive ahead of you after skipped rings or a crash.
 - Lights and surfaces along the rail no longer flicker where two faces overlapped.
@@ -208,7 +189,8 @@
 ### Added
 - Prototype scene: geometric ship, corridor and camera.
 
-[Unreleased]: https://github.com/Ronno7/Axiom/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/Ronno7/Axiom/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/Ronno7/Axiom/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/Ronno7/Axiom/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/Ronno7/Axiom/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/Ronno7/Axiom/compare/v0.1.9...v0.2.0

@@ -11,8 +11,8 @@ or the keyboard.
   <a href="https://ronno7.github.io/Axiom/">Showcase</a>
 </h3>
 
-0.2 is the playable opening: a menu, a tutorial rail and a stadium in one continuous flight, then two arena modes,
-WAVES and FREE FOR ALL. Windows only. The build isn't signed, so Windows may show a warning.
+0.2 is the playable opening: a menu, a tutorial rail and a stadium in one continuous flight, then three arena modes,
+WAVES, FREE FOR ALL and RIBBON BATTLE. Windows only. The build isn't signed, so Windows may show a warning.
 
 ## Controls
 
