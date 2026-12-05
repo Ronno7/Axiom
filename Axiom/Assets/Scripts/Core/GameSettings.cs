@@ -15,7 +15,10 @@ namespace GeometricFlight.Core
         private const string BuzzerVolumeKey = "axiom.buzzerVolume";
         /// <summary>The buzzer's default volume, the firmware's own tuned voice.</summary>
         public const float DefaultBuzzerVolume = 0.6f;
-        private const string ArcadeKey = "axiom.arcadeMode";
+        // A new key, so the CRT display starts on for everyone, whatever the old setting said.
+        private const string ArcadeKey = "axiom.crtDisplay";
+        private const string ScreenShakeKey = "axiom.screenShake";
+        private const string ScreenFlashesKey = "axiom.screenFlashes";
         private const string ReducedEntryKey = "axiom.reducedEntryAnimation";
         private const string CockpitKey = "axiom.cockpitEnabled";
         private const string MusicVolumeKey = "axiom.musicVolume";
@@ -26,7 +29,8 @@ namespace GeometricFlight.Core
         private static float steeringSensitivity = 1f;
         private static bool invertVertical;
         private static float buzzerVolume = DefaultBuzzerVolume;
-        private static bool arcadeMode;
+        private static bool arcadeMode = true;
+        private static bool screenShake = true, screenFlashes = true;
         private static bool reducedEntryAnimation;
         private static bool cockpitEnabled;
         private static float musicVolume = 0.7f;
@@ -69,7 +73,31 @@ namespace GeometricFlight.Core
             }
         }
 
-        /// <summary>Vintage arcade-monitor look: phosphor glow, CRT, red fringing and the like.</summary>
+        /// <summary>The view jolts on hits, kills and the EMP. On by default.</summary>
+        public static bool ScreenShake
+        {
+            get { Load(); return screenShake; }
+            set
+            {
+                Load();
+                screenShake = value;
+                PlayerPrefs.SetInt(ScreenShakeKey, value ? 1 : 0);
+            }
+        }
+
+        /// <summary>The screen's edge flashes on a hit and tears when one shield cell is left. On by default.</summary>
+        public static bool ScreenFlashes
+        {
+            get { Load(); return screenFlashes; }
+            set
+            {
+                Load();
+                screenFlashes = value;
+                PlayerPrefs.SetInt(ScreenFlashesKey, value ? 1 : 0);
+            }
+        }
+
+        /// <summary>Vintage arcade-monitor look: phosphor glow, CRT, red fringing and the like. On by default.</summary>
         public static bool ArcadeMode
         {
             get { Load(); return arcadeMode; }
@@ -130,7 +158,9 @@ namespace GeometricFlight.Core
             // The old on/off setting carries over: off stays silent.
             buzzerVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(BuzzerVolumeKey,
                 PlayerPrefs.GetInt(BuzzerKey, 1) == 1 ? DefaultBuzzerVolume : 0f));
-            arcadeMode = PlayerPrefs.GetInt(ArcadeKey, 0) == 1;
+            arcadeMode = PlayerPrefs.GetInt(ArcadeKey, 1) == 1;
+            screenShake = PlayerPrefs.GetInt(ScreenShakeKey, 1) == 1;
+            screenFlashes = PlayerPrefs.GetInt(ScreenFlashesKey, 1) == 1;
             reducedEntryAnimation = PlayerPrefs.GetInt(ReducedEntryKey, 0) == 1;
             cockpitEnabled = PlayerPrefs.GetInt(CockpitKey, PlayerPrefs.HasKey(ControllerPortKey) ? 1 : 0) == 1;
             musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumeKey, 0.7f));

@@ -10,8 +10,10 @@
         <ui:Slider name="controller-buzzer" label="Buzzer volume" low-value="0" high-value="1" value="0.6" class="option" />
         <ui:Label name="options-sound" text="SOUND" class="section-title options-section" />
         <ui:Slider name="music-volume" label="Music volume" low-value="0" high-value="1" value="0.7" class="option" />
-        <ui:Label text="DISPLAY" class="section-title options-section" />
+        <ui:Label text="ACCESSIBILITY" class="section-title options-section" />
         <ui:Toggle name="arcade-mode" label="CRT display" class="option" />
+        <ui:Toggle name="screen-shake" label="Screen shake" class="option" />
+        <ui:Toggle name="screen-flashes" label="Screen flashes" class="option" />
         <ui:Toggle name="reduced-entry" label="Reduced entry animation" class="option" />
         <ui:Label name="options-hint" class="options-hint" />
         <GeometricFlight.UI.SlantButton name="options-back" text="BACK" class="menu-button" />

@@ -287,6 +287,31 @@
     border-color: var(--axiom-edge);
 }
 
+/* Four groups and nine settings: the rows sit closer so BACK stays clear of the status line. */
+.screen #options-panel {
+    padding-top: 28px;
+    padding-bottom: 24px;
+}
+
+.screen #options-panel .panel-title {
+    margin-bottom: 8px;
+}
+
+.screen #options-panel .option {
+    margin: 0;
+    padding-top: 3px;
+    padding-bottom: 3px;
+}
+
+.screen #options-panel .options-section {
+    margin: 8px 0 0 0;
+}
+
+.screen #options-panel .options-hint {
+    min-height: 48px;
+    margin: 10px 0 4px 0;
+}
+
 /* ---------- Pause: the buttons and where the run stands ---------- */
 
 .pause-body {

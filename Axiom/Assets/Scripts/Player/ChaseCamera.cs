@@ -1,3 +1,4 @@
+using GeometricFlight.Core;
 using UnityEngine;
 
 namespace GeometricFlight.Player
@@ -57,7 +58,10 @@ namespace GeometricFlight.Player
         /// <summary>Jolts the view by <paramref name="strength"/> (0 to 1); it shakes and settles within about half a second.
         /// A kill is a small kick, a hit on the ship a bigger one, the EMP's blast the full one. Position only, so the
         /// chase's own rotation is never disturbed.</summary>
-        public void Kick(float strength) => kick = Mathf.Clamp01(Mathf.Max(kick, strength));
+        public void Kick(float strength)
+        {
+            if (GameSettings.ScreenShake) kick = Mathf.Clamp01(Mathf.Max(kick, strength));
+        }
 
         /// <summary>What the target view frames, set by whoever selects targets; null for none.</summary>
         public Transform Tracked { get; set; }

@@ -40,7 +40,7 @@ namespace GeometricFlight.UI
         {
             ("steering-sensitivity", "STEER"), ("invert-vertical", "INVERT"), ("cockpit-controller", "COCKPIT"),
             ("controller-buzzer", "BUZZER"), ("music-volume", "MUSIC"), ("arcade-mode", "CRT"),
-            ("reduced-entry", "FAST ENTRY"),
+            ("reduced-entry", "FAST ENTRY"), ("screen-shake", "SHAKE"), ("screen-flashes", "FLASHES"),
         };
 
         /// <summary>The focused control as the cockpit's LCD mirrors it: a button's caption, or a setting's short name

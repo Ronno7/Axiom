@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GeometricFlight.Combat;
+using GeometricFlight.Core;
 using GeometricFlight.Input;
 using GeometricFlight.Player;
 using GeometricFlight.Presentation;
@@ -162,7 +163,7 @@ namespace GeometricFlight.UI
         {
             chase?.Kick(remaining == 0 ? 1f : 0.6f);
             CockpitLights.Play(CockpitLights.Flourish.Hit);
-            if (remaining != 1) return;
+            if (remaining != 1 || !GameSettings.ScreenFlashes) return;
             glitchUntil = Time.unscaledTime + GlitchSeconds;
             glitchSeed = Time.frameCount;
         }

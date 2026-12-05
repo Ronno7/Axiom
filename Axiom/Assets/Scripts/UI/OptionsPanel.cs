@@ -23,7 +23,9 @@ namespace GeometricFlight.UI
             ("cockpit-controller", "Looks for the cockpit on USB. A PC it has connected to before starts with this on."),
             ("controller-buzzer", "The cockpit's buzzer. Everything it says also shows on screen; 0% turns it off."),
             ("music-volume", "The music's level."),
-            ("arcade-mode", "An old arcade monitor's look: scanlines, glow and a curved screen."),
+            ("arcade-mode", "An old arcade monitor's look: scanlines, glow and a curved screen. Off for a flat, sharp picture."),
+            ("screen-shake", "The view jolts on hits, kills and the EMP."),
+            ("screen-flashes", "The screen's edge flashes on a hit, and tears when one shield cell is left."),
             ("reduced-entry", "Skips the build sequence and starts in the finished passage."),
             ("options-back", ""),
         };
@@ -69,6 +71,8 @@ namespace GeometricFlight.UI
                 ControllerService.Instance.PreviewBuzzer();
             });
             Bind("arcade-mode", () => GameSettings.ArcadeMode, v => GameSettings.ArcadeMode = v);
+            Bind("screen-shake", () => GameSettings.ScreenShake, v => GameSettings.ScreenShake = v);
+            Bind("screen-flashes", () => GameSettings.ScreenFlashes, v => GameSettings.ScreenFlashes = v);
             Bind("reduced-entry", () => GameSettings.ReducedEntryAnimation, v => GameSettings.ReducedEntryAnimation = v);
             Slider music = root.Q<Slider>("music-volume");
             // Music only plays from a local folder beside the game; without one there is nothing to set.

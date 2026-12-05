@@ -201,8 +201,11 @@ namespace GeometricFlight.UI
             if (state == RunState.Completed || state == RunState.Failed) SetBanner(null);
         }
 
-        private void OnShieldHit(int remaining) =>
-            damageFeedback.Pulse(remaining == 0, struckFrame == Time.frameCount ? TowardOnScreen(struckFrom) : null);
+        private void OnShieldHit(int remaining)
+        {
+            if (GameSettings.ScreenFlashes)
+                damageFeedback.Pulse(remaining == 0, struckFrame == Time.frameCount ? TowardOnScreen(struckFrom) : null);
+        }
 
         /// <summary>A shot striking the jet, just before its hit lands: which way it came from, for the damage pulse.</summary>
         private void OnShotStruck(ShotStrike strike)
