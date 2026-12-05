@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 
 namespace GeometricFlight.UI
 {
-    /// <summary>Title screen: Play, Options, Help, Quit. Esc (UI cancel) returns from sub-screens.</summary>
+    /// <summary>Title screen: Play, Arena, Options, Controls, Quit. Esc (UI cancel) returns from sub-screens.</summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(UIDocument))]
     public sealed class MainMenu : MonoBehaviour

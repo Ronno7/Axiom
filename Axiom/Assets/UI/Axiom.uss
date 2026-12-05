@@ -645,13 +645,27 @@
 }
 
 /* Collision warning (bottom centre, clear of the flight path). Pulses in time with the beeps. */
+/* A row across the screen that centres its warning, whatever the warning's width that frame. The padding is wider on
+   the left by the letter spacing the last letter carries, so the text sits in the middle of its box. */
+.hud-centre-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.hud-centre-row--proximity {
+    bottom: 48px;
+}
+
+.hud-centre-row--missile {
+    top: 26%;
+}
+
 .hud-proximity {
     display: none;
-    position: absolute;
-    bottom: 48px;
-    left: 50%;
-    translate: -50% 0;
-    padding: 4px 14px;
+    padding: 4px 10px 4px 18px;
 }
 
 .screen .hud-proximity {
@@ -670,11 +684,7 @@
    a Program holds a lock on you, flashing while its missile homes on you, in step with the panel's MISSILE light. */
 .hud-missile {
     display: none;
-    position: absolute;
-    top: 26%;
-    left: 50%;
-    translate: -50% 0;
-    padding: 4px 14px;
+    padding: 4px 10px 4px 18px;
 }
 
 .screen .hud-missile {
