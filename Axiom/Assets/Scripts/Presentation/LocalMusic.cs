@@ -13,15 +13,16 @@ namespace GeometricFlight.Presentation
     /// <summary>
     /// Music from a folder beside the game, never part of the project or the build: LocalMusic/, next to the exe in a
     /// build and next to Assets in the editor. A subfolder per moment of the run (Title, Rail, Climb, Arena, Results)
-    /// holds .ogg tracks, played in name order and looping. The moment follows the run, a change crossfades, the
-    /// arena mode moves to the next arena track each round, and the music dips under the game's voices. No folder,
+    /// holds .ogg tracks, played in name order and looping. The moment follows the run and a change crossfades slowly;
+    /// within a moment each song plays through before the next, and the music dips under the game's voices. No folder,
     /// no music.
     /// </summary>
     public sealed class LocalMusic : MonoBehaviour
     {
         public enum Moment { None, Title, Rail, Climb, Arena, Results }
 
-        private const float FadeSeconds = 1.6f, DuckLevel = 0.5f, DuckPerSecond = 3f;
+        /// <summary>Seconds a crossfade takes, equal power so the sum never dips.</summary>
+        private const float FadeSeconds = 4f, DuckLevel = 0.5f, DuckPerSecond = 3f;
 
         /// <summary>The folder: next to the exe in a build (its data folder's parent), next to Assets in the editor.</summary>
         public static string Folder => Path.Combine(Path.GetDirectoryName(Application.dataPath), "LocalMusic");
@@ -32,7 +33,7 @@ namespace GeometricFlight.Presentation
         private AudioSource playing, fading;
         private float playingLevel, fadingLevel, duck = 1f;
         private Moment moment;
-        private int trackIndex, round;
+        private int trackIndex;
         private string wanted;
         private bool loading;
         private LevelFlow flow;
@@ -101,14 +102,7 @@ namespace GeometricFlight.Presentation
             if (now != moment)
             {
                 moment = now;
-                round = RunMode.ArenaRound;
                 trackIndex = 0;
-                Play(Track());
-            }
-            else if (moment == Moment.Arena && RunMode.Arena && RunMode.ArenaRound != round)
-            {
-                round = RunMode.ArenaRound; // the arena mode: a new track each round
-                trackIndex++;
                 Play(Track());
             }
             else if (!loading && wanted != null && !playing.isPlaying)
@@ -177,8 +171,11 @@ namespace GeometricFlight.Presentation
             if (fadingLevel <= 0f && fading.isPlaying) fading.Stop();
             duck = Mathf.MoveTowards(duck, Voices.Speaking ? DuckLevel : 1f, DuckPerSecond * dt);
             float volume = GameSettings.MusicVolume * duck;
-            playing.volume = playingLevel * volume;
-            fading.volume = fadingLevel * volume;
+            playing.volume = EqualPower(playingLevel) * volume;
+            fading.volume = EqualPower(fadingLevel) * volume;
         }
+
+        /// <summary>A fade's 0 to 1 as a level whose power, beside its partner's, stays whole through a crossfade.</summary>
+        public static float EqualPower(float share) => Mathf.Sin(Mathf.Clamp01(share) * Mathf.PI * 0.5f);
     }
 }

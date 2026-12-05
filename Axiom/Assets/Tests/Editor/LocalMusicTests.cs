@@ -29,5 +29,17 @@ namespace GeometricFlight.Tests
             Assert.That(LocalMusic.MomentOf(RunState.Failed, false, Step.Endless, 3), Is.EqualTo(Moment.Results));
             Assert.That(LocalMusic.MomentOf(RunState.Completed, false, Step.Done, 0), Is.EqualTo(Moment.Results));
         }
+
+        [Test]
+        public void ACrossfadeKeepsTheWholePowerAllTheWayThrough()
+        {
+            for (float share = 0f; share <= 1f; share += 0.125f)
+            {
+                float incoming = LocalMusic.EqualPower(share), outgoing = LocalMusic.EqualPower(1f - share);
+                Assert.That(incoming * incoming + outgoing * outgoing, Is.EqualTo(1f).Within(1e-4f), "at " + share);
+            }
+            Assert.That(LocalMusic.EqualPower(0f), Is.EqualTo(0f).Within(1e-6f));
+            Assert.That(LocalMusic.EqualPower(1f), Is.EqualTo(1f).Within(1e-6f));
+        }
     }
 }
