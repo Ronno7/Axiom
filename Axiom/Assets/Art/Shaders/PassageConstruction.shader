@@ -14,6 +14,7 @@ Shader "GeometricFlight/Passage Construction"
         _BuildFront("World Z front", Float) = -10000
         _DrawLength("Draw length (m)", Float) = 18
         _Path("Reveal along path (0 surface, 1 line)", Float) = 0
+        _RunningEdge("Edge light travel", Range(0,1)) = 0
         [HDR] _NearColor("Near dashes (black: none)", Color) = (0, 0, 0, 1)
         _NearDash("Near dashes: length, gap, row spacing, width (m)", Vector) = (2, 4, 3, 0.06)
         _NearFade("Near dashes: full within, gone beyond (m)", Vector) = (35, 90, 0, 0)
@@ -36,7 +37,7 @@ Shader "GeometricFlight/Passage Construction"
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor, _EdgeColor, _NearColor;
                 float4 _NearDash, _NearFade;
-                float _BuildFront, _DrawLength, _Path;
+                float _BuildFront, _DrawLength, _Path, _RunningEdge;
             CBUFFER_END
             Varyings Vert(Attributes i)
             {
@@ -74,12 +75,24 @@ Shader "GeometricFlight/Passage Construction"
             {
                 half edge;
                 half near = 0;
+                half trim = 1;
                 if (_Path > 0.5)
                 {
                     float progress = saturate((_BuildFront - i.uv.y) / max(_DrawLength, 0.001));
                     clip(progress - i.uv.x - 0.0001);
                     // The drawing tip glows; a finished line is quiet.
                     edge = (1 - smoothstep(0, 0.08, progress - i.uv.x)) * step(progress, 0.999);
+                    if (_RunningEdge > 0)
+                    {
+                        // Finished seams carry a short head and a longer tail. The floor carries the brighter pass.
+                        float trail = frac((_Time.y * 52 - i.positionWS.z) / 144
+                            + 0.5 * step(0, i.positionWS.x)) * 144;
+                        half packet = smoothstep(0, 1.8, trail) * (1 - smoothstep(2, 24, trail));
+                        half strength = _RunningEdge * (i.positionWS.y < 1 ? 1.0h : 0.38h)
+                            * smoothstep(4, 16, _BuildFront - i.positionWS.z);
+                        trim += strength * (1.25h * packet - 0.28h);
+                        edge = max(edge, strength * packet * 0.72h);
+                    }
                 }
                 else
                 {
@@ -88,7 +101,7 @@ Shader "GeometricFlight/Passage Construction"
                     edge = 1 - smoothstep(0, 2.5, built);
                     if (any(_NearColor.rgb > 0)) near = NearDashes(i.positionWS);
                 }
-                return half4(MixFog(_BaseColor.rgb + _EdgeColor.rgb * edge + _NearColor.rgb * near, i.fog), 1);
+                return half4(MixFog(_BaseColor.rgb * trim + _EdgeColor.rgb * edge + _NearColor.rgb * near, i.fog), 1);
             }
             ENDHLSL
         }

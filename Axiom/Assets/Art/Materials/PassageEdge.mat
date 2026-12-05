@@ -28,6 +28,7 @@ Material:
     - _BuildFront: -10000
     - _DrawLength: 18
     - _Path: 1
+    - _RunningEdge: 1
     m_Colors:
     - _BaseColor: {r: 0.2543374, g: 0.87315935, b: 1.1806569, a: 1}
     - _EdgeColor: {r: 2.3738942, g: 3, b: 3, a: 1}
