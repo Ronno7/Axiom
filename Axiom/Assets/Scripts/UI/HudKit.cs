@@ -69,6 +69,9 @@ namespace GeometricFlight.UI
         private Vector2 edgeAt, edgeOut;
         private float edgeAlpha;
         private bool edgeLive, targetAft;
+        /// <summary>Each lining-up Program's edge mark: dead astern or not, held so it doesn't flicker between.</summary>
+        private readonly Dictionary<ProgramPilot, bool> threatAft = new Dictionary<ProgramPilot, bool>();
+        private readonly List<ProgramPilot> staleThreats = new List<ProgramPilot>();
         /// <summary>What the auto aim has taken, and how far the cross has slid onto it (0 on the firing line, 1 on it); kept
         /// while the cross slides back off.</summary>
         private ShootableTarget lockTarget;
@@ -217,6 +220,7 @@ namespace GeometricFlight.UI
                 bool armed = Aiming(out Vector3 boresight);
                 if (tracked != null) MarkTarget(view, tracked);
                 else { edgeLive = false; edgeAlpha = 0f; } // the next target's mark starts fresh and fades in
+                if (flying) MarkThreats(view);
                 if (armed) DrawSight(view, boresight);
                 DrawSkim(view);
                 if (chase != null && chase.InTargetView && tracked != null)
@@ -232,6 +236,10 @@ namespace GeometricFlight.UI
             nextScan = Time.unscaledTime + Rescan;
             programs.Clear();
             programs.AddRange(FindObjectsByType<ProgramPilot>(FindObjectsSortMode.None));
+            // A warning's astern memory goes with the Program it was for.
+            staleThreats.Clear();
+            foreach (ProgramPilot program in threatAft.Keys) if (program == null) staleThreats.Add(program);
+            foreach (ProgramPilot program in staleThreats) threatAft.Remove(program);
             foreach (ShootableTarget target in FindObjectsByType<ShootableTarget>(FindObjectsSortMode.None))
                 if (watched.Add(target)) target.Destroyed += OnTargetDestroyed;
         }
@@ -280,9 +288,10 @@ namespace GeometricFlight.UI
                 edgeOut = Vector2.Lerp(edgeOut, outward, k).normalized;
             }
             edgeAlpha = Mathf.MoveTowards(edgeAlpha, 1f, dt / EdgeFadeIn);
-            Color colour = Orange;
+            float threat = program.Threat;
+            Color colour = threat > 0f ? Ember : Orange; // lining up on you, it warns in Ember
             colour.a = edgeAlpha;
-            DrawEdgeMark(edgeAt, edgeOut, colour);
+            DrawEdgeMark(edgeAt, edgeOut, colour, threat >= 1f ? ThreatGrow : 1f);
             Vector2 across = new Vector2(-edgeOut.y, edgeOut.x);
             if (Mathf.Abs(across.x) < 0.5f) across = Vector2.right; // beside the mark, on the side the text isn't
             marks.Label(edgeAt - edgeOut * 34f + across * 30f, distance, colour, 20f);
@@ -309,10 +318,34 @@ namespace GeometricFlight.UI
             return true;
         }
 
-        private void DrawEdgeMark(Vector2 edge, Vector2 outward, Color colour)
+        private void DrawEdgeMark(Vector2 edge, Vector2 outward, Color colour, float size = 1f)
         {
-            Vector2 across = new Vector2(-outward.y, outward.x);
+            Vector2 across = new Vector2(-outward.y, outward.x) * size;
+            outward *= size;
             marks.Fill(colour, true, edge + outward * 14f, edge - outward * 6f + across * 13f, edge - outward * 6f - across * 13f);
+        }
+
+        /// <summary>How much larger a warning grows while its Program's gun glows and fires.</summary>
+        private const float ThreatGrow = 1.35f;
+
+        /// <summary>A Program lining up on you from off screen (<see cref="ProgramPilot.Threat"/>): an Ember mark on the
+        /// edge toward it, larger once its gun glows, so you can turn to it or break before it fires. The tracked
+        /// Program's own mark turns Ember instead; on screen, its gun's glow is the warning.</summary>
+        private void MarkThreats(Camera view)
+        {
+            foreach (ProgramPilot program in programs)
+            {
+                if (program == null || program == tracked || !program.gameObject.activeInHierarchy) continue;
+                float threat = program.Threat;
+                if (threat <= 0f || OnScreen(view, program.transform.position, out _)) continue;
+                threatAft.TryGetValue(program, out bool aft);
+                bool placed = EdgePlace(view, program.transform.position, ref aft, out Vector2 edge, out Vector2 outward);
+                threatAft[program] = aft;
+                if (!placed) continue;
+                Color colour = Ember;
+                colour.a = threat >= 1f ? 1f : 0.75f;
+                DrawEdgeMark(edge, outward, colour, threat >= 1f ? ThreatGrow : 1f);
+            }
         }
 
         /// <summary>A kill, of anything: a hexagon of light where it happened, with a few shards, expanding once from 100 to

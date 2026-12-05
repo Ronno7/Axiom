@@ -58,7 +58,9 @@ namespace GeometricFlight.Presentation
             if (glow > 0.99f) glow = 0.85f + 0.15f * Mathf.Sin(Time.time * 40f); // laying: a live flicker
             flash = Mathf.Max(0f, flash - Time.deltaTime * FlashFade);
             Show(emitter, emitterRenderer, pilot.Tail, glow, EmitterSize, AxiomPalette.Orange, view);
-            Show(gun, gunRenderer, pilot.Muzzle, shown ? flash : 0f, FlashSize, AxiomPalette.Ember, view);
+            // The burst's tell glows first, softer than the shot's flash.
+            Show(gun, gunRenderer, pilot.Muzzle, shown ? Mathf.Max(flash, pilot.GunTell * 0.6f) : 0f, FlashSize,
+                AxiomPalette.Ember, view);
         }
 
         private void Show(Transform glowAt, Renderer glowRenderer, Vector3 position, float amount, float size, Color colour, Camera view)

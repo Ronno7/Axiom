@@ -30,6 +30,10 @@ namespace GeometricFlight.Core
         private readonly ProgramPilot[] pilots = new ProgramPilot[Programs];
         private readonly float[] rebuildAt = new float[Programs];
         private readonly List<Vector3> others = new List<Vector3>(Programs);
+        private readonly List<JetContact> contacts = new List<JetContact>(Programs + 1);
+        /// <summary>One Program, and at most this many, hunt the pilot at once (FreeSpace 2's attackers on the player):
+        /// the rest fight each other until a place comes free.</summary>
+        public const int PilotHunters = 2;
         private ProgramBuilder builder;
         private float startedAt = float.NaN, retargetAt;
 
@@ -76,6 +80,13 @@ namespace GeometricFlight.Core
             for (int i = 0; i < Programs; i++)
                 if (pilots[i] == null && rebuildAt[i] >= 0f && now >= rebuildAt[i]) Build(i, AwayFromPilot(i));
             if (now >= retargetAt) Retarget(pilotDown);
+            // What every pilot's tactics see this frame: each Program, and the pilot's jet.
+            contacts.Clear();
+            foreach (ProgramPilot p in pilots)
+                if (p != null && !p.Down)
+                    contacts.Add(new JetContact(p.transform, p.State.Position, p.State.Forward, p.Velocity, false));
+            if (!pilotDown) contacts.Add(new JetContact(ship.transform, ship.transform.position, ship.transform.forward,
+                ship.Velocity, true));
         }
 
         public void PilotLost() => Losses++;
@@ -102,25 +113,107 @@ namespace GeometricFlight.Core
             return best;
         }
 
+        /// <summary>Each hunter's quarry: the index of another hunter, -1 for the pilot or -2 for none. The nearest
+        /// (the pilot counted at <see cref="PilotPull"/>), but no more than <paramref name="pilotCap"/> on the pilot (the
+        /// farthest of any more look again among the others) and never none: with nobody on the pilot, the hunter
+        /// nearest it turns to it, so a pilot outside the fight still has someone coming. <paramref name="keep"/> holds
+        /// the quarry each hunter is in the middle of attacking, as a pick, or -2: a hunter mid-attack keeps its quarry,
+        /// and is the last to give up a place on the pilot.</summary>
+        public static int[] Quarries(IReadOnlyList<Vector3> hunters, Vector3? pilot, int pilotCap,
+            IReadOnlyList<int> keep = null)
+        {
+            var picks = new int[hunters.Count];
+            var near = new List<Vector3>(hunters.Count);
+            var index = new List<int>(hunters.Count);
+            for (int i = 0; i < hunters.Count; i++)
+            {
+                if (Kept(keep, i, hunters.Count, pilot.HasValue))
+                {
+                    picks[i] = keep[i];
+                    continue;
+                }
+                near.Clear();
+                index.Clear();
+                for (int j = 0; j < hunters.Count; j++)
+                    if (j != i) { near.Add(hunters[j]); index.Add(j); }
+                int pick = Quarry(hunters[i], pilot, near);
+                picks[i] = pick >= 0 ? index[pick] : pick;
+            }
+            if (!pilot.HasValue) return picks;
+            var onPilot = new List<int>();
+            for (int i = 0; i < picks.Length; i++) if (picks[i] == -1) onPilot.Add(i);
+            if (onPilot.Count == 0 && pilotCap > 0 && hunters.Count > 0)
+            {
+                // The nearest free hunter turns to the pilot; if every one is mid-attack, the nearest of all.
+                int nearest = -1;
+                for (int pass = 0; pass < 2 && nearest < 0; pass++)
+                    for (int i = 0; i < hunters.Count; i++)
+                    {
+                        if (pass == 0 && Kept(keep, i, hunters.Count, true)) continue;
+                        if (nearest < 0 || (hunters[i] - pilot.Value).sqrMagnitude < (hunters[nearest] - pilot.Value).sqrMagnitude)
+                            nearest = i;
+                    }
+                picks[nearest] = -1;
+                return picks;
+            }
+            onPilot.Sort((a, b) =>
+            {
+                int first = (Kept(keep, a, hunters.Count, true) ? 0 : 1).CompareTo(Kept(keep, b, hunters.Count, true) ? 0 : 1);
+                return first != 0 ? first
+                    : Vector3.Distance(hunters[a], pilot.Value).CompareTo(Vector3.Distance(hunters[b], pilot.Value));
+            });
+            for (int k = pilotCap; k < onPilot.Count; k++)
+            {
+                int i = onPilot[k];
+                near.Clear();
+                index.Clear();
+                for (int j = 0; j < hunters.Count; j++)
+                    if (j != i) { near.Add(hunters[j]); index.Add(j); }
+                int pick = Quarry(hunters[i], null, near);
+                picks[i] = pick >= 0 ? index[pick] : -2;
+            }
+            return picks;
+        }
+
+        /// <summary>Hunter <paramref name="i"/> keeps the quarry in <paramref name="keep"/>: the pilot while it flies, or
+        /// another hunter.</summary>
+        private static bool Kept(IReadOnlyList<int> keep, int i, int count, bool pilotFlies) =>
+            keep != null && i < keep.Count && (keep[i] == -1 ? pilotFlies : keep[i] >= 0 && keep[i] < count && keep[i] != i);
+
         private void Retarget(bool pilotDown)
         {
             retargetAt = Time.time + RetargetSeconds;
+            var hunters = new List<Vector3>(Programs);
+            var slots = new List<int>(Programs);
             for (int i = 0; i < Programs; i++)
+                if (pilots[i] != null) { hunters.Add(pilots[i].transform.position); slots.Add(i); }
+            var keep = new List<int>(slots.Count);
+            foreach (int slot in slots) keep.Add(Attacking(pilots[slot], slots));
+            int[] picks = Quarries(hunters, pilotDown ? (Vector3?)null : ship.transform.position, PilotHunters, keep);
+            for (int k = 0; k < picks.Length; k++)
             {
-                ProgramPilot hunter = pilots[i];
-                if (hunter == null) continue;
-                others.Clear();
-                var targets = new List<Transform>(Programs);
-                for (int j = 0; j < Programs; j++)
-                    if (j != i && pilots[j] != null)
-                    {
-                        others.Add(pilots[j].transform.position);
-                        targets.Add(pilots[j].transform);
-                    }
-                int pick = Quarry(hunter.transform.position, pilotDown ? (Vector3?)null : ship.transform.position, others);
-                if (pick >= -1) hunter.Pursue(pick == -1 ? ship.transform : targets[pick]); // no one to hunt: it flies on
+                ProgramPilot hunter = pilots[slots[k]];
+                if (picks[k] == -1) hunter.Pursue(ship.transform, true);
+                else if (picks[k] >= 0) hunter.Pursue(pilots[slots[picks[k]]].transform); // none: it flies on
             }
         }
+
+        /// <summary>The quarry <paramref name="hunter"/> is in the middle of attacking, its nose on it, as a pick (-1 the
+        /// pilot, else its place among <paramref name="slots"/>); -2 when it's free to look again.</summary>
+        private int Attacking(ProgramPilot hunter, List<int> slots)
+        {
+            ProgramTactics tactics = hunter.Tactics;
+            if (tactics == null || tactics.Tracking <= 0f) return -2;
+            if (tactics.Current != ProgramTactics.Move.Attack && tactics.Current != ProgramTactics.Move.Trail) return -2;
+            if (hunter.Quarry == ship.transform) return -1;
+            for (int k = 0; k < slots.Count; k++)
+                if (pilots[slots[k]].transform == hunter.Quarry) return k;
+            return -2;
+        }
+
+        /// <summary>Who flies slot <paramref name="slot"/>: one ace, two veterans and three rookies.</summary>
+        public static PilotSkill SkillOf(int slot) =>
+            slot == 0 ? PilotSkill.Ace : slot <= 2 ? PilotSkill.Veteran : PilotSkill.Rookie;
 
         /// <summary>Where on the ring (0 to 1 round it) a rebuilt Program comes in: across the arena from the pilot,
         /// spread a little by its slot.</summary>
@@ -145,6 +238,8 @@ namespace GeometricFlight.Core
                 limits, ship.transform, Array.Empty<Post>(), Array.Empty<DrawFireTurret>(), ship.CruiseSpeed + SpeedGain,
                 true, guns: true, missiles: false);
             pilot.name = "Program " + (slot + 1);
+            pilot.Tactics = new ProgramTactics(SkillOf(slot), slot * 7919 + (int)(Time.time * 10f));
+            pilot.Contacts = () => contacts;
             pilots[slot] = pilot;
             rebuildAt[slot] = -1f;
             pilot.GetComponent<ShootableTarget>().Destroyed += body => Fallen(slot, body);

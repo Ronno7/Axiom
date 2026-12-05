@@ -122,6 +122,8 @@ namespace GeometricFlight.Combat
         public event Action<Collider> Touched;
 
         public ArenaFlightState State => state;
+        /// <summary>Its body has broken (it's derezzing).</summary>
+        public bool Down => body == null || body.IsDestroyed;
         /// <summary>The jet it hunts.</summary>
         public Transform Quarry => target;
         public Vector3 Velocity => state.Forward * state.Speed;
@@ -130,8 +132,49 @@ namespace GeometricFlight.Combat
         /// <summary>While set it flies on but doesn't fire or lay its ribbon (the player's ship is down).</summary>
         public bool HoldFire { get; set; }
 
-        /// <summary>Hunts <paramref name="quarry"/> from now on (FREE FOR ALL picks again every few seconds).</summary>
-        public void Pursue(Transform quarry) => target = quarry;
+        /// <summary>Hunts <paramref name="quarry"/> from now on (FREE FOR ALL picks again every few seconds);
+        /// <paramref name="isPilot"/>: it's the player's jet, which its tactics treat more gently.</summary>
+        public void Pursue(Transform quarry, bool isPilot = false)
+        {
+            if (quarry != target)
+            {
+                watching = false; // a new quarry's motion is read afresh, not from where the old one was
+                Tactics?.NewQuarry();
+            }
+            target = quarry;
+            QuarryIsPilot = isPilot;
+        }
+
+        /// <summary>Its dogfighting mind (<see cref="ProgramTactics"/>); null flies the plain pursuit the lessons script.</summary>
+        public ProgramTactics Tactics { get; set; }
+        /// <summary>Every jet in the fight as its tactics see them (itself included, and skipped).</summary>
+        public Func<IReadOnlyList<JetContact>> Contacts { get; set; }
+        public bool QuarryIsPilot { get; private set; }
+
+        /// <summary>The glow its gun takes before a burst: rising through the tell, 0 to 1.</summary>
+        public float GunTell => gunTell > 0f ? 1f - gunTell / GunTellSeconds : 0f;
+        /// <summary>Seconds its gun glows before a burst: the cue a pilot can read and break from.</summary>
+        public const float GunTellSeconds = 0.3f;
+
+        /// <summary>How near it is to firing on the pilot, for the HUD's warning: 1 through its gun's glow and its burst,
+        /// half while it hunts the pilot with its nose on the pilot inside half again its gun's range, 0 otherwise (and
+        /// always without tactics).</summary>
+        public float Threat => target == null ? 0f
+            : ThreatLevel(Tactics != null && QuarryIsPilot, HoldFire || !mayFire, gunTell > 0f || shotsLeft > 0,
+                Tactics != null ? Tactics.Tracking : 0f, (target.position - state.Position).magnitude, gunRange);
+
+        public static float ThreatLevel(bool huntsPilot, bool holding, bool firing, float tracking, float range,
+            float gunRange)
+        {
+            if (!huntsPilot || holding) return 0f;
+            if (firing) return 1f;
+            return tracking > 0f && range <= gunRange * 1.5f ? 0.5f : 0f;
+        }
+        private float gunTell;
+        private const float DogfightFloorMargin = 8f;
+        private bool mayFire = true;
+        /// <summary>Where its tactics point its gun this frame; zero without tactics.</summary>
+        private Vector3 gunAim;
         /// <summary>It steers clear of ribbons (off for the ribbon lesson's Program, so a first ribbon can catch it).</summary>
         public bool AvoidsRibbons { get; set; } = true;
         /// <summary>Metres it settles at behind a lined-up target (the ribbon lesson's Program closes right in).</summary>
@@ -200,8 +243,33 @@ namespace GeometricFlight.Combat
                 KeepDistance = keepDistance, CloseFight = closeFight, ShotSpeed = shotSpeed, Clearance = clearance,
                 FloorMargin = floorMargin,
             };
-            PilotControls controls = Decide(state, tuning, target.position - Vector3.up * AimBelow, targetVelocity, rules, limits, posts, Dodge(),
-                lastRoll);
+            PilotControls controls;
+            if (Tactics != null && Contacts != null)
+            {
+                // Tactics pick the move and the aim; avoidance (floor, posts, ribbons, other jets) still has the last say.
+                // The flight model eases a diving nose level near the floor, so a dogfighter keeps a short margin there:
+                // a quarry flying low is no refuge.
+                rules.FloorMargin = Mathf.Min(floorMargin, DogfightFloorMargin);
+                Vector3 aimPoint = target.position - Vector3.up * AimBelow;
+                Vector3 offset = aimPoint - state.Position;
+                float distance = offset.magnitude;
+                Vector3 velocity = Velocity;
+                IReadOnlyList<JetContact> contacts = Contacts();
+                TacticalSteer plan = Tactics.Plan(Time.time, state, transform, aimPoint, targetVelocity, QuarryIsPilot,
+                    Lead(offset, targetVelocity - velocity, shotSpeed), contacts, limits);
+                float closure = distance > 0.01f ? Vector3.Dot(velocity - targetVelocity, offset / distance) : 0f;
+                controls = Toward(state, tuning, plan.Aim, distance, closure, state.Speed - targetVelocity.magnitude, rules,
+                    limits, posts, Dodge() + Separate(contacts), lastRoll, plan.Authority, plan.Throttle);
+                mayFire = plan.MayFire;
+                gunAim = plan.Gun;
+            }
+            else
+            {
+                controls = Decide(state, tuning, target.position - Vector3.up * AimBelow, targetVelocity, rules, limits, posts,
+                    Dodge(), lastRoll);
+                mayFire = true;
+                gunAim = Vector3.zero;
+            }
             lastRoll = controls.Stick.x;
             ArenaFlightModel.Fly(ref state, controls.Stick, controls.Twist, controls.Throttle, tuning, limits, deltaTime);
             transform.SetPositionAndRotation(state.Position, state.Attitude);
@@ -221,7 +289,7 @@ namespace GeometricFlight.Combat
                 ribbonArming -= deltaTime; // the tell: its emitter brightens, then the ribbon comes
                 if (ribbonArming <= 0f) { ribbonArming = 0f; ribbonLeft = ribbonBurst; }
             }
-            else if (ribbonWait <= 0f && !HoldFire && Chased())
+            else if (ribbonWait <= 0f && !HoldFire && (Chased() || Tactics != null && Tactics.MissileInbound))
             {
                 ribbonArming = RibbonTell;
                 ribbonWait = RibbonTell + ribbonBurst + ribbonRest;
@@ -246,14 +314,50 @@ namespace GeometricFlight.Combat
             float distance = offset.magnitude;
             float closure = distance > 0.01f ? Vector3.Dot(velocity - targetVelocity, offset / distance) : 0f;
             Vector3 aim = Lead(offset, targetVelocity - velocity, rules.ShotSpeed);
+            return Toward(self, t, aim, distance, closure, self.Speed - targetVelocity.magnitude, rules, limits, posts, dodge,
+                lastRoll, 1f, null);
+        }
+
+        /// <summary>The controls that fly toward <paramref name="aim"/> (a world direction) after avoidance has bent it,
+        /// using <paramref name="authority"/> of the stick, with the throttle set or (null) left to the pursuit's own.</summary>
+        public static PilotControls Toward(ArenaFlightState self, ArenaFlightTuning t, Vector3 aim, float distance,
+            float closure, float speedEdge, PursuitRules rules, ArenaLimits limits, IReadOnlyList<Post> posts, Vector3 dodge,
+            float lastRoll, float authority, float? throttle)
+        {
+            Vector3 velocity = self.Forward * self.Speed;
             aim = AvoidPosts(aim, self.Position, velocity, posts, rules.Clearance);
             aim = KeepOffFloor(aim, self.Position.y - limits.Center.y, velocity.y, limits, rules.FloorMargin);
             if (dodge.sqrMagnitude > 0f) aim = (aim + dodge).normalized;
-            PilotControls c = Steer(self.Attitude, aim, distance, closure, self.Speed - targetVelocity.magnitude,
-                rules.KeepDistance, rules.CloseFight, lastRoll);
-            c.Stick = new Vector2(Unshape(c.Stick.x, t.stickExpo), Unshape(c.Stick.y, t.stickExpo));
-            c.Twist = Unshape(c.Twist, t.twistExpo);
+            PilotControls c = Steer(self.Attitude, aim, distance, closure, speedEdge, rules.KeepDistance, rules.CloseFight,
+                lastRoll);
+            if (throttle.HasValue && !(distance < Separation && closure > 0f)) c.Throttle = throttle.Value;
+            authority = Mathf.Clamp01(authority);
+            c.Stick = new Vector2(Unshape(c.Stick.x * authority, t.stickExpo), Unshape(c.Stick.y * authority, t.stickExpo));
+            c.Twist = Unshape(c.Twist * authority, t.twistExpo);
             return c;
+        }
+
+        /// <summary>A push away from any other jet this one would pass within 30 m of in the next second: pilots don't
+        /// ram each other.</summary>
+        private Vector3 Separate(IReadOnlyList<JetContact> contacts)
+        {
+            const float lookAhead = 1f, room = 30f;
+            Vector3 push = Vector3.zero;
+            Vector3 velocity = Velocity;
+            foreach (JetContact c in contacts)
+            {
+                if (c.Jet == transform) continue;
+                Vector3 from = state.Position - c.Position;
+                if (from.sqrMagnitude > 150f * 150f) continue;
+                Vector3 relative = velocity - c.Velocity;
+                float t = relative.sqrMagnitude > 1e-3f ? Mathf.Clamp(-Vector3.Dot(from, relative) / relative.sqrMagnitude, 0f, lookAhead) : 0f;
+                Vector3 closest = from + relative * t;
+                float gap = closest.magnitude;
+                if (gap >= room) continue;
+                Vector3 away = gap > 0.01f ? closest / gap : Vector3.up;
+                push += away * (2f * (1f - gap / room) * Mathf.Clamp01(1.25f - t / lookAhead));
+            }
+            return push;
         }
 
         /// <summary>The direction to fly for a gun solution: where the target will be, relative to this jet, when a shot
@@ -346,7 +450,9 @@ namespace GeometricFlight.Combat
             if (watching)
             {
                 Vector3 seen = Vector3.ClampMagnitude((position - lastTargetPosition) / deltaTime, 150f);
-                targetVelocity = Vector3.Lerp(targetVelocity, seen, 1f - Mathf.Exp(-deltaTime / 0.15f));
+                // A pilot's picture of the quarry lags by its reaction time (a sixth of a second without tactics).
+                float lag = Tactics != null ? Mathf.Max(0.05f, Tactics.Skill.Reaction) : 0.15f;
+                targetVelocity = Vector3.Lerp(targetVelocity, seen, 1f - Mathf.Exp(-deltaTime / lag));
             }
             else targetVelocity = Vector3.zero;
             lastTargetPosition = position;
@@ -400,16 +506,36 @@ namespace GeometricFlight.Combat
                 }
                 return;
             }
-            if (HoldFire || pool == null || burstWait > 0f || !LinedUp() || !ClearLine()) return;
+            bool ready = !HoldFire && mayFire && pool != null && burstWait <= 0f && LinedUp() && ClearLine();
+            if (Tactics != null)
+            {
+                // The tell: its gun glows for a moment first, and a pilot who breaks the line in time is spared.
+                if (gunTell > 0f)
+                {
+                    if (!ready) { gunTell = 0f; return; }
+                    gunTell -= deltaTime;
+                    if (gunTell > 0f) return;
+                    gunTell = 0f;
+                }
+                else
+                {
+                    if (ready) gunTell = GunTellSeconds;
+                    return;
+                }
+            }
+            else if (!ready) return;
             shotsLeft = burstShots;
             shotWait = 0f;
-            burstWait = burstInterval;
+            burstWait = Tactics != null ? Tactics.Skill.BurstPause : burstInterval;
         }
 
+        /// <summary>The gun's line is on: with tactics, its nose inside the gun cone of where they point the gun (the lead
+        /// off by its miss, so early bursts pass beside the quarry and walk onto it); without, its nose on the true lead.</summary>
         private bool LinedUp()
         {
             Vector3 offset = target.position - state.Position;
             if (offset.magnitude > gunRange) return false;
+            if (Tactics != null && gunAim != Vector3.zero) return Vector3.Angle(state.Forward, gunAim) <= ProgramTactics.GunCone;
             return Vector3.Angle(state.Forward, Lead(offset, targetVelocity - Velocity, shotSpeed)) <= gunCone;
         }
 
@@ -425,8 +551,17 @@ namespace GeometricFlight.Combat
             Projectile shot = pool.Take();
             if (shot == null) return;
             Vector3 forward = state.Forward;
-            shot.Launch(state.Position + forward * muzzleOffset, forward * shotSpeed + Velocity, shotLifetime, shotLayers,
-                hostile: true, struck: c => ShotLanded?.Invoke(c));
+            // With tactics the shot goes where they point the gun, inside the gun cone, so it misses by what its skill
+            // allows rather than by how steadily the jet holds its nose.
+            Vector3 line = Tactics != null && gunAim != Vector3.zero
+                ? Vector3.RotateTowards(forward, gunAim, ProgramTactics.GunCone * Mathf.Deg2Rad, 0f)
+                : forward;
+            shot.Launch(state.Position + forward * muzzleOffset, line * shotSpeed + Velocity, shotLifetime, shotLayers,
+                hostile: true, struck: c =>
+                {
+                    Tactics?.Landed();
+                    ShotLanded?.Invoke(c);
+                });
             Fired?.Invoke();
         }
 
