@@ -1065,13 +1065,25 @@
     color: var(--axiom-edge);
 }
 
-/* On the title, right of the buttons; inside the title panel, so it leaves with it. Backed, so it reads over the
-   title's floating shapes. */
-.title-board {
-    position: absolute;
-    left: 1060px;
-    top: 250px;
-    width: 600px;
+/* ARENA: the modes on the left like the title's buttons, the selected one's board beside them, backed so it reads
+   over the title's floating shapes. */
+.screen .arena-title {
+    margin-left: 10px;
+    margin-bottom: 40px;
+}
+
+.arena-body {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.arena-modes {
+    margin-right: 64px;
+}
+
+.arena-board {
+    width: 640px;
+    min-height: 470px;
     padding: 18px 20px 14px 20px;
     background-color: var(--axiom-void-97);
     border-width: 1px;

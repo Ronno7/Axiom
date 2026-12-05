@@ -4,21 +4,26 @@ using UnityEngine.UIElements;
 
 namespace GeometricFlight.UI
 {
-    /// <summary>Draws the arena board into a list: a header, then a row per place (place, pilot, round, kills, time).
-    /// The pilot's own row is lit, and holds the initials field while they're entered. The results and the title
-    /// draw the same board.</summary>
+    /// <summary>Draws an arena mode's board into a list: a header, then a row per place. WAVES shows the round, kills and
+    /// time; FREE FOR ALL the kills and ships lost. The pilot's own row is lit, and holds the initials field while
+    /// they're entered. The results and the ARENA screen draw the same board.</summary>
     public static class BoardView
     {
-        public static void Fill(VisualElement list, IReadOnlyList<ArenaBoard.Entry> board, int lit = -1,
-            InitialsField field = null)
+        public static void Fill(VisualElement list, IReadOnlyList<ArenaBoard.Entry> board, RunMode.ArenaMode mode,
+            int lit = -1, InitialsField field = null)
         {
+            bool waves = mode == RunMode.ArenaMode.Waves;
             list.Clear();
-            list.Add(Row("", "PILOT", "ROUND", "KILLS", "TIME", "board-row--header"));
+            list.Add(waves ? Row("", "PILOT", "ROUND", "KILLS", "TIME", "board-row--header")
+                : Row("", "PILOT", "KILLS", "LOST", "", "board-row--header"));
             for (int i = 0; i < board.Count; i++)
             {
                 ArenaBoard.Entry entry = board[i];
-                VisualElement row = Row((i + 1).ToString(), entry.Initials, entry.Round.ToString(),
-                    entry.Kills.ToString(), UiScreens.FormatTime(entry.Time), i == lit ? "board-row--lit" : null);
+                string modifier = i == lit ? "board-row--lit" : null;
+                VisualElement row = waves
+                    ? Row((i + 1).ToString(), entry.Initials, entry.Round.ToString(), entry.Kills.ToString(),
+                        UiScreens.FormatTime(entry.Time), modifier)
+                    : Row((i + 1).ToString(), entry.Initials, entry.Kills.ToString(), entry.Losses.ToString(), "", modifier);
                 if (i == lit && field != null)
                 {
                     field.AddToClassList("board-pilot");
@@ -29,7 +34,7 @@ namespace GeometricFlight.UI
             }
         }
 
-        private static VisualElement Row(string place, string pilot, string round, string kills, string time,
+        private static VisualElement Row(string place, string pilot, string third, string fourth, string fifth,
             string modifier)
         {
             var row = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -37,9 +42,9 @@ namespace GeometricFlight.UI
             if (modifier != null) row.AddToClassList(modifier);
             row.Add(Cell(place, "board-place"));
             row.Add(Cell(pilot, "board-pilot"));
-            row.Add(Cell(round, "board-round"));
-            row.Add(Cell(kills, "board-kills"));
-            row.Add(Cell(time, "board-time"));
+            row.Add(Cell(third, "board-round"));
+            row.Add(Cell(fourth, "board-kills"));
+            row.Add(Cell(fifth, "board-time"));
             return row;
         }
 

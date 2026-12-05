@@ -51,6 +51,7 @@ namespace GeometricFlight.Combat
             shield = GetComponent<ShipShield>();
             look = RibbonLooks.Create(AxiomPalette.Cyan, AxiomPalette.Light, "Light Ribbon (yours)");
             Ribbon = new GameObject("Your ribbon").AddComponent<Ribbon>(); // lives in the world, not on the jet
+            Ribbon.Pilots = true;
             Ribbon.Configure(transform, look);
             Ribbon.Lifetime = lifetime;
             Contact = TryGetComponent(out RibbonContact contact) ? contact : gameObject.AddComponent<RibbonContact>();

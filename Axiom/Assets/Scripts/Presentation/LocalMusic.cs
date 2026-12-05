@@ -52,7 +52,8 @@ namespace GeometricFlight.Presentation
         {
             if (state == RunState.Completed || state == RunState.Failed) return Moment.Results;
             if (onTitle) return Moment.Title;
-            if (step == ArenaLessons.Step.FreeFlight || (step == ArenaLessons.Step.Endless && arenaRound == 0))
+            if (step == ArenaLessons.Step.FreeFlight
+                || (step == ArenaLessons.Step.Endless || step == ArenaLessons.Step.FreeForAll) && arenaRound == 0)
                 return Moment.Climb;
             return step >= ArenaLessons.Step.LockSingle ? Moment.Arena : Moment.Rail;
         }

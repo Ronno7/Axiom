@@ -125,10 +125,24 @@ namespace GeometricFlight.Core
         /// shape. Takes effect from the next arrival.</summary>
         public void PlaceAt(Vector3 centre)
         {
+            Vector3 shift = ShiftTo(centre);
+            foreach (Spawn spawn in spawns) spawn.point.position += shift;
+        }
+
+        /// <summary>Where the arrival points would stand with their middle at <paramref name="centre"/>, as
+        /// <see cref="PlaceAt"/> would put them: written into <paramref name="into"/>.</summary>
+        public void ArrivalsAt(Vector3 centre, List<Vector3> into)
+        {
+            into.Clear();
+            Vector3 shift = ShiftTo(centre);
+            foreach (Spawn spawn in spawns) into.Add(spawn.point.position + shift);
+        }
+
+        private Vector3 ShiftTo(Vector3 centre)
+        {
             Vector3 middle = Vector3.zero;
             foreach (Spawn spawn in spawns) middle += spawn.point.position;
-            Vector3 shift = centre - middle / spawns.Length;
-            foreach (Spawn spawn in spawns) spawn.point.position += shift;
+            return centre - middle / spawns.Length;
         }
 
         private void ClearEnemyShots()

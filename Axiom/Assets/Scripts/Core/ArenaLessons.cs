@@ -34,7 +34,7 @@ namespace GeometricFlight.Core
     public sealed class ArenaLessons : MonoBehaviour
     {
         public enum Step { Waiting, FreeFlight, LockSingle, LockPair, EmpGroup, RibbonLay, RibbonSkim, RibbonDuel, RibbonMissile, Breather, Encounter, Ending, Done,
-            Endless }
+            Endless, FreeForAll }
 
         [SerializeField] private LockOnWeapon missiles;
         [SerializeField] private OpeningEntry entry;
@@ -156,6 +156,8 @@ namespace GeometricFlight.Core
             foreach (ArenaEncounter wave in new[] { lockSingleWave, lockPairWave, empGroup, encounter })
                 if (wave != null) arenaTotal += wave.SpawnCount;
             ribbon = new RibbonLesson(ship, transform, skimLaneMaterial, programJet, programMissile);
+            match = new FreeForAllMatch(ship, transform, programJet, programMissile);
+            match.Killed += () => flow?.CountTargets(1, 1);
             Shader.SetGlobalFloat(RevealId, 0f);
             Shader.SetGlobalFloat(BeatId, 0f);
             WaveCleared += () => beatAt = Time.time;
@@ -170,7 +172,15 @@ namespace GeometricFlight.Core
             ribbon.LauncherLost += () => Say("LET IT FIRE", 2.5f);
         }
 
-        private void OnDestroy() => ribbon?.Dispose();
+        private void OnDestroy()
+        {
+            ribbon?.Dispose();
+            match?.Dispose();
+        }
+
+        /// <summary>FREE FOR ALL (<see cref="Step.FreeForAll"/>), run after the climb.</summary>
+        private FreeForAllMatch match;
+        private int matchCalled;
 
         private static bool IsWaveStep(Step step) =>
             step == Step.LockSingle || step == Step.LockPair || step == Step.EmpGroup || step == Step.Encounter;
@@ -185,7 +195,7 @@ namespace GeometricFlight.Core
                 if (ship.RailReleased)
                 {
                     revealedAt = Time.time;
-                    Begin(RunMode.Arena ? Step.Endless : Step.FreeFlight);
+                    Begin(!RunMode.Arena ? Step.FreeFlight : RunMode.FreeForAll ? Step.FreeForAll : Step.Endless);
                 }
                 ShowLight();
                 return;
@@ -228,6 +238,9 @@ namespace GeometricFlight.Core
                 case Step.Endless:
                     TickEndless();
                     break;
+                case Step.FreeForAll:
+                    TickFreeForAll();
+                    break;
                 case Step.Ending:
                     if (ExitGate != null)
                     {
@@ -261,6 +274,11 @@ namespace GeometricFlight.Core
         private void ShowTargets()
         {
             if (levelUi == null) return;
+            if (Current == Step.FreeForAll)
+            {
+                levelUi.SetCounterText($"KILLS {match.Kills}");
+                return;
+            }
             if (Current == Step.Endless)
             {
                 int killed = 0, total = 0;
@@ -287,6 +305,12 @@ namespace GeometricFlight.Core
         /// <summary>The ship was just destroyed: a live wave stands down (its retry starts it again).</summary>
         public void ShipDestroyed()
         {
+            if (Current == Step.FreeForAll)
+            {
+                match.PilotLost(); // the match goes on while the ship is rebuilt
+                RunMode.ArenaLosses = match.Losses;
+                return;
+            }
             CurrentWave?.Defeat();
             ribbon?.ShipDown();
         }
@@ -294,7 +318,7 @@ namespace GeometricFlight.Core
         /// <summary>Starts the current step again from its beginning (a retry after the ship was rebuilt).</summary>
         public void RestartStep()
         {
-            if (Current == Step.Waiting || Current == Step.Done) return;
+            if (Current == Step.Waiting || Current == Step.Done || Current == Step.FreeForAll) return;
             Begin(Current);
         }
 
@@ -302,6 +326,12 @@ namespace GeometricFlight.Core
         /// the encounter on run out by themselves, so the last one this skips to is the ending.</summary>
         public bool SkipStep()
         {
+            if (Current == Step.FreeForAll)
+            {
+                if (match.Running) match.EndNow();
+                else stepStarted = float.NegativeInfinity; // the climb's time is up
+                return true;
+            }
             if (Current == Step.Waiting || Current >= Step.Ending) return false;
             Begin(Current + 1);
             return true;
@@ -375,6 +405,14 @@ namespace GeometricFlight.Core
                     ribbon.Begin(step);
                     Card("MISSILE LOCK · READY {ribbon}");
                     break;
+                case Step.FreeForAll:
+                    ribbon.Issue();
+                    RunMode.ArenaRound = 0;
+                    RunMode.ArenaLosses = 0;
+                    matchCalled = 0;
+                    foreach (RingGate ring in arc) if (ring != null) ring.ResetPass();
+                    Say("FREE FOR ALL", FirstRoundDelay);
+                    break;
                 case Step.Endless:
                     ribbon.Issue();
                     endlessRound = 0;
@@ -439,6 +477,37 @@ namespace GeometricFlight.Core
             awaitingStation = false;
             wave?.Restart();
         }
+
+        /// <summary>FREE FOR ALL: the climb as in WAVES, then three minutes of every ship for itself, then the results.
+        /// The clock is called at a minute and at ten seconds.</summary>
+        private void TickFreeForAll()
+        {
+            if (!match.Running)
+            {
+                if (!RouteDone())
+                {
+                    GuideArc();
+                    return;
+                }
+                ClearGuidance();
+                match.Begin();
+                RunMode.ArenaRound = 1; // the fight is on (the music's arena moment)
+                Say("FIGHT", 2f);
+                return;
+            }
+            bool down = flow != null && flow.Recovery != null && flow.Recovery.Active;
+            match.Tick(down);
+            float left = match.Remaining;
+            if (matchCalled == 0 && left <= 60f) { matchCalled = 1; Say("ONE MINUTE", 2f); }
+            if (matchCalled == 1 && left <= 10f) { matchCalled = 2; Say("TEN SECONDS", 2f); }
+            if (!match.Over || flow == null || flow.State != RunState.Playing) return;
+            Current = Step.Done;
+            ClearGuidance();
+            flow.Complete();
+        }
+
+        /// <summary>FREE FOR ALL's running match, if any (its Programs, kills and clock).</summary>
+        public FreeForAllMatch Match => match;
 
         /// <summary>The entrance's route is flown: its last hoop passed (missed ones don't hold the pilot back), or the
         /// free flight's time is up, or there is no route.</summary>
@@ -529,11 +598,48 @@ namespace GeometricFlight.Core
             for (int i = 0; i < points.Length; i++) points[i] = stations[i].position;
             Vector3 from = missiles.transform.position, nose = missiles.transform.forward;
             LayerMask scenery = missiles.GetComponent<PlayerWeapon>().HitLayers;
-            int first = ArenaStations.Pick(from, nose, points, stationDistance, stationNearest,
-                i => Physics.Linecast(from, points[i], scenery, QueryTriggerInteraction.Ignore), lastStation);
             int spacing = Mathf.Max(1, points.Length / roundWaves.Count);
+            // Only where the whole round can be fought, when it can be anywhere: every construct within reach, its
+            // lift and its climb clear of the court.
+            int first = ArenaStations.PickFitting(from, nose, points, stationDistance, stationNearest,
+                i => RoundFits(points, i, spacing, scenery),
+                i => Physics.Linecast(from, points[i], scenery, QueryTriggerInteraction.Ignore), lastStation);
             for (int k = 0; k < roundWaves.Count; k++) roundWaves[k].PlaceAt(points[(first + k * spacing) % points.Length]);
             lastStation = first;
+        }
+
+        /// <summary>Metres a construct keeps inside the edge of the pilot's reach, and the room its climb from the deck
+        /// to its station needs.</summary>
+        private const float WallMargin = 40f, ClimbRoom = 4f;
+        /// <summary>Half the room a lift takes in the floor: its 23 m deck, from 1 m to 5 m up.</summary>
+        private static readonly Vector3 LiftDeck = new Vector3(12f, 2f, 12f);
+        private readonly List<Vector3> arrivals = new List<Vector3>();
+        private ArenaBounds bounds;
+
+        /// <summary>Whether the round, its first wave at station <paramref name="first"/> and the rest spaced on round
+        /// from it, arrives where it can be fought: every construct within the pilot's reach, the lift under it and its
+        /// climb clear of the court.</summary>
+        private bool RoundFits(Vector3[] points, int first, int spacing, LayerMask scenery)
+        {
+            if (bounds == null) bounds = FindAnyObjectByType<ArenaBounds>();
+            if (bounds == null) return true;
+            ArenaLimits limits = bounds.PilotLimits;
+            for (int k = 0; k < roundWaves.Count; k++)
+            {
+                roundWaves[k].ArrivalsAt(points[(first + k * spacing) % points.Length], arrivals);
+                if (!ArenaStations.Inside(arrivals, limits, WallMargin)) return false;
+                foreach (Vector3 arrival in arrivals)
+                {
+                    var deck = new Vector3(arrival.x, limits.Center.y + 3f, arrival.z);
+                    if (Physics.CheckBox(deck, LiftDeck, Quaternion.identity, scenery, QueryTriggerInteraction.Ignore))
+                        return false;
+                    var foot = new Vector3(arrival.x, limits.Center.y + 9f, arrival.z);
+                    if (arrival.y > foot.y
+                        && Physics.CheckCapsule(foot, arrival, ClimbRoom, scenery, QueryTriggerInteraction.Ignore))
+                        return false;
+                }
+            }
+            return true;
         }
 
         /// <summary>The arena mode's line and flag: arm first; while a wave arrives, INCOMING and its arrival point;

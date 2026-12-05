@@ -129,6 +129,9 @@ namespace GeometricFlight.Combat
         public float LoopRate => tuning != null ? tuning.loopRate : 0f;
         /// <summary>While set it flies on but doesn't fire or lay its ribbon (the player's ship is down).</summary>
         public bool HoldFire { get; set; }
+
+        /// <summary>Hunts <paramref name="quarry"/> from now on (FREE FOR ALL picks again every few seconds).</summary>
+        public void Pursue(Transform quarry) => target = quarry;
         /// <summary>It steers clear of ribbons (off for the ribbon lesson's Program, so a first ribbon can catch it).</summary>
         public bool AvoidsRibbons { get; set; } = true;
         /// <summary>Metres it settles at behind a lined-up target (the ribbon lesson's Program closes right in).</summary>
@@ -438,6 +441,7 @@ namespace GeometricFlight.Combat
                 if (overlaps[i].transform.IsChildOf(transform)) continue;
                 protection = protectionAfterHit;
                 Touched?.Invoke(overlaps[i]);
+                body.LastHitByPlayer = false; // a crash is nobody's kill
                 body.ApplyHit();
                 return;
             }

@@ -21,6 +21,9 @@ namespace GeometricFlight.Tests
             Assert.That(LocalMusic.MomentOf(RunState.Playing, false, Step.Endless, 0), Is.EqualTo(Moment.Climb),
                 "the arena mode climbs before its first round");
             Assert.That(LocalMusic.MomentOf(RunState.Playing, false, Step.Endless, 3), Is.EqualTo(Moment.Arena));
+            Assert.That(LocalMusic.MomentOf(RunState.Playing, false, Step.FreeForAll, 0), Is.EqualTo(Moment.Climb),
+                "FREE FOR ALL climbs before its match too");
+            Assert.That(LocalMusic.MomentOf(RunState.Playing, false, Step.FreeForAll, 1), Is.EqualTo(Moment.Arena));
             Assert.That(LocalMusic.MomentOf(RunState.Playing, false, Step.LockSingle, 0), Is.EqualTo(Moment.Arena),
                 "the tutorial's lessons");
             Assert.That(LocalMusic.MomentOf(RunState.Failed, false, Step.Endless, 3), Is.EqualTo(Moment.Results));

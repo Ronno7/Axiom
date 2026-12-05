@@ -72,6 +72,11 @@ namespace GeometricFlight.UI
             if (text != null) ringsBuild.Text = text;
         }
 
+        private string counterText;
+
+        /// <summary>The counter's words in place of TARGETS (FREE FOR ALL's KILLS); null for TARGETS again.</summary>
+        public void SetCounterText(string text) => counterText = text;
+
         /// <summary>Shows or hides the TARGETS counter (a course shows one counter at a time).</summary>
         public void ShowTargetCount(bool shown)
         {
@@ -259,8 +264,9 @@ namespace GeometricFlight.UI
                 if (destroyed > shownTargets && shownTargets >= 0 && total == shownTargetTotal) targetsPulseAt = UiClock.Now;
                 shownTargets = destroyed;
                 shownTargetTotal = total;
-                targetsBuild.Text = $"TARGETS {destroyed}/{total}";
+                targetsBuild.Text = counterText ?? $"TARGETS {destroyed}/{total}";
             }
+            if (counterText != null && targetsBuild.Text != counterText) targetsBuild.Text = counterText;
             PulseTargets();
             UpdateShield();
             throttle.Tick();

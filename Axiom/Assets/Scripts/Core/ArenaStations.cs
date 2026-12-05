@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GeometricFlight.Player;
 using UnityEngine;
 
 namespace GeometricFlight.Core
@@ -36,6 +37,34 @@ namespace GeometricFlight.Core
                 best = i;
             }
             return best;
+        }
+
+        /// <summary>As <see cref="Pick"/>, but only among the stations <paramref name="fits"/> allows, when any do; among
+        /// them all when none does.</summary>
+        public static int PickFitting(Vector3 ship, Vector3 forward, IReadOnlyList<Vector3> stations, float preferred,
+            float nearest, Func<int, bool> fits, Func<int, bool> blocked = null, int avoid = -1)
+        {
+            var allowed = new List<int>(stations.Count);
+            for (int i = 0; i < stations.Count; i++) if (fits(i)) allowed.Add(i);
+            if (allowed.Count == 0 || allowed.Count == stations.Count)
+                return Pick(ship, forward, stations, preferred, nearest, blocked, avoid);
+            var points = new Vector3[allowed.Count];
+            for (int j = 0; j < points.Length; j++) points[j] = stations[allowed[j]];
+            int pick = Pick(ship, forward, points, preferred, nearest,
+                blocked == null ? null : (Func<int, bool>)(j => blocked(allowed[j])), allowed.IndexOf(avoid));
+            return pick < 0 ? -1 : allowed[pick];
+        }
+
+        /// <summary>Whether every point stands within the pilot's reach, at least <paramref name="margin"/> in from the
+        /// edge of the arena's flight limit, measured flat.</summary>
+        public static bool Inside(IReadOnlyList<Vector3> points, ArenaLimits limits, float margin)
+        {
+            for (int i = 0; i < points.Count; i++)
+            {
+                var flat = new Vector2(points[i].x - limits.Center.x, points[i].z - limits.Center.z);
+                if (flat.magnitude > limits.Radius - margin) return false;
+            }
+            return true;
         }
     }
 }

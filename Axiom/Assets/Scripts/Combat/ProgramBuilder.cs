@@ -102,6 +102,7 @@ namespace GeometricFlight.Combat
             root.AddComponent<RibbonContact>().Struck += strike =>
             {
                 onStruck?.Invoke(strike);
+                body.LastHitByPlayer = strike.Ribbon != null && strike.Ribbon.Pilots;
                 if (!body.IsDestroyed) body.ApplyHit(body.RemainingHitPoints);
             };
             return pilot;

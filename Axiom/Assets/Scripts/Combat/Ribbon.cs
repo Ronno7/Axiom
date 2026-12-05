@@ -10,6 +10,9 @@ namespace GeometricFlight.Combat
     [DisallowMultipleComponent]
     public sealed class Ribbon : MonoBehaviour
     {
+        /// <summary>The pilot's own ribbon, not a Program's (a jet it derezzes is the pilot's kill).</summary>
+        public bool Pilots { get; set; }
+
         public const float Spared = 0.5f;
         private const float Fade = 1f;
         private const int Sides = RibbonSample.CornerCount;

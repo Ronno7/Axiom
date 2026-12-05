@@ -97,6 +97,8 @@ namespace GeometricFlight.UI
             if (now < hitUntil && blink)
                 return LcdGlyph.Center($"SHIELD HIT {flow.ShieldRemaining}/{flow.ShieldMax}");
             if (prompt != null) return LcdGlyph.Center(prompt);
+            if (zone == null && RunMode.FreeForAll)
+                return LcdGlyph.Spread($"KILLS {flow.TargetsDestroyed}", UiScreens.FormatTime(flow.ElapsedTime));
             if (zone == null && RunMode.Arena) // the shield is on the panel's lights; the round fits beside the time
                 return LcdGlyph.Spread($"ROUND {Mathf.Max(1, RunMode.ArenaRound)}", UiScreens.FormatTime(flow.ElapsedTime));
             if (zone == null)
@@ -125,7 +127,8 @@ namespace GeometricFlight.UI
         private List<string> ResultPages(in RunResults results)
         {
             var pages = new List<string>();
-            if (RunMode.Arena) pages.Add(LcdGlyph.Spread("ROUND", RunMode.ArenaRound.ToString()));
+            if (RunMode.FreeForAll) pages.Add(LcdGlyph.Spread("KILLS", results.TargetsDestroyed.ToString()));
+            else if (RunMode.Arena) pages.Add(LcdGlyph.Spread("ROUND", RunMode.ArenaRound.ToString()));
             pages.Add(LcdGlyph.Spread("TIME", UiScreens.FormatTime(results.Time)));
             pages.Add(LcdGlyph.Spread("TARGETS", RunMode.Arena ? results.TargetsDestroyed.ToString()
                 : $"{results.TargetsDestroyed}/{results.TargetsTotal}"));

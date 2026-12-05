@@ -60,6 +60,10 @@ namespace GeometricFlight.Combat
 
         private void OnDisable() => active.Remove(this);
 
+        /// <summary>The last hit came from the pilot (a gun, missile, EMP or ribbon of theirs), not a Program's or a
+        /// crash: whoever lands the breaking hit is credited with the kill (FREE FOR ALL).</summary>
+        public bool LastHitByPlayer { get; set; } = true;
+
         /// <summary>Returns false if the target was already destroyed.</summary>
         public bool ApplyHit(int damage = 1)
         {

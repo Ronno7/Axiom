@@ -132,7 +132,7 @@ namespace GeometricFlight.Core
 
         private bool TakeOverDestroyedShip()
         {
-            if (RunMode.Arena) return false; // in the arena mode a lost ship ends the run
+            if (RunMode.Arena && !RunMode.FreeForAll) return false; // in WAVES a lost ship ends the run
             if (!OnRail && !InArenaLessons) return false;
             if (OnRail) rebuild.Begin(new Vector3(0f, flightLineY, RetryZ), RestoreRailBehind);
             else

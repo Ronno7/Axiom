@@ -56,7 +56,7 @@ namespace GeometricFlight.Core
         private MasterArmInput authority;
         private ShipHull hull;
         private ShipShield shield;
-        private VisualElement root, titlePanel, cover, threshold;
+        private VisualElement root, titlePanel, arenaPanel, cover, threshold;
         private UIDocument menuDocument, levelDocument;
         private Vector3 cameraStart, admission;
         private Quaternion cameraRotation;
@@ -118,6 +118,7 @@ namespace GeometricFlight.Core
             levelDocument = levelUi.GetComponent<UIDocument>();
             root = menuDocument.rootVisualElement;
             titlePanel = root.Q("title-panel");
+            arenaPanel = root.Q("arena-panel");
             look.SetInterfaceDocuments(menuDocument, levelDocument);
             levelUi.CockpitEnabled = false;
             weaponsDisplay.enabled = false;
@@ -144,18 +145,23 @@ namespace GeometricFlight.Core
             shield.Hit += OnShieldHit;
         }
 
-        public void Begin()
+        public void Begin() => Begin(false);
+
+        /// <param name="again">FLY AGAIN: the device that flew the last run flies this one.</param>
+        private void Begin(bool again)
         {
-            if (!isActiveAndEnabled || started || root == null ||
-                titlePanel.resolvedStyle.display == DisplayStyle.None || !presentation.IsConfigured) return;
+            bool choosing = titlePanel.resolvedStyle.display != DisplayStyle.None
+                || arenaPanel != null && arenaPanel.resolvedStyle.display != DisplayStyle.None;
+            if (!isActiveAndEnabled || started || root == null || !choosing || !presentation.IsConfigured) return;
             if (!flow.BeginEntry()) return;
             // The device that pressed PLAY flies the run: the cockpit if its FIRE is down now, otherwise the pad, keys
             // or mouse, as if no cockpit were plugged in.
             ControllerState device = ControllerService.Instance.State;
-            bool cockpit = device.Connected && device.Fire;
+            bool cockpit = device.Connected && (device.Fire || again && RunMode.AgainOnCockpit);
+            RunMode.FlyAgain = false;
             ControllerService.Instance.BeginRun(cockpit);
             foreach (string name in new[] { "game-title", "play-button", "arena-button", "options-button", "help-button",
-                         "quit-button", "title-board" })
+                         "quit-button", "arena-panel" })
             {
                 VisualElement element = root.Q(name);
                 if (element == null) continue;
@@ -189,6 +195,7 @@ namespace GeometricFlight.Core
             menuDocument.sortingOrder = levelDocument.sortingOrder - 1f;
             root.pickingMode = PickingMode.Ignore;
             titlePanel.pickingMode = PickingMode.Ignore;
+            if (arenaPanel != null) arenaPanel.pickingMode = PickingMode.Ignore;
         }
 
         private void Update()
@@ -196,6 +203,12 @@ namespace GeometricFlight.Core
             if (root == null) return;
             if (!started)
             {
+                // FLY AGAIN: once the title has laid out, the arena starts without it.
+                if (RunMode.FlyAgain && Time.timeSinceLevelLoad > 0.5f)
+                {
+                    RunMode.Arena = true;
+                    Begin(true);
+                }
                 ControllerState device = ControllerService.Instance.State;
                 bool fire = device.Connected && device.Fire;
                 if (previousConnection && fire && !previousFire &&
@@ -466,6 +479,7 @@ namespace GeometricFlight.Core
             foreach (GameObject detail in flightDetails) detail.SetActive(true);
             cover.style.opacity = 0f;
             titlePanel.style.display = DisplayStyle.None;
+            if (arenaPanel != null) arenaPanel.style.display = DisplayStyle.None;
             // Flight control follows the shields report instead of cutting it off.
             controlReportAt = voice != null && voice.isPlaying && voice.clip != null
                 ? clock + voice.clip.length - voice.time : clock;

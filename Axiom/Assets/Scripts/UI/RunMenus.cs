@@ -1,4 +1,5 @@
 using GeometricFlight.Core;
+using GeometricFlight.Input;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -11,12 +12,13 @@ namespace GeometricFlight.UI
         private readonly LevelFlow flow;
         private readonly VisualElement root, screen, hud, pausePanel, resultsPanel, helpPanel, bestRow;
         private readonly VisualElement resultsBoard, boardList, boardPrompt, boardHint, resultsButtons;
+        private readonly Label resultsBoardTitle;
         private InitialsField initials;
         private readonly HelpPanel help;
         private readonly VisualElement pauseCard;
         /// <summary>The best completed time on this machine, for the end card.</summary>
         public const string BestKey = "axiom.bestTime";
-        private readonly Button resumeButton, nextButton, resultsMenuButton, helpBack;
+        private readonly Button resumeButton, nextButton, resultsMenuButton, helpBack, againButton;
         private readonly Label resultsTitle;
         private readonly DamageFeedback damageFeedback;
         private readonly OptionsPanel options;
@@ -43,6 +45,7 @@ namespace GeometricFlight.UI
             boardList = root.Q("board-list");
             boardPrompt = root.Q("board-prompt");
             boardHint = root.Q("board-hint");
+            resultsBoardTitle = root.Q<Label>("results-board-title");
             resultsButtons = root.Q(className: "results-buttons");
             resultsTitle = root.Q<Label>("results-title");
             options = new OptionsPanel(root.Q("options-panel"), ShowPause);
@@ -50,6 +53,7 @@ namespace GeometricFlight.UI
             nextButton = root.Q<Button>("next-button");
             helpBack = root.Q<Button>("help-back");
             resultsMenuButton = root.Q<Button>("results-menu-button");
+            againButton = root.Q<Button>("again-button");
 
             resumeButton.clicked += flow.Resume;
             root.Q<Button>("pause-options-button").clicked += ShowOptions;
@@ -58,6 +62,7 @@ namespace GeometricFlight.UI
             helpBack.clicked += ShowPause;
             nextButton.clicked += flow.Continue;
             resultsMenuButton.clicked += flow.ExitToMenu;
+            againButton.clicked += FlyAgain;
 
             flow.StateChanged += OnStateChanged;
             flow.LeaveSubmenu = LeaveSubmenu;
@@ -112,7 +117,8 @@ namespace GeometricFlight.UI
             if (pauseCard == null) return;
             RunResults run = flow.SoFar;
             pauseCard.Q<Label>("pause-time").text = UiScreens.FormatTime(run.Time);
-            pauseCard.Q("pause-round-row").style.display = RunMode.Arena ? DisplayStyle.Flex : DisplayStyle.None;
+            pauseCard.Q("pause-round-row").style.display = RunMode.Arena && !RunMode.FreeForAll ? DisplayStyle.Flex
+                : DisplayStyle.None;
             pauseCard.Q<Label>("pause-round").text = Mathf.Max(1, RunMode.ArenaRound).ToString();
             pauseCard.Q<Label>("pause-targets").text = RunMode.Arena ? run.TargetsDestroyed.ToString()
                 : $"{run.TargetsDestroyed} / {run.TargetsTotal}";
@@ -135,45 +141,52 @@ namespace GeometricFlight.UI
             // The numbers captured when the run ended (the cockpit LCD shows the same ones).
             RunResults results = flow.Results;
             bool completed = results.Completed;
-            resultsTitle.text = RunMode.Arena ? "ROUND " + RunMode.ArenaRound : completed ? flow.CompletedTitle : "SHIP DESTROYED";
+            resultsTitle.text = RunMode.FreeForAll ? "FREE FOR ALL" : RunMode.Arena ? "ROUND " + RunMode.ArenaRound
+                : completed ? flow.CompletedTitle : "SHIP DESTROYED";
             SetStat("result-time", UiScreens.FormatTime(results.Time));
             // The arena mode has no fixed total (the rail it skips isn't counted): just the kills.
             SetStat("result-targets", RunMode.Arena ? results.TargetsDestroyed.ToString()
                 : $"{results.TargetsDestroyed} / {results.TargetsTotal}");
             SetStat("result-accuracy", results.ShotsFired == 0 ? "-" : $"{Mathf.RoundToInt(results.Accuracy * 100f)}%");
             SetStat("result-shield", $"{results.ShieldRemaining} / {results.ShieldMax}");
-            if (RunMode.Arena) ShowBestRound();
+            if (RunMode.FreeForAll) bestRow.style.display = DisplayStyle.None; // its board says it
+            else if (RunMode.Arena) ShowBestRound();
             else ShowBestTime(completed, results.Time);
             bool canContinue = completed && flow.HasNextLevel;
             nextButton.style.display = canContinue ? DisplayStyle.Flex : DisplayStyle.None;
             hud.style.display = DisplayStyle.None;
             resultsPanel.EnableInClassList("panel--wide", RunMode.Arena);
+            againButton.style.display = RunMode.Arena ? DisplayStyle.Flex : DisplayStyle.None;
             resultsBoard.style.display = RunMode.Arena ? DisplayStyle.Flex : DisplayStyle.None;
             VisualElement naming = RunMode.Arena ? ShowBoard(results) : null;
-            // The last completed level (or a finished tutorial) offers the menu first, not a replay.
-            ShowOverlay(resultsPanel, naming ?? (canContinue ? nextButton : resultsMenuButton));
+            // The last completed level (or a finished tutorial) offers the menu first, not a replay; the arena mode
+            // offers the next pilot's turn first.
+            ShowOverlay(resultsPanel, naming ?? (canContinue ? nextButton : RunMode.Arena ? againButton : resultsMenuButton));
         }
 
         /// <summary>The arena's board beside the results. A run that makes it is saved now, and its row takes the
         /// pilot's initials before the buttons come back; returns the initials to focus, or null.</summary>
         private VisualElement ShowBoard(in RunResults results)
         {
-            int place = ArenaBoard.Add(new ArenaBoard.Entry(ArenaBoard.Unnamed, RunMode.ArenaRound,
-                results.TargetsDestroyed, results.Time));
+            ArenaBoard board = ArenaBoard.Of(RunMode.Mode);
+            RunMode.ArenaMode mode = RunMode.Mode;
+            resultsBoardTitle.text = (mode == RunMode.ArenaMode.FreeForAll ? "FREE FOR ALL" : "WAVES") + " · TOP PILOTS";
+            int place = board.Add(new ArenaBoard.Entry(ArenaBoard.Unnamed, RunMode.ArenaRound,
+                results.TargetsDestroyed, results.Time, RunMode.ArenaLosses));
             initials = place >= 0 ? new InitialsField(place + 1) : null;
             boardPrompt.style.display = initials != null ? DisplayStyle.Flex : DisplayStyle.None;
             boardHint.style.display = boardPrompt.style.display;
             resultsButtons.style.display = initials != null ? DisplayStyle.None : DisplayStyle.Flex;
-            BoardView.Fill(boardList, ArenaBoard.Load(), place, initials);
+            BoardView.Fill(boardList, board.Load(), mode, place, initials);
             if (initials == null) return null;
             initials.Confirmed += name =>
             {
-                ArenaBoard.Name(place, name);
-                BoardView.Fill(boardList, ArenaBoard.Load(), place);
+                board.Name(place, name);
+                BoardView.Fill(boardList, board.Load(), mode, place);
                 boardPrompt.style.display = DisplayStyle.None;
                 boardHint.style.display = DisplayStyle.None;
                 resultsButtons.style.display = DisplayStyle.Flex;
-                resultsMenuButton.schedule.Execute(resultsMenuButton.Focus);
+                againButton.schedule.Execute(againButton.Focus);
             };
             return initials;
         }
@@ -208,6 +221,14 @@ namespace GeometricFlight.UI
             if (bestRow == null) return;
             bestRow.style.display = best > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             if (best > 0) SetStat("result-best", "ROUND " + best + (newBest ? "  NEW" : ""));
+        }
+
+        /// <summary>Another arena run at once, on the device that flew this one.</summary>
+        private void FlyAgain()
+        {
+            RunMode.FlyAgain = true;
+            RunMode.AgainOnCockpit = ControllerService.Current != null && ControllerService.Current.FliesRun;
+            flow.ExitToMenu();
         }
 
         private void SetStat(string name, string value) => resultsPanel.Q<Label>(name).text = value;

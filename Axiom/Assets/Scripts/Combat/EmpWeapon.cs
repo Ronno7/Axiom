@@ -57,9 +57,9 @@ namespace GeometricFlight.Combat
             for (int i = 0; i < count; i++)
             {
                 ShootableTarget target = victims[i];
-                if (target != null && !target.IsDestroyed &&
-                    (target.transform.position - Origin).sqrMagnitude <= squared &&
-                    target.ApplyHit(target.RemainingHitPoints))
+                if (target == null || target.IsDestroyed || (target.transform.position - Origin).sqrMagnitude > squared) continue;
+                target.LastHitByPlayer = true; // the EMP is the pilot's
+                if (target.ApplyHit(target.RemainingHitPoints))
                 {
                     EnemiesDestroyed++;
                     Struck?.Invoke(target.transform.position);

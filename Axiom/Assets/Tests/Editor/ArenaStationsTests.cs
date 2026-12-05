@@ -76,5 +76,31 @@ namespace GeometricFlight.Tests
         [Test]
         public void NoStations_ReturnsNone() =>
             Assert.AreEqual(-1, ArenaStations.Pick(Vector3.zero, Vector3.forward, new Vector3[0], Preferred, Nearest));
+
+        [Test]
+        public void ARoundGoesOnlyWhereItFits_AndAnywhereWhenItFitsNowhere()
+        {
+            Vector3[] ring = Ring();
+            Vector3 ship = new Vector3(230f, 86f, 6405f), nose = new Vector3(-0.68f, 0.14f, 0.72f);
+            int best = ArenaStations.Pick(ship, nose, ring, Preferred, Nearest);
+            int fitting = ArenaStations.PickFitting(ship, nose, ring, Preferred, Nearest, i => i != best);
+            Assert.That(fitting, Is.Not.EqualTo(best), "the best placed station doesn't fit this round");
+            Assert.That(fitting, Is.GreaterThanOrEqualTo(0));
+            Assert.That(ArenaStations.PickFitting(ship, nose, ring, Preferred, Nearest, i => i == 5), Is.EqualTo(5),
+                "the one station that fits, however it scores");
+            Assert.That(ArenaStations.PickFitting(ship, nose, ring, Preferred, Nearest, i => false), Is.EqualTo(best),
+                "fitting nowhere, it goes where it always did");
+        }
+
+        [Test]
+        public void AConstructIsWithinReachOnlyInsideTheFlightLimitLessTheMargin()
+        {
+            var limits = new GeometricFlight.Player.ArenaLimits(new Vector3(0f, 0f, 7000f), 950f, 2f, 420f);
+            var near = new[] { new Vector3(0f, 300f, 7000f + 900f), new Vector3(-600f, 60f, 7000f) };
+            Assert.That(ArenaStations.Inside(near, limits, 40f), "900 m out, 50 m in from the 950 m limit");
+            var far = new[] { new Vector3(0f, 60f, 7000f), new Vector3(0f, 60f, 7000f - 920f) };
+            Assert.That(ArenaStations.Inside(far, limits, 40f), Is.False, "920 m out is inside the 40 m margin");
+            Assert.That(ArenaStations.Inside(far, limits, 20f), "but clear of a 20 m one");
+        }
     }
 }

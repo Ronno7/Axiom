@@ -22,10 +22,26 @@
             <GeometricFlight.UI.SlantButton name="quit-button" style="margin-left: 0px;" text="QUIT" class="menu-button">
                 <ui:VisualElement class="focus-marker" picking-mode="Ignore" />
             </GeometricFlight.UI.SlantButton>
-            <!-- Inside the title, so it leaves with it. Shown once the arena mode has a run on its board. -->
-            <ui:VisualElement name="title-board" class="title-board" picking-mode="Ignore">
-                <ui:Label text="ARENA · TOP PILOTS" class="section-title" picking-mode="Ignore" />
-                <ui:VisualElement name="title-board-list" class="board-list" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <!-- ARENA: the modes, and the selected one's top ten. -->
+        <ui:VisualElement name="arena-panel" class="panel panel--bare arena-panel">
+            <ui:Label text="ARENA" class="panel-title arena-title" />
+            <ui:VisualElement class="arena-body">
+                <ui:VisualElement class="arena-modes">
+                    <GeometricFlight.UI.SlantButton name="waves-button" text="WAVES" class="menu-button menu-button--primary">
+                        <ui:VisualElement class="focus-marker" picking-mode="Ignore" />
+                    </GeometricFlight.UI.SlantButton>
+                    <GeometricFlight.UI.SlantButton name="ffa-button" text="FREE FOR ALL" class="menu-button">
+                        <ui:VisualElement class="focus-marker" picking-mode="Ignore" />
+                    </GeometricFlight.UI.SlantButton>
+                    <GeometricFlight.UI.SlantButton name="arena-back" text="BACK" class="menu-button">
+                        <ui:VisualElement class="focus-marker" picking-mode="Ignore" />
+                    </GeometricFlight.UI.SlantButton>
+                </ui:VisualElement>
+                <ui:VisualElement name="arena-board" class="arena-board" picking-mode="Ignore">
+                    <ui:Label name="arena-board-title" text="WAVES · TOP PILOTS" class="section-title" picking-mode="Ignore" />
+                    <ui:VisualElement name="arena-board-list" class="board-list" picking-mode="Ignore" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:Instance template="Options" />

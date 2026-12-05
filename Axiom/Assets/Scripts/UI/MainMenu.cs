@@ -23,7 +23,9 @@ namespace GeometricFlight.UI
         private VisualElement titlePanel;
         private VisualElement helpPanel;
         private HelpPanel help;
-        private VisualElement titleBoard, titleBoardList;
+        private VisualElement arenaPanel, arenaBoardList;
+        private Label arenaBoardTitle;
+        private Button arenaButton, wavesButton;
         private Label hintSelectKey, hintBackKey, hintBack;
         private OptionsPanel options;
         private Button playButton;
@@ -36,11 +38,14 @@ namespace GeometricFlight.UI
             titlePanel = root.Q("title-panel");
             helpPanel = root.Q("help-panel");
             help = new HelpPanel(helpPanel);
-            titleBoard = root.Q("title-board");
+            arenaPanel = root.Q("arena-panel");
+            arenaBoardList = root.Q("arena-board-list");
+            arenaBoardTitle = root.Q<Label>("arena-board-title");
+            arenaButton = root.Q<Button>("arena-button");
+            wavesButton = root.Q<Button>("waves-button");
             hintSelectKey = root.Q<Label>("hint-select-key");
             hintBackKey = root.Q<Label>("hint-back-key");
             hintBack = root.Q<Label>("hint-back");
-            titleBoardList = root.Q("title-board-list");
             options = new OptionsPanel(root.Q("options-panel"), ShowTitle);
             playButton = root.Q<Button>("play-button");
             helpBack = root.Q<Button>("help-back");
@@ -48,7 +53,10 @@ namespace GeometricFlight.UI
                 root.Q("game-title").style.backgroundImage = Background.FromRenderTexture(titleTexture);
 
             playButton.clicked += RequestPlay;
-            root.Q<Button>("arena-button").clicked += RequestArena;
+            arenaButton.clicked += () => { if (!Suspended) ShowPanel(arenaPanel, wavesButton); };
+            BindMode(wavesButton, RunMode.ArenaMode.Waves);
+            BindMode(root.Q<Button>("ffa-button"), RunMode.ArenaMode.FreeForAll);
+            root.Q<Button>("arena-back").clicked += () => ShowPanel(titlePanel, arenaButton);
             root.Q<Button>("options-button").clicked += () => { if (!Suspended) ShowOptions(); };
             root.Q<Button>("help-button").clicked += () => { if (!Suspended) ShowPanel(helpPanel, help.Open()); };
             root.Q<Button>("quit-button").clicked += () => { if (!Suspended) UiScreens.QuitGame(); };
@@ -57,13 +65,31 @@ namespace GeometricFlight.UI
             ShowTitle();
         }
 
-        private VisualElement[] Panels => new[] { titlePanel, options.Root, helpPanel };
+        private VisualElement[] Panels => new[] { titlePanel, options.Root, helpPanel, arenaPanel };
+
+        /// <summary>A mode's button: selecting it shows its board, pressing it starts it.</summary>
+        private void BindMode(Button button, RunMode.ArenaMode mode)
+        {
+            button.RegisterCallback<FocusInEvent>(_ => ShowBoard(mode));
+            button.clicked += () => RequestArena(mode);
+        }
+
+        /// <summary>The selected mode's top ten beside the modes.</summary>
+        private void ShowBoard(RunMode.ArenaMode mode)
+        {
+            arenaBoardTitle.text = (mode == RunMode.ArenaMode.FreeForAll ? "FREE FOR ALL" : "WAVES") + " · TOP PILOTS";
+            BoardView.Fill(arenaBoardList, ArenaBoard.Of(mode).Load(), mode);
+        }
 
         /// <summary>PLAY, as the button presses it (the dev flight range presses it too): the tutorial.</summary>
         public void RequestPlay() => Request(false);
 
-        /// <summary>ARENA: the entry, then straight into the stadium for endless rounds.</summary>
-        public void RequestArena() => Request(true);
+        /// <summary>An arena mode, as its button presses it: the entry and the climb, then the mode.</summary>
+        public void RequestArena(RunMode.ArenaMode mode)
+        {
+            RunMode.Mode = mode;
+            Request(true);
+        }
 
         private void Request(bool arena)
         {
@@ -78,14 +104,17 @@ namespace GeometricFlight.UI
             if (Suspended) return;
             // A click on empty space (or the window losing focus) leaves the title with nothing focused, and the
             // cockpit's FIRE and a pad's A press only the focused button: PLAY takes the focus back.
-            if (titlePanel.resolvedStyle.display == DisplayStyle.Flex && root.focusController?.focusedElement == null)
-                playButton.Focus();
+            if (root.focusController?.focusedElement == null)
+            {
+                if (titlePanel.resolvedStyle.display == DisplayStyle.Flex) playButton.Focus();
+                else if (arenaPanel.resolvedStyle.display == DisplayStyle.Flex) wavesButton.Focus();
+            }
             string focused = UiScreens.FocusedLabel(root);
             // On the LCD only: a cockpit left ARMED by the last pilot would skip the arming lesson, so ask for SAFE.
             ControllerState cockpit = ControllerService.Instance.State;
             bool armed = cockpit.Connected && cockpit.Armed;
             string bottom = armed ? $"{LcdGlyph.Right} ARM TO SAFE" : focused == null ? ""
-                : focused == "PLAY" || focused == "ARENA" ? $"{LcdGlyph.Right} {focused} [FIRE]"
+                : focused == "PLAY" || focused == "WAVES" ? $"{LcdGlyph.Right} {focused} [FIRE]"
                 : $"{LcdGlyph.Right} {UiScreens.FocusedLcd(root)}";
             ControllerService.Instance.Display.Show(LcdTitle, bottom);
             ShowHints(HelpPanel.DevicePage(cockpit.Connected, CombinedFlightInput.GamepadInUse));
@@ -114,21 +143,14 @@ namespace GeometricFlight.UI
 
         private void ShowTitle() => ShowPanel(titlePanel, playButton);
 
-        /// <summary>One of the title's panels; the arena's board shows beside the title once it has a run.</summary>
-        private void ShowPanel(VisualElement panel, VisualElement focus)
-        {
-            UiScreens.ShowOnly(panel, focus, Panels);
-            var board = panel == titlePanel ? ArenaBoard.Load() : null;
-            bool shown = board != null && board.Count > 0;
-            titleBoard.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
-            if (shown) BoardView.Fill(titleBoardList, board);
-        }
+        private void ShowPanel(VisualElement panel, VisualElement focus) => UiScreens.ShowOnly(panel, focus, Panels);
 
         private void Back()
         {
             if (Suspended) return;
             if (options.Root.resolvedStyle.display == DisplayStyle.Flex) options.Close();
             else if (helpPanel.resolvedStyle.display == DisplayStyle.Flex) ShowTitle();
+            else if (arenaPanel.resolvedStyle.display == DisplayStyle.Flex) ShowPanel(titlePanel, arenaButton);
         }
     }
 }

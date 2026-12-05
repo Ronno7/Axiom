@@ -689,14 +689,18 @@ namespace GeometricFlight.Tests
         public IEnumerator TheArenaModeRunsRoundsUntilTheShipIsLost()
         {
             int savedBest = PlayerPrefs.GetInt(RunMode.BestArenaKey, 0);
-            string savedBoard = PlayerPrefs.HasKey(ArenaBoard.Key) ? PlayerPrefs.GetString(ArenaBoard.Key) : null;
-            PlayerPrefs.DeleteKey(ArenaBoard.Key);
+            string key = ArenaBoard.Waves.Key;
+            string savedBoard = PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null;
+            PlayerPrefs.DeleteKey(key);
             try
             {
                 GameSettings.ReducedEntryAnimation = true;
                 yield return game.Wait(0.5f);
                 game.ClickMenu("arena-button");
-                Assert.That(RunMode.Arena, "ARENA chooses the arena mode");
+                yield return game.Wait(0.2f);
+                Assert.That(game.MenuShows("arena-panel"), "ARENA opens its modes");
+                game.ClickMenu("waves-button");
+                Assert.That(RunMode.Arena && RunMode.Mode == RunMode.ArenaMode.Waves, "WAVES chooses the waves");
                 yield return game.Until("the arena", () => game.Lessons.Current == ArenaLessons.Step.Endless, 25f);
                 Assert.That(RunMode.ArenaRound, Is.Zero, "the entrance's route comes before the first round");
                 game.SkipStepWait(); // the route's time is up, as if flown
@@ -720,21 +724,76 @@ namespace GeometricFlight.Tests
                 Assert.That(game.HudShows("results-board"), "the arena's board beside the results");
                 var initials = game.HudFind<InitialsField>();
                 Assert.That(initials, Is.Not.Null, "a run that makes the board takes the pilot's initials");
-                Assert.That(ArenaBoard.Load()[initials.Place - 1].Round, Is.EqualTo(2), "saved the moment the run ended");
+                Assert.That(ArenaBoard.Waves.Load()[initials.Place - 1].Round, Is.EqualTo(2), "saved the moment the run ended");
                 yield return game.Capture("arena-results");
                 initials.Turn(1);
                 initials.Next();
                 initials.Next();
                 initials.Next();
-                Assert.That(ArenaBoard.Load()[initials.Place - 1].Initials, Is.EqualTo("BAA"));
+                Assert.That(ArenaBoard.Waves.Load()[initials.Place - 1].Initials, Is.EqualTo("BAA"));
                 Assert.That(game.HudShows("board-prompt"), Is.False, "named: the buttons come back");
+
+                Assert.That(game.HudShows("again-button"), "the next pilot's turn is offered");
+                game.ClickHud("again-button");
+                yield return game.Reloaded();
+                yield return game.Until("the arena to start again without the title", () => game.Flow.EntryStarted, 5f);
+                Assert.That(RunMode.Arena, "it's the arena again");
+                Assert.That(RunMode.FlyAgain, Is.False, "the request is used once");
             }
             finally
             {
-                if (savedBoard == null) PlayerPrefs.DeleteKey(ArenaBoard.Key);
-                else PlayerPrefs.SetString(ArenaBoard.Key, savedBoard);
+                RunMode.FlyAgain = false;
+                if (savedBoard == null) PlayerPrefs.DeleteKey(key);
+                else PlayerPrefs.SetString(key, savedBoard);
                 PlayerPrefs.SetInt(RunMode.BestArenaKey, savedBest);
                 RunMode.Arena = false;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FreeForAllIsEveryShipForItselfAndOnlyThePilotsKillsCount()
+        {
+            string key = ArenaBoard.FreeForAll.Key;
+            string savedBoard = PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null;
+            PlayerPrefs.DeleteKey(key);
+            try
+            {
+                GameSettings.ReducedEntryAnimation = true;
+                yield return game.Wait(0.5f);
+                game.ClickMenu("arena-button");
+                yield return game.Wait(0.2f);
+                game.ClickMenu("ffa-button");
+                Assert.That(RunMode.FreeForAll, "FREE FOR ALL chosen");
+                yield return game.Until("free for all", () => game.Lessons.Current == ArenaLessons.Step.FreeForAll, 25f);
+                Assert.That(game.Lessons.Match.Running, Is.False, "the climb comes first");
+                game.Lessons.SkipStep(); // the climb's time is up
+                yield return game.Until("the match", () => game.Lessons.Match.Running, 5f);
+                FreeForAllMatch match = game.Lessons.Match;
+                Assert.That(match.Pilots.Count(p => p != null), Is.EqualTo(FreeForAllMatch.Programs), "six Programs");
+
+                ShootableTarget mine = match.Pilots[0].GetComponent<ShootableTarget>();
+                mine.LastHitByPlayer = true;
+                mine.ApplyHit(999);
+                ShootableTarget theirs = match.Pilots[1].GetComponent<ShootableTarget>();
+                theirs.LastHitByPlayer = false;
+                theirs.ApplyHit(999);
+                Assert.That(match.Kills, Is.EqualTo(1), "a Program's kill is nobody's");
+                Assert.That(game.Flow.TargetsDestroyed, Is.EqualTo(1));
+                yield return game.Until("the fallen to be rebuilt", () => match.Pilots[0] != null && match.Pilots[1] != null,
+                    FreeForAllMatch.RebuildSeconds + 2f);
+
+                game.Lessons.SkipStep(); // the clock runs out
+                yield return game.Until("the results", () => game.HudShows("results-panel"), 8f);
+                Assert.That(game.HudText("results-title"), Is.EqualTo("FREE FOR ALL"));
+                Assert.That(ArenaBoard.FreeForAll.Load()[0].Kills, Is.EqualTo(1), "on FREE FOR ALL's own board");
+                yield return game.Capture("ffa-results");
+            }
+            finally
+            {
+                if (savedBoard == null) PlayerPrefs.DeleteKey(key);
+                else PlayerPrefs.SetString(key, savedBoard);
+                RunMode.Arena = false;
+                RunMode.Mode = RunMode.ArenaMode.Waves;
             }
         }
 

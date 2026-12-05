@@ -57,6 +57,7 @@ namespace GeometricFlight.Combat
                 {
                     CombatEvents.Raise(new ShotStrike(hit.collider.transform, velocity.normalized, hit.point));
                     onStruck?.Invoke(hit.collider);
+                    if (damageable is ShootableTarget struck) struck.LastHitByPlayer = !Hostile;
                     if (damageable.ApplyHit()) onDamageDealt?.Invoke();
                 }
                 CombatEvents.Raise(new ShotImpact(hit.point, velocity.normalized, Hostile));

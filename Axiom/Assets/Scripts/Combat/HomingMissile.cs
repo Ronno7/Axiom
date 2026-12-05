@@ -86,6 +86,7 @@ namespace GeometricFlight.Combat
                     CombatEvents.Raise(new ShotStrike(hit.collider.transform, transform.forward, hit.point));
                 Ended = MissileEnd.Struck;
                 StruckWhat = hit.collider.transform;
+                if (damageable is ShootableTarget struck) struck.LastHitByPlayer = !Hostile;
                 damageable?.ApplyHit(damage);
                 gameObject.SetActive(false);
                 return;
