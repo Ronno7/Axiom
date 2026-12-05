@@ -44,8 +44,6 @@ namespace GeometricFlight.Player
         [SerializeField] private float targetViewHeight = 8f;
         [Tooltip("Fastest the view's direction may turn, degrees a second, so a target passing close overhead can't whip it round.")]
         [SerializeField, Min(1f)] private float targetViewTurnRate = 120f;
-        [Tooltip("Seconds the target view stays on a target after it derezzes, before swinging back.")]
-        [SerializeField, Min(0f)] private float targetViewKillHold = 0.8f;
 
         /// <summary>The camera stays exactly where it is: it holds on a crash, and still over a rebuild.</summary>
         public bool Held { get; set; }
@@ -55,7 +53,6 @@ namespace GeometricFlight.Player
         [Tooltip("How fast a kick settles, its share a second.")]
         [SerializeField, Min(0.1f)] private float kickSettle = 2.2f;
         private float kick;
-        private bool lookWasHeld;
 
         /// <summary>Jolts the view by <paramref name="strength"/> (0 to 1); it shakes and settles within about half a second.
         /// A kill is a small kick, a hit on the ship a bigger one, the EMP's blast the full one. Position only, so the
@@ -86,10 +83,9 @@ namespace GeometricFlight.Player
         /// target was last seen, so the view can swing back even if the target is gone.</summary>
         private Vector3 trackDirection, trackedAt;
         /// <summary>The target taken when the view was switched on, kept until it's off even if another is selected
-        /// meanwhile, and how long it has been gone (negative while it's there).</summary>
+        /// meanwhile.</summary>
         private Transform heldTarget;
-        private bool targetViewOn, heldHadTarget, buttonWasDown;
-        private float heldGoneFor = -1f;
+        private bool targetViewOn, heldHadTarget;
         /// <summary>The chase view's own lagging rotation, kept apart while the target view blends over it.</summary>
         private Quaternion chaseRotation;
 
@@ -160,15 +156,10 @@ namespace GeometricFlight.Player
             return Vector3.RotateTowards(previous, wanted, maxDegrees * Mathf.Deg2Rad, 0f).normalized;
         }
 
-        /// <summary>Whether the target view is on after this frame: a press switches it; it goes off where it isn't
-        /// <paramref name="allowed"/> (on the rail, the ship down) and once its target has been gone
-        /// <paramref name="hold"/> seconds (<paramref name="goneFor"/> is negative while the target is there).</summary>
-        public static bool TargetViewOn(bool on, bool pressed, bool allowed, float goneFor, float hold)
-        {
-            if (!allowed) return false;
-            if (pressed) return !on;
-            return on && !(goneFor >= 0f && goneFor >= hold);
-        }
+        /// <summary>Whether the target view is on this frame: while the cockpit's look or the target view button is
+        /// held, wherever it's <paramref name="allowed"/> (not on the rail, nor with the ship down).</summary>
+        public static bool TargetViewOn(bool allowed, bool lookHeld, bool targetViewHeld) =>
+            allowed && (lookHeld || targetViewHeld);
 
         /// <summary>The target view's pose: behind the ship along <paramref name="direction"/>, raised, looking at a point
         /// between the ship and the target so the ship sits low in frame and the target beyond it; the horizon level.</summary>
@@ -218,30 +209,21 @@ namespace GeometricFlight.Player
             if (targetBlend <= 0f) chaseRotation = transform.rotation; // anything that moved the camera meanwhile stands
             chaseRotation = Quaternion.Slerp(chaseRotation, goal, share);
 
-            // A press: the view frames the target selected then, through its derez (it keeps the last place it saw it)
-            // and a beat after, or looks back over the tail when there was none. Another press: back to the chase view.
-            bool allowed = TargetViewEnabled && target.enabled && target.RailReleased;
-            bool down = allowed && target.CurrentInput.TargetViewHeld, pressed = down && !buttonWasDown;
-            buttonWasDown = down;
+            // While held (MENU on the cockpit, V on the keyboard, the right stick pressed in on a pad): the view frames
+            // the target selected then, keeping the last place it saw it through its derez, or looks back over the tail
+            // when there was none. Let go: back to the chase view.
             bool wasOn = targetViewOn;
-            // A held look (the cockpit's MENU) holds the view while it's held and ends it on release.
-            bool looking = allowed && target.CurrentInput.LookHeld;
-            if (looking) targetViewOn = true;
-            else if (lookWasHeld) targetViewOn = false;
-            else targetViewOn = TargetViewOn(targetViewOn, pressed, allowed, heldGoneFor, targetViewKillHold);
-            lookWasHeld = looking;
+            targetViewOn = TargetViewOn(TargetViewEnabled && target.enabled && target.RailReleased,
+                target.CurrentInput.LookHeld, target.CurrentInput.TargetViewHeld);
             if (targetViewOn && !wasOn)
             {
                 heldTarget = Tracked;
                 heldHadTarget = heldTarget != null;
-                heldGoneFor = -1f;
             }
             bool tracking = targetViewOn;
             if (!tracking) heldTarget = null;
             else if (heldTarget != null && heldTarget.gameObject.activeInHierarchy) trackedAt = heldTarget.position;
             else if (!heldHadTarget) trackedAt = s.Position - s.Attitude * Vector3.forward * 60f; // looking back
-            if (tracking && heldHadTarget && (heldTarget == null || !heldTarget.gameObject.activeInHierarchy))
-                heldGoneFor = Mathf.Max(0f, heldGoneFor) + Time.deltaTime;
             targetBlend = Mathf.MoveTowards(targetBlend, tracking ? 1f : 0f, Time.deltaTime / targetViewTime);
             if (targetBlend <= 0f)
             {

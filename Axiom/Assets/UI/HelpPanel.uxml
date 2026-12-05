@@ -31,7 +31,7 @@
             <ui:VisualElement class="key-row"><ui:Label text="B (HOLD)" class="key"/><ui:Label text="Track targets, release to launch missiles" class="key-action"/></ui:VisualElement>
             <ui:VisualElement class="key-row"><ui:Label text="X (HOLD)" class="key"/><ui:Label text="Lay a wall of light behind you" class="key-action"/></ui:VisualElement>
             <ui:VisualElement class="key-row"><ui:Label text="Y" class="key"/><ui:Label text="EMP: one pulse per life" class="key-action"/></ui:VisualElement>
-            <ui:VisualElement class="key-row"><ui:Label text="RIGHT STICK" class="key"/><ui:Label text="Press to turn the camera to your target" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="RIGHT STICK" class="key"/><ui:Label text="Hold it in to look at your target, or back" class="key-action"/></ui:VisualElement>
             <ui:VisualElement class="key-row"><ui:Label text="MENU" class="key"/><ui:Label text="Pause; in menus B goes back" class="key-action"/></ui:VisualElement>
         </ui:VisualElement>
 
@@ -44,7 +44,7 @@
             <ui:VisualElement class="key-row"><ui:Label text="SHIFT (HOLD)" class="key"/><ui:Label text="Track targets, release to launch missiles" class="key-action"/></ui:VisualElement>
             <ui:VisualElement class="key-row"><ui:Label text="F (HOLD)" class="key"/><ui:Label text="Lay a wall of light behind you" class="key-action"/></ui:VisualElement>
             <ui:VisualElement class="key-row"><ui:Label text="R" class="key"/><ui:Label text="EMP: one pulse per life" class="key-action"/></ui:VisualElement>
-            <ui:VisualElement class="key-row"><ui:Label text="V" class="key"/><ui:Label text="Turn the camera to your target" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="V" class="key"/><ui:Label text="Hold to look at your target, or back" class="key-action"/></ui:VisualElement>
             <ui:VisualElement class="key-row"><ui:Label text="ESC" class="key"/><ui:Label text="Pause; in menus, back" class="key-action"/></ui:VisualElement>
         </ui:VisualElement>
 

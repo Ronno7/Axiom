@@ -68,19 +68,12 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
-        public void ThePressSwitchesTheTargetViewOnAndOff()
+        public void TheTargetViewLastsOnlyWhileItsButtonIsHeld()
         {
-            Assert.That(ChaseCamera.TargetViewOn(false, true, true, -1f, 0.8f), Is.True, "a press switches it on");
-            Assert.That(ChaseCamera.TargetViewOn(true, false, true, -1f, 0.8f), Is.True, "it stays on without holding");
-            Assert.That(ChaseCamera.TargetViewOn(true, true, true, -1f, 0.8f), Is.False, "another press switches it off");
-            Assert.That(ChaseCamera.TargetViewOn(true, false, false, -1f, 0.8f), Is.False, "off on the rail or when the ship is down");
-        }
-
-        [Test]
-        public void TheTargetViewLetsGoABeatAfterItsTargetDerezzes()
-        {
-            Assert.That(ChaseCamera.TargetViewOn(true, false, true, 0.3f, 0.8f), Is.True, "holding on the derez");
-            Assert.That(ChaseCamera.TargetViewOn(true, false, true, 0.8f, 0.8f), Is.False, "then back to the chase view");
+            Assert.That(ChaseCamera.TargetViewOn(true, false, true), Is.True, "V or the right stick held");
+            Assert.That(ChaseCamera.TargetViewOn(true, true, false), Is.True, "the cockpit's MENU held");
+            Assert.That(ChaseCamera.TargetViewOn(true, false, false), Is.False, "let go: back to the chase view");
+            Assert.That(ChaseCamera.TargetViewOn(false, true, true), Is.False, "never on the rail or with the ship down");
         }
 
         [Test]

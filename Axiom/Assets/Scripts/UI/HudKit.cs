@@ -15,7 +15,7 @@ namespace GeometricFlight.UI
     /// tick; the SAFE mark sits where it would; the old aim diamonds and the gun's own bracket stand down. In the arena:
     /// the tracked Program's hexagon, distance and hit bars, or one Orange edge mark with the distance while it's off
     /// screen (held above the radar when it's dead astern); the radar under the jet (<see cref="HudRadar"/>, folded away
-    /// on the rail); V or R3 toggles the target view. Any kill: a light derez mark where it
+    /// on the rail); holding V, R3 or the cockpit's MENU holds the target view. Any kill: a light derez mark where it
     /// happened, Cyan for your ribbon, Light for your weapons; a ribbon kill also sounds and rumbles. A short tear across
     /// the screen when the shield drops to its last segment. Reads the scene and owns no gameplay.
     /// </summary>
