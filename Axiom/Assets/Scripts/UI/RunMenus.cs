@@ -59,6 +59,7 @@ namespace GeometricFlight.UI
             root.Q<Button>("pause-options-button").clicked += ShowOptions;
             root.Q<Button>("pause-help-button").clicked += () => ShowOverlay(helpPanel, help.Open());
             root.Q<Button>("pause-menu-button").clicked += flow.ExitToMenu;
+            root.Q<Button>("pause-restart-button").clicked += FlyAgain; // the same run from its start
             helpBack.clicked += ShowPause;
             nextButton.clicked += flow.Continue;
             resultsMenuButton.clicked += flow.ExitToMenu;
@@ -220,7 +221,8 @@ namespace GeometricFlight.UI
             if (best > 0) SetStat("result-best", "ROUND " + best + (newBest ? "  NEW" : ""));
         }
 
-        /// <summary>Another arena run at once, on the device that flew this one.</summary>
+        /// <summary>The same kind of run again at once, on the device that flew this one: FLY AGAIN on an arena run's
+        /// results, RESTART in the pause menu.</summary>
         private void FlyAgain()
         {
             RunMode.FlyAgain = true;

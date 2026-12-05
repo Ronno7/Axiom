@@ -10,8 +10,12 @@
             <ui:Label name="hud-targets" text="TARGETS 0/0" class="hud-readout hud-targets" />
             <ui:Label name="hud-rings" text="RINGS 0/0" class="hud-readout hud-rings" />
             <ui:Label name="hud-controller" text="KEYBOARD" class="hud-readout hud-controller" />
-            <ui:Label name="hud-proximity" text="PROXIMITY" class="hud-readout hud-proximity" />
-            <ui:Label name="hud-missile" text="MISSILE" class="hud-readout hud-missile" />
+            <ui:VisualElement class="hud-centre-row hud-centre-row--proximity" picking-mode="Ignore">
+                <ui:Label name="hud-proximity" text="PROXIMITY" class="hud-readout hud-proximity" />
+            </ui:VisualElement>
+            <ui:VisualElement class="hud-centre-row hud-centre-row--missile" picking-mode="Ignore">
+                <ui:Label name="hud-missile" text="MISSILE" class="hud-readout hud-missile" />
+            </ui:VisualElement>
             <ui:VisualElement name="throttle" class="throttle" picking-mode="Ignore">
                 <ui:VisualElement name="shield" class="shield" picking-mode="Ignore">
                     <ui:Label text="SHIELD" class="hud-caption shield-caption" />
@@ -45,8 +49,9 @@
             <ui:VisualElement class="pause-body">
                 <ui:VisualElement class="pause-buttons">
                     <GeometricFlight.UI.SlantButton name="resume-button" text="RESUME" class="menu-button" />
+                    <GeometricFlight.UI.SlantButton name="pause-restart-button" text="RESTART" class="menu-button" />
                     <GeometricFlight.UI.SlantButton name="pause-options-button" text="OPTIONS" class="menu-button" />
-                    <GeometricFlight.UI.SlantButton name="pause-help-button" text="HELP" class="menu-button" />
+                    <GeometricFlight.UI.SlantButton name="pause-help-button" text="CONTROLS" class="menu-button" />
                     <GeometricFlight.UI.SlantButton name="pause-menu-button" text="MAIN MENU" class="menu-button" />
                 </ui:VisualElement>
                 <!-- Where the run stands (RunMenus), in the results' terms. -->

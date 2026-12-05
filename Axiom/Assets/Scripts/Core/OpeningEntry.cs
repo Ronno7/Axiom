@@ -67,6 +67,10 @@ namespace GeometricFlight.Core
         private const float ReportOverrun = 0.5f;
         private float markingsFrom = float.NaN, ribsFrom = float.NaN, surfacesFrom = float.NaN, edgesFrom = float.NaN;
         private bool started, transferred, admitted, reduced, shieldReported, audioPaused, tailComplete, backdropRetired;
+        /// <summary>An arena run: the quiet transfer, then the stadium fades in from the cover while the ship builds.</summary>
+        private bool arriving;
+        /// <summary>After control, the stadium fades in from black: this long, starting this much later.</summary>
+        private const float ArrivalFadeSeconds = 2.5f, ArrivalFadeDelay = 0.3f;
         private EntryTerminal terminal;
         private EntryCodeTerminals codeWindows;
         private readonly List<Renderer> hiddenOutside = new List<Renderer>();
@@ -177,6 +181,13 @@ namespace GeometricFlight.Core
             }
             (root.focusController?.focusedElement as VisualElement)?.Blur();
             started = true;
+            // An arena run skips the rail's entry: the quiet transfer, and the ship builds in the stadium.
+            arriving = RunMode.Arena;
+            if (arriving && !reduced)
+            {
+                reduced = true;
+                presentation.Begin(true);
+            }
             if (!reduced && music != null && buildTheme != null)
             {
                 music.clip = buildTheme;
@@ -203,12 +214,8 @@ namespace GeometricFlight.Core
             if (root == null) return;
             if (!started)
             {
-                // FLY AGAIN: once the title has laid out, the arena starts without it.
-                if (RunMode.FlyAgain && Time.timeSinceLevelLoad > 0.5f)
-                {
-                    RunMode.Arena = true;
-                    Begin(true);
-                }
+                // FLY AGAIN or RESTART: once the title has laid out, the same kind of run starts without it.
+                if (RunMode.FlyAgain && Time.timeSinceLevelLoad > 0.5f) Begin(true);
                 ControllerState device = ControllerService.Instance.State;
                 bool fire = device.Connected && device.Fire;
                 if (previousConnection && fire && !previousFire &&
@@ -270,6 +277,7 @@ namespace GeometricFlight.Core
                     }
                     else clock = coverAt;
                 }
+                if (arriving && transferred) mask = 1f; // an arena run stays dark until the stadium fades in
                 cover.style.opacity = mask;
                 SampleThreshold(coverAt);
                 ApplyCameraAndShip();
@@ -296,6 +304,12 @@ namespace GeometricFlight.Core
                 SampleBuild();
                 tailComplete = clock >= Duration + presentation.TraceSeconds && passage.IsComplete;
                 if (tailComplete) RevealBuilt(float.PositiveInfinity); // anything past the passage's end stands too
+            }
+            if (arriving && admitted)
+            {
+                float fade = Mathf.SmoothStep(0f, 1f, (clock - Duration - ArrivalFadeDelay) / ArrivalFadeSeconds);
+                cover.style.opacity = 1f - fade;
+                if (fade >= 1f) arriving = false;
             }
             if (controlReportAt >= 0f && clock >= controlReportAt)
             {
@@ -477,7 +491,7 @@ namespace GeometricFlight.Core
             weaponsDisplay.enabled = true;
             RetireBackdrop(); // Behind the camera by now; the passage floor continues it exactly.
             foreach (GameObject detail in flightDetails) detail.SetActive(true);
-            cover.style.opacity = 0f;
+            cover.style.opacity = arriving ? 1f : 0f; // an arena run's stadium fades in (Update)
             titlePanel.style.display = DisplayStyle.None;
             if (arenaPanel != null) arenaPanel.style.display = DisplayStyle.None;
             // Flight control follows the shields report instead of cutting it off.

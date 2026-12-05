@@ -534,6 +534,22 @@ namespace GeometricFlight.Tests
         }
 
         [UnityTest]
+        public IEnumerator RestartInThePauseMenuStartsTheSameRunAgain()
+        {
+            yield return game.ReachControl();
+            Assert.That(RunMode.Arena, Is.False, "the tutorial");
+            game.Flow.Pause();
+            yield return game.Wait(0.3f);
+            Assert.That(game.HudShows("pause-restart-button"), "RESTART in the pause menu");
+            yield return game.Capture("pause-restart");
+            game.ClickHud("pause-restart-button");
+            yield return game.Reloaded();
+            yield return game.Until("the run to start again without the title", () => game.Flow.EntryStarted, 5f);
+            Assert.That(RunMode.Arena, Is.False, "the tutorial again, not an arena run");
+            Assert.That(RunMode.FlyAgain, Is.False, "the request is used once");
+        }
+
+        [UnityTest]
         public IEnumerator LeavingMidEntryReturnsToACleanTitleScreen()
         {
             game.ClickMenu("play-button");
@@ -711,20 +727,35 @@ namespace GeometricFlight.Tests
                     return up.Count > 0 && up.All(t => !t.BelowFloor);
                 }, 20f);
                 Assert.That(game.Course.Rebuilding, Is.False);
+                Assert.That(ArenaTargets().All(t => t.GetComponent<EnemyTurret>() != null),
+                    "WAVES' LOCK targets are turrets that fire back");
                 foreach (ShootableTarget target in ArenaTargets()) target.ApplyHit(999);
                 yield return game.Until("round 2", () => RunMode.ArenaRound == 2, 12f);
                 Assert.That(game.Lessons.Current, Is.EqualTo(ArenaLessons.Step.Endless), "the rounds go on");
+                yield return game.Until("round 2's drones", () => ArenaTargets().Count > 0, 20f);
+                foreach (ShootableTarget target in ArenaTargets()) target.ApplyHit(999);
+                yield return game.Until("round 3", () => RunMode.ArenaRound == 3, 12f);
+                yield return game.Until("round 3's machinery", () => ArenaTargets().Count > 0, 20f);
+                List<ProgramPilot> jets = Object.FindObjectsByType<ProgramPilot>(FindObjectsSortMode.None)
+                    .Where(p => p.name.StartsWith("Wing")).ToList();
+                Assert.That(jets.Count, Is.EqualTo(1), "a Program jet joins round 3");
+                Assert.That(jets[0].Tactics, Is.Not.Null, "and dogfights");
+                foreach (ShootableTarget target in ArenaTargets()) target.ApplyHit(999);
+                yield return game.Wait(2f);
+                Assert.That(RunMode.ArenaRound, Is.EqualTo(3), "the round waits for its Program");
+                jets[0].GetComponent<ShootableTarget>().ApplyHit(999);
+                yield return game.Until("round 4", () => RunMode.ArenaRound == 4, 12f);
 
                 game.Shield.Destroy();
                 yield return game.Until("the run to end", () => game.Flow.State == RunState.Failed, 5f);
                 Assert.That(game.Course.Rebuilding, Is.False, "a lost ship isn't rebuilt in the arena mode");
                 yield return game.Until("the results", () => game.HudShows("results-panel"), 8f);
-                Assert.That(game.HudText("results-title"), Is.EqualTo("ROUND 2"));
+                Assert.That(game.HudText("results-title"), Is.EqualTo("ROUND 4"));
                 Assert.That(game.HudText("result-targets"), Does.Not.Contain("/"), "just the kills: the skipped rail isn't counted");
                 Assert.That(game.HudShows("results-board"), "the arena's board beside the results");
                 var initials = game.HudFind<InitialsField>();
                 Assert.That(initials, Is.Not.Null, "a run that makes the board takes the pilot's initials");
-                Assert.That(ArenaBoard.Waves.Load()[initials.Place - 1].Round, Is.EqualTo(2), "saved the moment the run ended");
+                Assert.That(ArenaBoard.Waves.Load()[initials.Place - 1].Round, Is.EqualTo(4), "saved the moment the run ended");
                 yield return game.Capture("arena-results");
                 initials.Turn(1);
                 initials.Next();
@@ -764,6 +795,12 @@ namespace GeometricFlight.Tests
                 yield return game.Wait(0.2f);
                 game.ClickMenu("ffa-button");
                 Assert.That(RunMode.Match && RunMode.Mode == RunMode.ArenaMode.FreeForAll, "FREE FOR ALL chosen");
+                yield return game.Until("the ship to build in the stadium", () => game.Course.Rebuilding, 8f);
+                Assert.That(game.Flight.transform.position.z, Is.GreaterThan(5000f), "in the stadium, not on the rail");
+                Assert.That(game.Flight.enabled, Is.False, "it builds standing still");
+                yield return game.Until("the fly in", () => game.Flight.enabled, TutorialCourse.ArrivalSeconds + 1f);
+                yield return game.Until("control", () => !game.Course.Rebuilding, TutorialCourse.FlyInSeconds + 1f);
+                Assert.That(game.Flight.InputLocked, Is.False, "the controls are handed over");
                 yield return game.Until("free for all", () => game.Lessons.Current == ArenaLessons.Step.FreeForAll, 25f);
                 Assert.That(game.Lessons.Match.Running, Is.False, "the climb comes first");
                 game.Lessons.SkipStep(); // the climb's time is up

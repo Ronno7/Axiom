@@ -36,8 +36,8 @@ namespace GeometricFlight.Core
         /// <summary>The ships FREE FOR ALL's pilot has lost this run.</summary>
         public static int ArenaLosses { get; set; }
 
-        /// <summary>FLY AGAIN was pressed on an arena run's results: the reloaded title starts the same mode at once,
-        /// flown by the cockpit if <see cref="AgainOnCockpit"/>.</summary>
+        /// <summary>FLY AGAIN (an arena run's results) or RESTART (the pause menu) was pressed: the reloaded title starts
+        /// the same kind of run at once, flown by the cockpit if <see cref="AgainOnCockpit"/>.</summary>
         public static bool FlyAgain { get; set; }
         public static bool AgainOnCockpit { get; set; }
     }
