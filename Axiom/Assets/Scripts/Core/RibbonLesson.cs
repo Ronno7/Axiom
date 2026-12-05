@@ -222,9 +222,9 @@ namespace GeometricFlight.Core
         {
             if (wall != null) UnityEngine.Object.Destroy(wall);
             lane.Clear();
-            SkimLine(ship.transform.position, arena.transform.position, arena.Radius, out Vector3 near, out Vector3 ahead,
+            SkimLine(ship.transform.position, arena.transform.position, arena.Radius, out Vector3 near, out Vector3 straight,
                 out float length);
-            Vector3 right = new Vector3(ahead.z, 0f, -ahead.x);
+            ClearSkim(near, straight, length, LayerMask.GetMask("Default"), out Vector3 ahead, out Vector3 right);
             Vector3 start = near + right * WallBeside - ahead * WallFrom;
             CourseRibbon standing = CourseRibbon.Place(start + ahead * WallFrom, start + ahead * (WallFrom + length), parent);
             wall = standing.gameObject;
@@ -331,6 +331,37 @@ namespace GeometricFlight.Core
             Vector3 flatNear = new Vector3(near.x, centre.y, near.z);
             float toFarWall = Vector3.Dot(centre - flatNear, ahead) + radius - FarWallRoom;
             length = Mathf.Clamp(toFarWall, 120f, WallTo - WallFrom);
+        }
+
+        /// <summary>Bearings off the straight way to the centre the skim line may take, in the order tried, and the room
+        /// the pilot's lane and the ribbon each need from the court.</summary>
+        private static readonly float[] SkimTurns = { 0f, 10f, -10f, 20f, -20f };
+        private const float LaneRoom = 8f, RibbonRoom = 2f;
+
+        /// <summary>The skim line's way and the side its ribbon stands on (<paramref name="right"/>, the lane on the
+        /// other): the straight way, ribbon on the right, unless the court stands in the lane or the ribbon; then the
+        /// first of the turns and sides where both run clear for <paramref name="length"/> from <paramref name="near"/>.
+        /// False, and the straight way, when none does.</summary>
+        public static bool ClearSkim(Vector3 near, Vector3 straight, float length, int scenery, out Vector3 ahead,
+            out Vector3 right)
+        {
+            foreach (float turn in SkimTurns)
+                for (int side = 1; side >= -1; side -= 2)
+                {
+                    Vector3 way = Quaternion.AngleAxis(turn, Vector3.up) * straight;
+                    Vector3 across = new Vector3(way.z, 0f, -way.x) * side;
+                    Vector3 ribbon = near + across * WallBeside, pilot = near + across * (WallBeside - LaneOff);
+                    if (Physics.CheckCapsule(pilot, pilot + way * length, LaneRoom, scenery, QueryTriggerInteraction.Ignore)
+                        || Physics.CheckCapsule(ribbon, ribbon + way * length, RibbonRoom, scenery,
+                            QueryTriggerInteraction.Ignore))
+                        continue;
+                    ahead = way;
+                    right = across;
+                    return true;
+                }
+            ahead = straight;
+            right = new Vector3(straight.z, 0f, -straight.x);
+            return false;
         }
 
         private void Flat(out Vector3 ahead, out Vector3 right)

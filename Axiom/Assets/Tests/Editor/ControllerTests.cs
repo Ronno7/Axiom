@@ -150,6 +150,52 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
+        public void TheSkimLineTurnsOrSwapsSidesToKeepClearOfTheCourt()
+        {
+            var near = new Vector3(20000f, 500f, 20000f); // far from the scene's own pieces
+            int scenery = LayerMask.GetMask("Default");
+            var blocks = new List<GameObject>();
+            GameObject Block(Vector3 centre, Vector3 size)
+            {
+                var block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                block.hideFlags = HideFlags.DontSave;
+                block.transform.position = near + centre;
+                block.transform.localScale = size;
+                blocks.Add(block);
+                Physics.SyncTransforms();
+                return block;
+            }
+            try
+            {
+                Assert.That(GeometricFlight.Core.RibbonLesson.ClearSkim(near, Vector3.forward, 400f, scenery,
+                    out Vector3 ahead, out Vector3 right), "open floor");
+                Assert.That(ahead, Is.EqualTo(Vector3.forward), "straight for the centre");
+                Assert.That(right.x, Is.GreaterThan(0.99f), "ribbon on the right");
+
+                Block(new Vector3(11f, 0f, 200f), new Vector3(12f, 20f, 20f)); // a shoulder in the lane and the ribbon
+                Assert.That(GeometricFlight.Core.RibbonLesson.ClearSkim(near, Vector3.forward, 400f, scenery,
+                    out ahead, out right));
+                Assert.That(ahead, Is.EqualTo(Vector3.forward), "still straight...");
+                Assert.That(right.x, Is.LessThan(-0.99f), "...with the ribbon on the left, clear of it");
+
+                Block(new Vector3(0f, 0f, 200f), new Vector3(100f, 50f, 5f)); // a wall across the straight way
+                Assert.That(GeometricFlight.Core.RibbonLesson.ClearSkim(near, Vector3.forward, 400f, scenery,
+                    out ahead, out right));
+                Assert.That(Vector3.Angle(ahead, Vector3.forward), Is.EqualTo(20f).Within(0.01f), "turned round the wall");
+
+                Block(new Vector3(0f, 0f, 30f), new Vector3(400f, 50f, 5f)); // nothing clears this
+                Assert.That(GeometricFlight.Core.RibbonLesson.ClearSkim(near, Vector3.forward, 400f, scenery,
+                    out ahead, out right), Is.False);
+                Assert.That(ahead, Is.EqualTo(Vector3.forward), "then the straight way, as before");
+            }
+            finally
+            {
+                foreach (GameObject block in blocks) Object.DestroyImmediate(block);
+                Physics.SyncTransforms();
+            }
+        }
+
+        [Test]
         public void TheArenaLightRevealsOnceAndBeatsOnAClear()
         {
             Assert.That(GeometricFlight.Core.ArenaLessons.Reveal(-1f), Is.Zero, "dark before release");
