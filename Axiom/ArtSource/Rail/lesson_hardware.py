@@ -98,7 +98,7 @@ def turret():
                        (1.48,side*.086)], enemy.LINE, a, b)
             # Compact insulated joints at each bend leave the octagons open in silhouette.
             for start, end in ((a, a+.031), (b-.031, b)):
-                track([(1.413,-.086),(1.587,-.086),(1.587,.086),(1.413,.086)],
+                track([(1.413,-.105),(1.587,-.105),(1.587,.105),(1.413,.105)],
                       f.BODY, start, end)
     f.export("Rail", "LessonTurret")
 

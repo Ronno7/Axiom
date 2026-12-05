@@ -37,7 +37,7 @@ for flight in range(6):
         zz=a+(b-a)*i/steps
         profile.extend(((zz,y+5.9*(i+1)/steps),(zz,y+5.9*i/steps)))
     f.solid(f.BODY,[[(xx,yy,zz) for zz,yy in profile] for xx in (x-2.38,x+2.38)])
-    f.box(steel,centre,y-.10,a-sign*1.13,12.48,.54,3,.22)
+    f.box(steel,centre,y-.03,a-sign*1.13,12.48,.54,3,.22)
     f.box(f.LAMP,centre+6.32,y+.04,a-sign*1.13,.14,.35,1.23)
 f.box(f.BODY,centre,36.34,-8.85,13.6,.84,4,.25)
 f.box(steel,centre,39.26,0,14.4,.9,21.5,.34)

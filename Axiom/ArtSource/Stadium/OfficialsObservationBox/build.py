@@ -5,6 +5,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]/"Architecture"))
 import form as f
+from wall_recess import panel
 
 f.reset()
 steel="DarkGray"
@@ -36,13 +37,8 @@ for x in range(-144,145,24):
 
 # Five clear lamp seats at 30 m pitch. All new metal stays aft of the existing working lenses.
 for x in (-60,-30,0,30,60):
-    f.polygon(steel,f.rect(x,-.15,22.4,19.8,3.1),-24.98,-24.62)
-for side in (-1,1):
-    for j in range(3):
-        x=side*(88+20*j)
-        f.polygon(steel,f.rect(x,-6.3,17.6,15,1.8),-24.78,-24.49)
-        f.polygon(f.VOID,f.rect(x,-6.3,14.4,10.7,1.2),-24.92,-24.76)
-        f.box(steel,x,-6.2,-24.99,11.8,.63,.02)
-    f.polygon(steel,f.rect(side*105,-21.6,72,1.2,.45),-24.99,-24.81)
-
-f.export("Stadium","OfficialsObservationBox")
+    f.polygon(f.BODY,f.rect(x,-.15,22.4,19.8,3.1),-24.98,-24.62)
+for side in (-1, 1):
+    panel(lambda u, v, d: (side * 106 + u, -6.3 + v, -24.64 - d), 36, 12, .15,
+          cut=2.4, edging=.32, line_height=.26)
+f.export("Stadium", "OfficialsObservationBox")

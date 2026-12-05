@@ -3,6 +3,7 @@ import sys
 import bpy
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"Architecture"))
 import form as f
+from wall_recess import panel, joined
 from form import BODY,LINE,LAMP,VOID,PANE,box,polygon,hexagon,band,beam,rect
 f.reset()
 from math import sqrt
@@ -31,41 +32,12 @@ for i in range(6):
     polygon(VOID,back,27,30)
     box(LAMP,x,139.2,-1.85,12,.9,.4,.18)
     for sign in (-1,1):box(LINE,x+sign*12,165,26.7,.5,15,.32)
-# A flush service track passes below the six throats. Expansion joints divide its spans.
-steel = "DarkGray"
-bpy.data.materials.new(steel).diffuse_color = (.15, .21, .26, 1)
-f.group = "Service track"
-for i in range(6):
-    x = (i - 2.5) * 95
-    left, right = max(x - 47.12, -271), min(x + 47.12, 271)
-    polygon(steel, rect((left + right) / 2, 128, right - left, 4.6, 1.2), -.09, .01)
-    polygon(steel, [(x-14,130.3),(x-9,135),(x+9,135),(x+14,130.3)], -.08, .01)
-# The service level continues above the mouths. The wall shows through each panel slot.
-def flush_face(outline):
-    vertices, faces = f.parts[(f.group, steel)]
-    first = len(vertices)
-    vertices.extend(f.point((x, y, -.09)) for x, y in outline)
-    faces.append(tuple(range(first, first + len(outline))))
-
-for i in range(6):
-    x = (i - 2.5) * 95
-    left, right = max(-278, x - 47.12), min(278, x + 47.12)
-    outer = rect((left + right) / 2, 206, right - left, 9.5, 1.5)
-    slot = rect(x, 206, 63, 3.25, .8)
-    for corner in range(len(outer)):
-        adjacent = (corner + 1) % len(outer)
-        flush_face([outer[corner], outer[adjacent], slot[adjacent], slot[corner]])
-
-for i in range(5):
-    x = (i - 2) * 95
-    flush_face([(x-16,201.25),(x+16,201.25),(x+9.3,193.8),(x+7.2,176.5),
-                (x+2.3,176.5),(x+2.3,191.5),(x+1.5,192.3),(x-1.5,192.3),
-                (x-2.3,191.5),(x-2.3,176.5),(x-7.2,176.5),(x-9.3,193.8)])
-
 objects = f.mesh_objects()
-track = next(obj.data for obj in objects if obj.name == "Service track DarkGray")
-for face in track.polygons:
-    if face.center.z > 175 and face.normal.y < 0:
-        face.flip()
-track.update()
+f.group = ""
+# One restrained mark above each open throat, with clear wall between bays.
+for i in range(6):
+    x = (i - 2.5) * 95
+    panel(lambda u, v, d: (x + u, 206 + v, -.12 - d), 41, 11, .16,
+          cut=2.5, edging=.48, line_height=.41, edge_material=f.BODY, inset_material=f.VOID)
+objects += joined("Service track DarkGray")
 f.export("Stadium", "StadiumHangars", objects)

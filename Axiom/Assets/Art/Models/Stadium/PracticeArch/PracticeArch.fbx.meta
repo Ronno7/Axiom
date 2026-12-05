@@ -14,6 +14,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: GridGlass
     second: {fileID: 2100000, guid: e58bd7a49938a03409ceadb5072a7dfb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LightLineCyan
+    second: {fileID: 2100000, guid: 6c8c2087bdac42e449afb2c0e912deaf, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

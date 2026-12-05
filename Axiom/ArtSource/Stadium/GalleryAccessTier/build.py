@@ -29,11 +29,9 @@ def open_frame(center_x, center_y, width, height, opening_width, opening_height)
 for aisle in (-31.5, 31.5):
     # The two breaks in the upright expose the original solid gallery through the openings.
     for bottom, top in ((-22, -1.05), (4.45, 22)):
-        plate(f.rect(aisle, (bottom + top) / 2, 5.6, top - bottom), -0.17)
-    plate([(aisle - 2.8, 22), (aisle + 2.8, 22),
-           (aisle + 10.5, 23), (aisle - 10.5, 23)], -0.17)
-    open_frame(aisle, 26.4, 23, 6.8, 11, 3.6)
-    open_frame(aisle, 1.7, 25.5, 5.5, 13.2, 2.25)
+        plate(f.rect(aisle, (bottom + top) / 2, 1.15, top - bottom), -0.17)
+    open_frame(aisle, 26.4, 18, 5.1, 16.4, 3.6)
+    open_frame(aisle, 1.7, 20, 4.4, 18.3, 3.0)
 
 mesh = bpy.data.meshes.new("Gallery entrance facings")
 mesh.from_pydata(vertices, [], faces)

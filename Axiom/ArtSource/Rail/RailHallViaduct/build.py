@@ -33,7 +33,7 @@ for z in (-48,48):
 # Side girders and separated transverse members make the passing underside visible from below.
 for x in (-46.5,-69.5):
     floorplate(f.BODY,x,0,33.5,5.2,192,6.5)
-    floorplate(STEEL,x,0,33.15,5.8,192,.65)
+    floorplate(STEEL,x,0,33.15,5.8,191.76,.65)
 for z in range(-84,96,24):
     f.box(STEEL,-58,35.4,z,19.8,2.05,2.5,.42)
     f.box(f.LINE,-43.76,37.85,z,.18,.48,13.7)

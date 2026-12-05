@@ -4,22 +4,13 @@ import sys
 import bpy
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from kit_hulls import Kit, f
+from wall_recess import panel
 
 def mouth(k):
     # A short narrow mouth opens into a 120 m hall. The returns live on the hall side.
-    steel = bpy.data.materials.new("DarkGray")
-    steel.diffuse_color = (.15, .21, .26, 1)
-    facings = [
-        [(.7,12.4),(1.65,11.25),(6.7,11.25),(7.55,12.1),(7.55,24.1),
-         (5.45,27.5),(2.15,27.5),(.7,25.2)],
-        [(.7,28.1),(2.25,28.1),(3.05,29.0),(5.65,29.0),(7.55,26.2),
-         (7.55,31.2),(5.65,33.5),(.7,33.5)],
-        [(.8,3.1),(6.8,3.1),(9.2,5.2),(9.2,8.8),(7.7,10.5),(.8,10.5)],
-    ]
     for s in (-1,1):
-        # The original lamps stand proud of these skins. The narrow face stays outside x = ±36.
-        for outline in facings:
-            k.prism("Return facing", outline, s*36.14, s*36.175, "yz", steel.name, False)
+        panel(lambda u, v, d: k.local((s * (36.16 - d), 7.0 + v, 5.0 + u)),
+              6.6, 3.6, .065, cut=.80, edging=.14, line_height=.15)
         # Split the flared footing from the upright so each collision hull is convex.
         k.prism("Foot",[(s*36.18,.1),(s*51,.1),(s*51,11),(s*47,17),(s*36.18,17)],.2,10)
         k.prism("Cheek",[(s*36.18,11),(s*47,11),(s*47,39),(s*40,46),(s*36.18,42)],.2,8)
@@ -54,13 +45,13 @@ def shoulder(k):
         k.box("Bridge lamp",(s*6,146.86,0),(5,.25,2.25),f.LAMP,False)
 
 def weave(k):
-    # Flush enamel timing marks on the opaque skin. The existing rib is the raised part.
+    # The lit faces sit 12 cm inside the wall and ceiling skins at grazing pilot angles.
     for s in (-1,1):
         for y,length in ((4.8,4.2),(18.5,2.2)):
-            k.box("Side timing mark",(s*36.18,y,-2.4),(.36,.92,length),f.LINE,False)
-        k.box("Timing stud",(s*36.18,6.45,-2.4),(.36,.64,1.8),f.LAMP,False)
+            k.box("Side timing mark",(s*36.06,y,-2.4),(.36,.92,length),f.LINE,False)
+        k.box("Timing stud",(s*36.06,6.45,-2.4),(.36,.64,1.8),f.LAMP,False)
     for x in (-16,16):
-        k.box("Roof timing mark",(x,34.18,-2.4),(7,.36,1.1),f.LINE,False)
+        k.box("Roof timing mark",(x,34.06,-2.4),(7,.36,1.1),f.LINE,False)
 
 def window(k):
     # Local +x is inward. All structural glazing furniture is on the far side of the pane.
@@ -78,21 +69,13 @@ def outrigger(k):
     # Origin aligned to the turret height at the wall. Bracket, backing and launch index stay outboard.
     k.prism("Outrigger spine",[(-.38,-4),(-4.4,-4),(-10,-.8),(-10,1.7),(-5,4.4),(-.38,4.4)],-8.8,8.8)
     for z in (-8,8):
-        k.prism("Side housing",[(0,-4.8),(-9,-4.8),(-12,0),(-8,5),(0,5)],z-1.25,z+1.25)
+        hull = [(0,-4.8),(-9,-4.8),(-12,0),(-8,5),(0,5)]
+        case = [(min(x, -.08), y) for x, y in hull]
+        k.prism("Side housing", hull, z-1.25, z+1.25, render_outline=case)
     for y in (-3.2,3.2):
-        k.box("Service stripe",(-.16,y,0),(.32,.62,12.6),f.LINE,False)
+        k.box("Service stripe",(-.04,y,0),(.32,.62,12.6),f.LINE,False)
     for z in (-5.6,0,5.6):
-        k.box("Launch index",(-.17,0,z),(.34,1.15,2.6),f.LAMP,False)
-    steel = "DarkGray"
-    bpy.data.materials.new(steel).diffuse_color = (.15, .21, .26, 1)
-    # A flush contact plate joins the three launch indices between the existing guide strips.
-    # Keep a window around each lens so its face stays exposed from either direction.
-    def plate(outline):
-        k.prism("Contact plate", outline, .002, .009, "yz", steel, False)
-    plate([(-8.75,.99),(-7.55,1.83),(7.55,1.83),(8.75,.99),(7.83,.74),(-7.83,.74)])
-    plate([(-8.75,-1.25),(-7.67,-2.36),(7.67,-2.36),(8.75,-1.25),(7.85,-.75),(-7.85,-.75)])
-    for z in (-8.0,-2.8,2.8,8.0):
-        plate([(z-.58,-.75),(z+.58,-.75),(z+.47,.74),(z-.47,.74)])
+        k.box("Launch index",(-.05,0,z),(.34,1.15,2.6),f.LAMP,False)
 
 def approach(k):
     # The glass flank reveals bearings on the outside of the original 72 m link.
@@ -103,7 +86,7 @@ def approach(k):
         k.box("Foot lens",(s*36.04,4,5),(.07,1,5.3),f.LAMP,False)
     k.prism("Skylight collar",f.rect(0,6.2,64,11,2.4),34.25,37.6,"xz")
     for s in (-1,1):
-        k.box("Lintel lamp",(s*16,34.11,5.4),(12,.22,.88),f.LINE,False)
+        k.box("Lintel lamp",(s*16,33.99,5.4),(12,.22,.88),f.LINE,False)
 
 def build(name):
     recipes={"RailMouthPortal":(34,mouth),"RailTrenchGate":(140,trench_gate),

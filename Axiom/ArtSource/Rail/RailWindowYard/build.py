@@ -29,12 +29,12 @@ def stack(x,z,width,depth,h,roof):
     else:
         slab(STEEL,x-.9,z-1.0,base,width*.72,depth*.63,3.8,1.0)
         slab(f.BODY,x-width*.26,z-1.6,base+3.8,width*.22,depth*.45,3.4,.55)
-    for y in range(8,int(h)-4,8):
-        # The near flank and both gables read from either direction when the right-hand kit rotates.
-        f.box(STEEL,x+width/2+.035,y,z,.09,2.0,depth*.64)
-        f.box(f.LINE,x+width/2+.102,y+.28,z-.35,.09,.47,depth*.43)
-        for side in (-1,1):
-            f.box(f.LINE,x+.5,y+.28,z+side*(depth/2+.05),width*.48,.36,.105)
+    # One split level line locates each building through the window.
+    y = h * 0.53
+    for shift, length in ((-.13, .43), (.23, .13)):
+        f.box(f.LINE, x + width/2 + .07, y, z + shift * depth, .08, .36, length * depth)
+    for side in (-1, 1):
+        f.box(f.LINE, x, y, z + side * (depth/2 + .05), width * .40, .35, .10)
     f.box(f.LAMP,x+width/2+.10,h-5.3,z+depth*.18,.24,.75,depth*.25)
 
 # A low conduit and its open trestles translate faster across the glass than the towers behind.

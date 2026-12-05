@@ -19,13 +19,13 @@ class Kit:
     def local(self, p):
         return (p[0], p[1] - self.ceiling, p[2])
 
-    def box(self, name, center, size, material=f.BODY, solid=True):
+    def box(self, name, center, size, material=f.BODY, solid=True, render_size=None):
         p = self.local(center)
-        f.box(material, *p, *size)
+        f.box(material, *p, *(render_size or size))
         if solid:
             ET.SubElement(self.collision, "box", name=name, center=triplet(p), size=triplet(size))
 
-    def prism(self, name, outline, low, high, plane="xy", material=f.BODY, solid=True):
+    def prism(self, name, outline, low, high, plane="xy", material=f.BODY, solid=True, render_outline=None):
         def vertex(u, v, depth):
             if plane == "yz":
                 return self.local((depth, v, u))
@@ -33,7 +33,8 @@ class Kit:
                 return self.local((u, depth, v))
             return self.local((u, v, depth))
         rings = [[vertex(u, v, d) for u,v in outline] for d in (low,high)]
-        f.solid(material, rings)
+        visible = [[vertex(u, v, d) for u, v in render_outline] for d in (low, high)] if render_outline else rings
+        f.solid(material, visible)
         if solid:
             hull = ET.SubElement(self.collision, "prism", name=name)
             for ring in rings:

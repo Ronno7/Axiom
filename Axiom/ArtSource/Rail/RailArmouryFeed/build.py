@@ -17,7 +17,7 @@ for side in (-1, 1):
     # Two load rails flank a recessed carrier. The black underside shows between the cassettes.
     kit.prism("Feed trunk", section([(30.8,42.2),(31.8,41.1),(37.9,41.1),
                                      (39.1,42.6),(38,45.7),(31.7,45.7)]), -48, 48)
-    kit.box("Carrier bed", (side*34.8,40.95,0), (6.4,.4,96), f.VOID)
+    kit.box("Carrier bed", (side*34.8,40.95,0), (6.4,.4,96), f.VOID, render_size=(6.4,.4,95.76))
     for z in (-36, -12, 12, 36):
         # A hanger ties into the solid roof. Two broad lugs clamp the upper rail.
         kit.prism("Roof hanger", section([(31.1,44.5),(32.7,44.5),(35.6,46.7),

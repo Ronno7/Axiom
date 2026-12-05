@@ -13,10 +13,4 @@ for s in (-1,1):
     for z in (-6.6,6.6):box(BODY,s*17,-4.1,z,29,3,2,1)
 box(BODY,0,-1.5,0,5,2.6,13,.7)
 box(LAMP,0,-2.88,0,1.1,.13,6)
-# Give the inset access covers a steel face. Keep their mesh identity for prefab overrides.
-pieces = f.mesh_objects()
-covers = next(piece for piece in pieces if piece.name == "Recesses")
-steel = bpy.data.materials.new("DarkGray")
-steel.diffuse_color = (.15, .21, .26, 1)
-covers.data.materials[0] = steel
-f.export("Rail", "RailCeilingPlate", pieces)
+f.export("Rail", "RailCeilingPlate")
