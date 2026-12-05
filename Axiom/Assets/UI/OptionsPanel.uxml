@@ -4,10 +4,10 @@
         <ui:Slider name="steering-sensitivity" label="Steering sensitivity" low-value="0.5" high-value="1.5" value="1" class="option" />
         <ui:Toggle name="invert-vertical" label="Invert vertical steering" class="option" />
         <ui:Toggle name="cockpit-controller" label="Cockpit controller (USB)" class="option" />
-        <ui:Toggle name="controller-buzzer" label="Controller buzzer" value="true" class="option" />
+        <ui:Slider name="controller-buzzer" label="Cockpit buzzer volume" low-value="0" high-value="1" value="0.6" class="option" />
+        <ui:Slider name="music-volume" label="Music volume" low-value="0" high-value="1" value="0.7" class="option" />
         <ui:Toggle name="arcade-mode" label="CRT display" class="option" />
         <ui:Toggle name="reduced-entry" label="Reduced entry animation" class="option" />
-        <ui:Slider name="music-volume" label="Music volume" low-value="0" high-value="1" value="0.7" class="option" />
         <GeometricFlight.UI.SlantButton name="options-back" text="BACK" class="menu-button" />
     </ui:VisualElement>
 </ui:UXML>

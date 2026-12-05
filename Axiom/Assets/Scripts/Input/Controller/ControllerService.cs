@@ -176,6 +176,20 @@ namespace GeometricFlight.Input
             if (Simulator == null) StartLink(null);
         }
 
+        /// <summary>Sends Options' buzzer volume (also on every connect, since the firmware starts at its own).</summary>
+        public void SendBuzzerVolume()
+        {
+            if (State.Connected && link != null)
+                link.Send(ControllerProtocol.FormatVolume(Mathf.RoundToInt(GameSettings.BuzzerVolume * 100f)));
+        }
+
+        /// <summary>A short note at the volume just chosen, for Options, whether or not the cockpit flies a run.</summary>
+        public void PreviewBuzzer()
+        {
+            if (State.Connected && link != null && GameSettings.BuzzerEnabled)
+                link.Send(ControllerProtocol.FormatNotes(CockpitSounds.Armed));
+        }
+
         /// <summary>Buzzer tone, if the cockpit flies the run and the buzzer is enabled in Options.</summary>
         public void PlayTone(int hz, int milliseconds) => PlayNotes((hz, milliseconds));
 
@@ -275,6 +289,7 @@ namespace GeometricFlight.Input
                     Display.Invalidate();
                     Display.Flash(LcdGlyph.Center("LINK ESTABLISHED"), LcdGlyph.Center(snapshot.PortName),
                         Time.unscaledTimeAsDouble + 1.5);
+                    SendBuzzerVolume();
                     Connected?.Invoke();
                 }
                 else Disconnected?.Invoke();

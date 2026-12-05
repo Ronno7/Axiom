@@ -92,7 +92,8 @@ namespace GeometricFlight.Tests
             Application.runInBackground = true;
             Application.logMessageReceived += RecordWarning;
             bool wasCrt = GameSettings.ArcadeMode, wasReduced = GameSettings.ReducedEntryAnimation;
-            bool wasInverted = GameSettings.InvertVertical, wasBuzzer = GameSettings.BuzzerEnabled;
+            bool wasInverted = GameSettings.InvertVertical;
+            float wasBuzzer = GameSettings.BuzzerVolume;
             bool wasCockpit = GameSettings.CockpitEnabled;
             // A test's run can reach the results, which keep the best time: the player's own record comes back.
             bool hadBest = PlayerPrefs.HasKey(RunMenus.BestKey);
@@ -104,7 +105,7 @@ namespace GeometricFlight.Tests
                 GameSettings.ArcadeMode = wasCrt;
                 GameSettings.ReducedEntryAnimation = wasReduced;
                 GameSettings.InvertVertical = wasInverted;
-                GameSettings.BuzzerEnabled = wasBuzzer;
+                GameSettings.BuzzerVolume = wasBuzzer;
                 GameSettings.CockpitEnabled = wasCockpit;
                 GameSettings.Save();
             };
@@ -112,7 +113,7 @@ namespace GeometricFlight.Tests
             GameSettings.CockpitEnabled = false;
             GameSettings.ArcadeMode = crt;
             GameSettings.ReducedEntryAnimation = false;
-            GameSettings.BuzzerEnabled = true;
+            GameSettings.BuzzerVolume = GameSettings.DefaultBuzzerVolume;
 
             ControllerService.Instance.UseSimulator(true);
             Cockpit = ControllerService.Instance.Simulator;

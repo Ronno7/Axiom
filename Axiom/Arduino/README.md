@@ -61,6 +61,7 @@ USB serial at 115200 baud. ASCII lines, each ending in an XOR checksum (`*HH`).
 | --- | --- | --- |
 | To PC, every 20 ms | `AX,x,y,throttle,fire,menu,twist,emp,arm,lock,ribbon*HH` | x, y, throttle, twist 0–1023. The rest 0 or 1 |
 | To cockpit | `BZ,hz,ms*HH` | Buzzer |
+| To cockpit | `BV,volume*HH` | Buzzer volume, 0–100 % (60 is the tuned voice, 0 silent) |
 | To cockpit | `LT,row,text*HH` | One LCD row |
 | To cockpit | `RM,level,ms*HH` | Rumble, 0–255 |
 | To cockpit | `LA,mode*HH` | EMP lamp: off, on or blink |

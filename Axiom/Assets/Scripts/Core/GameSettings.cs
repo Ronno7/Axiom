@@ -12,6 +12,9 @@ namespace GeometricFlight.Core
         private const string SensitivityKey = "axiom.steeringSensitivity";
         private const string InvertVerticalKey = "axiom.invertVertical";
         private const string BuzzerKey = "axiom.buzzerEnabled";
+        private const string BuzzerVolumeKey = "axiom.buzzerVolume";
+        /// <summary>The buzzer's default volume, the firmware's own tuned voice.</summary>
+        public const float DefaultBuzzerVolume = 0.6f;
         private const string ArcadeKey = "axiom.arcadeMode";
         private const string ReducedEntryKey = "axiom.reducedEntryAnimation";
         private const string CockpitKey = "axiom.cockpitEnabled";
@@ -22,7 +25,7 @@ namespace GeometricFlight.Core
         private static bool loaded;
         private static float steeringSensitivity = 1f;
         private static bool invertVertical;
-        private static bool buzzerEnabled = true;
+        private static float buzzerVolume = DefaultBuzzerVolume;
         private static bool arcadeMode;
         private static bool reducedEntryAnimation;
         private static bool cockpitEnabled;
@@ -51,15 +54,18 @@ namespace GeometricFlight.Core
             }
         }
 
-        /// <summary>Controller buzzer cues. Every cue also has an on-screen equivalent.</summary>
-        public static bool BuzzerEnabled
+        /// <summary>Controller buzzer cues sound (the volume isn't 0). Every cue also has an on-screen equivalent.</summary>
+        public static bool BuzzerEnabled => BuzzerVolume > 0f;
+
+        /// <summary>The cockpit buzzer's volume, 0 (off) to 1; 0.6 is the firmware's tuned voice.</summary>
+        public static float BuzzerVolume
         {
-            get { Load(); return buzzerEnabled; }
+            get { Load(); return buzzerVolume; }
             set
             {
                 Load();
-                buzzerEnabled = value;
-                PlayerPrefs.SetInt(BuzzerKey, value ? 1 : 0);
+                buzzerVolume = Mathf.Clamp01(value);
+                PlayerPrefs.SetFloat(BuzzerVolumeKey, buzzerVolume);
             }
         }
 
@@ -121,7 +127,9 @@ namespace GeometricFlight.Core
             steeringSensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(SensitivityKey, 1f),
                 MinSteeringSensitivity, MaxSteeringSensitivity);
             invertVertical = PlayerPrefs.GetInt(InvertVerticalKey, 0) == 1;
-            buzzerEnabled = PlayerPrefs.GetInt(BuzzerKey, 1) == 1;
+            // The old on/off setting carries over: off stays silent.
+            buzzerVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(BuzzerVolumeKey,
+                PlayerPrefs.GetInt(BuzzerKey, 1) == 1 ? DefaultBuzzerVolume : 0f));
             arcadeMode = PlayerPrefs.GetInt(ArcadeKey, 0) == 1;
             reducedEntryAnimation = PlayerPrefs.GetInt(ReducedEntryKey, 0) == 1;
             cockpitEnabled = PlayerPrefs.GetInt(CockpitKey, PlayerPrefs.HasKey(ControllerPortKey) ? 1 : 0) == 1;

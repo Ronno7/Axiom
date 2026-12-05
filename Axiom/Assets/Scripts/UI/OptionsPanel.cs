@@ -48,7 +48,12 @@ namespace GeometricFlight.UI
                 GameSettings.CockpitEnabled = v;
                 ControllerService.Instance.RefreshLink();
             });
-            Bind("controller-buzzer", () => GameSettings.BuzzerEnabled, v => GameSettings.BuzzerEnabled = v);
+            BindLevel(root.Q<Slider>("controller-buzzer"), "Cockpit buzzer volume", () => GameSettings.BuzzerVolume, v =>
+            {
+                GameSettings.BuzzerVolume = v;
+                ControllerService.Instance.SendBuzzerVolume();
+                ControllerService.Instance.PreviewBuzzer();
+            });
             Bind("arcade-mode", () => GameSettings.ArcadeMode, v => GameSettings.ArcadeMode = v);
             Bind("reduced-entry", () => GameSettings.ReducedEntryAnimation, v => GameSettings.ReducedEntryAnimation = v);
             Slider music = root.Q<Slider>("music-volume");

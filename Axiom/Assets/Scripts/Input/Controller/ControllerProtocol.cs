@@ -75,6 +75,10 @@ namespace GeometricFlight.Input
         public static string FormatTone(int hz, int milliseconds) =>
             Frame(string.Format(CultureInfo.InvariantCulture, "BZ,{0},{1}", hz, milliseconds));
 
+        /// <summary>The buzzer's volume, 0 to 100 % (60 is the firmware's tuned voice, 0 silent).</summary>
+        public static string FormatVolume(int percent) =>
+            Frame(string.Format(CultureInfo.InvariantCulture, "BV,{0}", Mathf.Clamp(percent, 0, 100)));
+
         /// <summary>A buzzer figure: up to four notes the firmware plays back to back (a hz of 1 rests).</summary>
         public static string FormatNotes(params (int hz, int ms)[] notes) => Frame(NotesBody(notes));
 

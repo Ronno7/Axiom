@@ -67,6 +67,8 @@ const unsigned long EMP_SHOW_MS       = 2200;
 // 2.5-3 kHz and quiet below 1.5 kHz, so the cockpit's own sounds sit between C6 and E7. VOICE_PEAK 0 mutes it.
 const uint8_t VOICE_PEAK = 30;
 const uint8_t VOICE_TAIL = 6;
+// The game's volume (BV, 0-100 %) scales the voice: 60 % is the tuned 30/6 above, 100 % peaks at 50 %, the loudest duty.
+uint8_t voicePeak = VOICE_PEAK, voiceTail = VOICE_TAIL;
 
 // ---- Panel layout (wiring order) and palette ----
 const uint8_t BAR = 0, BAR_LIGHTS = 8, WARN = 8, WARN_LIGHTS = 5, SHIELD = 13, SHIELD_LIGHTS = 3;
@@ -292,6 +294,10 @@ void handleCommand(char *line, unsigned long now) {
     }
     gameFigure[count].hz = gameFigure[count].ms = 0;
     if (!showcaseAt) playFigure(gameFigure, false);
+  } else if (sscanf_P(line, PSTR("BV,%u"), &a) == 1) {
+    if (a > 100) return;
+    voicePeak = (uint8_t)((50UL * a + 50) / 100);
+    voiceTail = voicePeak / 5;
   } else if (sscanf_P(line, PSTR("RM,%u,%u"), &a, &b) == 2) {
     if (a > 255 || b > 2000) return;
     if (b == 0) {
@@ -730,7 +736,7 @@ void playFigure(const Note *figure, bool inFlash) {
 // The next note of a running effect once the current one is over; the decay of the current note meanwhile.
 void updateVoice(unsigned long now) {
   if (voiceMs && now - voiceAt < voiceMs) {
-    uint8_t duty = VOICE_PEAK - (uint8_t)((uint32_t)(VOICE_PEAK - VOICE_TAIL) * (now - voiceAt) / voiceMs);
+    uint8_t duty = voicePeak - (uint8_t)((uint32_t)(voicePeak - voiceTail) * (now - voiceAt) / voiceMs);
     if (BUZZER_ON_D10) {
       OCR1B = (uint32_t)(OCR1A + 1UL) * duty / 100;
     } else {
@@ -775,7 +781,7 @@ void silence() {
 void note(unsigned int hz, unsigned int ms) {
   voiceAt = millis();
   voiceMs = ms;
-  if (VOICE_PEAK == 0 || hz <= 1) {
+  if (voicePeak == 0 || hz <= 1) {
     silence();
     return;
   }
@@ -786,7 +792,7 @@ void note(unsigned int hz, unsigned int ms) {
     TCCR1A = _BV(COM1B1) | _BV(WGM11) | _BV(WGM10);
     TCCR1B = _BV(WGM13) | _BV(WGM12) | prescale;
     OCR1A = top;
-    OCR1B = (top + 1) * VOICE_PEAK / 100;
+    OCR1B = (top + 1) * voicePeak / 100;
     return;
   }
   hz = max(hz, 62u);
@@ -796,7 +802,7 @@ void note(unsigned int hz, unsigned int ms) {
   while (ticks / PRESCALE[sel] > 256) sel++;
   uint8_t top = ticks / PRESCALE[sel] - 1;
   voiceTop = top;
-  uint8_t onTicks = max(1UL, (top + 1UL) * min(VOICE_PEAK, 50) / 100);
+  uint8_t onTicks = max(1UL, (top + 1UL) * min(voicePeak, 50) / 100);
   noInterrupts();
   TCCR2A = _BV(WGM21);   // CTC: count to OCR2A, then restart
   TCCR2B = sel + 1;      // CS22..CS20 = 1..7 selects the prescaler above
