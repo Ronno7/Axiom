@@ -117,6 +117,7 @@ namespace GeometricFlight.Presentation
                 sound.PlayOneShot(impact, 1.3f);
                 if (chase == null) chase = FindAnyObjectByType<ChaseCamera>();
                 chase?.Kick(1f);
+                GeometricFlight.UI.CockpitLights.Play(GeometricFlight.UI.CockpitLights.Flourish.Emp);
                 ControllerService.Current?.PlayNotes(CockpitSounds.EmpBlast);
                 Rumble.Play(Rumble.Event.Emp);
             }

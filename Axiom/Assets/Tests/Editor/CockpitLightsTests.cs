@@ -62,5 +62,18 @@ namespace GeometricFlight.Tests
             Assert.That(ControllerProtocol.FormatLights("CLERX"), Is.EqualTo(ControllerProtocol.Frame("LI,CLER............")));
             Assert.That(ControllerProtocol.FormatLights(null), Is.EqualTo(ControllerProtocol.Frame("LI,................")));
         }
-    }
+    
+        [Test]
+        public void FlourishesPlayOverTheBarAndEnd()
+        {
+            char[] lights = CockpitLights.Frame(0f, null, false, false, false, false, false, 3, 3).ToCharArray();
+            Assert.That(CockpitLights.Overlay(lights, CockpitLights.Flourish.Hit, 0.05f), Is.True);
+            for (int i = 0; i < CockpitLights.BarLights; i++) Assert.That(lights[i], Is.EqualTo(ControllerProtocol.LightEmber), "a hit flashes the bar");
+            Assert.That(lights[CockpitLights.Shield], Is.EqualTo(ControllerProtocol.LightCyan), "the warning and shield lights keep their reading");
+            Assert.That(CockpitLights.Overlay(lights, CockpitLights.Flourish.Kill, 10f), Is.False, "it ends");
+            char[] burst = CockpitLights.Frame(0f, null, false, false, false, false, false, 3, 3).ToCharArray();
+            CockpitLights.Overlay(burst, CockpitLights.Flourish.Kill, 0.01f);
+            Assert.That(burst[3], Is.EqualTo(ControllerProtocol.LightLight), "a kill starts in the middle");
+        }
+}
 }

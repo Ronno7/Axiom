@@ -368,9 +368,11 @@ namespace GeometricFlight.Presentation
                 corners.Add(new Vector2(-slot * 0.5f, shape.height));
                 corners.Add(new Vector2(slot * 0.5f, shape.height));
             }
+            // One run of segments per corner: only its two ends are capped, and those sit just inside, never in the
+            // plane of a header standing at the section's end (two faces in one plane flicker).
             foreach (Vector2 corner in corners)
                 for (int r = 0; r < ribZ.Count - 1; r++)
-                    mesh.LongBar(corner, ribZ[r], ribZ[r + 1], edgeThickness, transform);
+                    mesh.LongBar(corner, ribZ[r], ribZ[r + 1], edgeThickness, transform, r == 0, r == ribZ.Count - 2);
             return mesh.ToMesh("Passage edges");
         }
 
@@ -590,8 +592,13 @@ namespace GeometricFlight.Presentation
                 }, k => new Vector2(k < 4 ? pa : pb, worldZ));
             }
 
-            /// <summary>A bar along Z at a cross-section point; it races with the front (UV.x 0).</summary>
-            public void LongBar(Vector2 at, float z0, float z1, float thickness, Transform frame)
+            /// <summary>How far a long bar's end cap sits inside its end, so it never shares a header's plane.</summary>
+            public const float CapInset = 0.02f;
+
+            /// <summary>A bar along Z at a cross-section point; it races with the front (UV.x 0). Its ends are capped only
+            /// where asked (a run's first and last segment), each cap <see cref="CapInset"/> inside.</summary>
+            public void LongBar(Vector2 at, float z0, float z1, float thickness, Transform frame, bool capStart = true,
+                bool capEnd = true)
             {
                 float h = thickness * 0.5f;
                 float w0 = frame.TransformPoint(0f, 0f, z0).z, w1 = frame.TransformPoint(0f, 0f, z1).z;
@@ -601,7 +608,18 @@ namespace GeometricFlight.Presentation
                     new Vector3(at.x + h, at.y + h, z0), new Vector3(at.x - h, at.y + h, z0),
                     new Vector3(at.x - h, at.y - h, z1), new Vector3(at.x + h, at.y - h, z1),
                     new Vector3(at.x + h, at.y + h, z1), new Vector3(at.x - h, at.y + h, z1),
-                }, k => new Vector2(0f, k < 4 ? w0 : w1));
+                }, k => new Vector2(0f, k < 4 ? w0 : w1), false, false);
+                if (capStart) Cap(at, h, z0 + CapInset, w0, true);
+                if (capEnd) Cap(at, h, z1 - CapInset, w1, false);
+            }
+
+            private void Cap(Vector2 at, float h, float z, float w, bool facingStart)
+            {
+                int i = vertices.Count;
+                vertices.Add(new Vector3(at.x - h, at.y - h, z)); vertices.Add(new Vector3(at.x + h, at.y - h, z));
+                vertices.Add(new Vector3(at.x + h, at.y + h, z)); vertices.Add(new Vector3(at.x - h, at.y + h, z));
+                for (int k = 0; k < 4; k++) uvs.Add(new Vector2(0f, w));
+                indices.AddRange(facingStart ? new[] { i, i + 1, i + 2, i, i + 2, i + 3 } : new[] { i, i + 3, i + 2, i, i + 2, i + 1 });
             }
 
             /// <summary>A flat strip lying on the floor (upward face only).</summary>
@@ -616,12 +634,15 @@ namespace GeometricFlight.Presentation
                 indices.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
             }
 
-            private void Box(Vector3[] corners, System.Func<int, Vector2> uv)
+            /// <summary>A box from its eight corners (four at each end); <paramref name="startFace"/> and
+            /// <paramref name="endFace"/> say whether its two ends are closed.</summary>
+            private void Box(Vector3[] corners, System.Func<int, Vector2> uv, bool startFace = true, bool endFace = true)
             {
                 int i = vertices.Count;
                 for (int k = 0; k < 8; k++) { vertices.Add(corners[k]); uvs.Add(uv(k)); }
                 int[] faces = { 0, 1, 2, 3, 4, 7, 6, 5, 0, 4, 5, 1, 1, 5, 6, 2, 2, 6, 7, 3, 3, 7, 4, 0 };
-                for (int f = 0; f < faces.Length; f += 4)
+                for (int f = (startFace ? 0 : 4); f < faces.Length; f += 4)
+                    if (f != 4 || endFace)
                     indices.AddRange(new[] { i + faces[f], i + faces[f + 1], i + faces[f + 2],
                         i + faces[f], i + faces[f + 2], i + faces[f + 3] });
             }

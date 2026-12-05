@@ -30,6 +30,9 @@ namespace GeometricFlight.Combat
         private bool playing;
         private Action finished;
 
+        /// <summary>How long a burst runs, the anchored shards' hold included.</summary>
+        public float Seconds => duration + anchorHold;
+
         public void Play(Action onFinished = null)
         {
             if (shardMaterials == null || shardMaterials.Length == 0)

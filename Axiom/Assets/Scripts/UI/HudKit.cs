@@ -158,6 +158,7 @@ namespace GeometricFlight.UI
         private void OnHit(int remaining)
         {
             chase?.Kick(remaining == 0 ? 1f : 0.6f);
+            CockpitLights.Play(CockpitLights.Flourish.Hit);
             if (remaining != 1) return;
             glitchUntil = Time.unscaledTime + GlitchSeconds;
             glitchSeed = Time.frameCount;
@@ -184,6 +185,7 @@ namespace GeometricFlight.UI
             Rumble.Play(Rumble.Event.Kill);
             sound.PlayOneShot(PlaceholderSounds.TargetKill, 0.8f);
             ControllerService.Current?.PlayNotes(CockpitSounds.Kill);
+            CockpitLights.Play(CockpitLights.Flourish.Kill);
             chase?.Kick(0.35f);
         }
 

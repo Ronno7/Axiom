@@ -827,16 +827,17 @@
 /* The SAFE mark and target brackets, placed each frame by TargetMarkers. */
 .safe-mark {
     position: absolute;
-    width: 58px;
-    height: 58px;
+    width: 140px;
+    height: 100px;
 }
 
 .safe-word {
     position: absolute;
-    font-size: 20px;
-    letter-spacing: 5px;
+    font-size: 12px;
+    letter-spacing: 3px;
     -unity-font-style: bold;
-    padding: 0 6px;
+    padding: 0 4px;
+    translate: -50% 0;
     background-color: var(--axiom-void-78);
 }
 

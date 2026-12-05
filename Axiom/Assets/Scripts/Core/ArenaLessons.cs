@@ -123,6 +123,19 @@ namespace GeometricFlight.Core
         /// <summary>Seconds before the first round, and between rounds.</summary>
         private const float FirstRoundDelay = 3f, RoundBreak = 4f;
 
+        /// <summary>The arena's light, as globals its shaders read (as they read <c>_StormFlash</c>): the reveal rises
+        /// from 0 to 1 over <see cref="RevealSeconds"/> once the ship is released into the arena; the beat is 1 as a wave
+        /// or round is cleared and fades over <see cref="BeatSeconds"/>.</summary>
+        public const float RevealSeconds = 6f, BeatSeconds = 1.5f;
+        private static readonly int RevealId = Shader.PropertyToID("_ArenaReveal"), BeatId = Shader.PropertyToID("_ArenaBeat");
+        private float revealedAt = -1f, beatAt = -1f;
+
+        /// <summary>The reveal <paramref name="since"/> seconds after release (negative: not yet released).</summary>
+        public static float Reveal(float since) => since < 0f ? 0f : Mathf.SmoothStep(0f, 1f, since / RevealSeconds);
+
+        /// <summary>The beat <paramref name="since"/> seconds after a clear (negative: none yet).</summary>
+        public static float Beat(float since) => since < 0f || since >= BeatSeconds ? 0f : 1f - since / BeatSeconds;
+
         public Step Current { get; private set; } = Step.Waiting;
         /// <summary>A step has begun, or begun again on a retry.</summary>
         public event Action<Step> StepBegan;
@@ -143,6 +156,9 @@ namespace GeometricFlight.Core
             foreach (ArenaEncounter wave in new[] { lockSingleWave, lockPairWave, empGroup, encounter })
                 if (wave != null) arenaTotal += wave.SpawnCount;
             ribbon = new RibbonLesson(ship, transform, skimLaneMaterial, programJet, programMissile);
+            Shader.SetGlobalFloat(RevealId, 0f);
+            Shader.SetGlobalFloat(BeatId, 0f);
+            WaveCleared += () => beatAt = Time.time;
             ribbon.GunKill += () => Say("USE YOUR RIBBON", 2.5f);
             ribbon.MissileLaunched += () => Card("MISSILE · HOLD {ribbon}", emphasis: true);
             ribbon.MissileHit += () => Say("HOLD {ribbon} AS IT CLOSES", 3f);
@@ -166,7 +182,12 @@ namespace GeometricFlight.Core
             if (ship == null || entry == null) return;
             if (Current == Step.Waiting)
             {
-                if (ship.RailReleased) Begin(RunMode.Arena ? Step.Endless : Step.FreeFlight);
+                if (ship.RailReleased)
+                {
+                    revealedAt = Time.time;
+                    Begin(RunMode.Arena ? Step.Endless : Step.FreeFlight);
+                }
+                ShowLight();
                 return;
             }
             if (awaitingStation) TryPlaceWave();
@@ -227,6 +248,13 @@ namespace GeometricFlight.Core
                     break;
             }
             ShowTargets();
+            ShowLight();
+        }
+
+        private void ShowLight()
+        {
+            Shader.SetGlobalFloat(RevealId, Reveal(revealedAt < 0f ? -1f : Time.time - revealedAt));
+            Shader.SetGlobalFloat(BeatId, Beat(beatAt < 0f ? -1f : Time.time - beatAt));
         }
 
         /// <summary>The count starts over for the arena: every target its lessons hold, finished ones plus this wave's.</summary>

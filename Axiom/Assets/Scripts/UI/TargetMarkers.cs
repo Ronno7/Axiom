@@ -11,14 +11,15 @@ namespace GeometricFlight.UI
     public sealed class TargetMarkers
     {
         private const int GunMarker = 9, CandidateMarker = 8;
-        private const float SafeMarkSize = 58f;
+        /// <summary>The SAFE sight's box: wide enough for the wings, tall enough for the top tick.</summary>
+        private const float SafeWidth = 140f, SafeHeight = 100f;
         private static readonly Color Cyan = AxiomPalette.Cyan;
         private static readonly Color Ready = AxiomPalette.Light;
 
         private readonly VisualElement root, layer;
         private readonly VisualElement[] markers = new VisualElement[10];
         private readonly Label[] numbers = new Label[10];
-        private readonly Cross safeMark;
+        private readonly SafeSight safeMark;
         private readonly Label safeWord;
 
         public TargetMarkers(VisualElement root)
@@ -26,11 +27,11 @@ namespace GeometricFlight.UI
             this.root = root;
             layer = Element("target-layer");
             root.Add(layer);
-            safeMark = new Cross(2.5f) { pickingMode = PickingMode.Ignore };
+            safeMark = new SafeSight { pickingMode = PickingMode.Ignore };
             safeMark.AddToClassList("safe-mark");
             layer.Add(safeMark);
-            // GUN SAFE, not SAFE alone: over a lattice gap a lone SAFE can read as "this way is safe".
-            safeWord = new Label("GUN SAFE") { pickingMode = PickingMode.Ignore };
+            // Small and under the switched-off sight, so it reads as the gun's state, never as "this way is safe".
+            safeWord = new Label("SAFE") { pickingMode = PickingMode.Ignore };
             safeWord.AddToClassList("safe-word");
             layer.Add(safeWord);
             for (int i = 0; i < markers.Length; i++)
@@ -60,7 +61,7 @@ namespace GeometricFlight.UI
 
         public void Remove() => layer.RemoveFromHierarchy();
 
-        /// <summary>The X and the word on the aim point, or neither.</summary>
+        /// <summary>The switched-off sight and the word under it on the aim point, or neither.</summary>
         public void ShowSafeMark(bool show, Camera view, Vector3 aimPoint, Color colour)
         {
             Vector3 point = show ? view.WorldToScreenPoint(aimPoint) : Vector3.zero;
@@ -68,11 +69,11 @@ namespace GeometricFlight.UI
             safeMark.style.display = safeWord.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
             if (!show) return;
             Vector2 at = UiScreens.ScreenToPanel(point, root);
-            safeMark.style.left = at.x - SafeMarkSize * 0.5f;
-            safeMark.style.top = at.y - SafeMarkSize * 0.5f;
+            safeMark.style.left = at.x - SafeWidth * 0.5f;
+            safeMark.style.top = at.y - SafeHeight * 0.5f;
             safeMark.Colour = colour;
-            safeWord.style.left = at.x + SafeMarkSize * 0.5f + 8f;
-            safeWord.style.top = at.y - 16f;
+            safeWord.style.left = at.x; // centred by its own translate (USS)
+            safeWord.style.top = at.y + HexSight.Radius + 8f;
             safeWord.style.color = colour;
         }
 
@@ -118,17 +119,13 @@ namespace GeometricFlight.UI
             numbers[index].text = text;
         }
 
-        /// <summary>An X corner to corner: the F/A-18's cue that a weapon can't fire.</summary>
-        private sealed class Cross : VisualElement
+        /// <summary>The gun sight switched off: the same hexagon, wings and ticks as <see cref="HexSight"/>, dashed and
+        /// dim, with a bar across the centre where the dot would be.</summary>
+        private sealed class SafeSight : VisualElement
         {
-            private readonly float width;
-            private Color colour = AxiomPalette.Text;
+            private Color colour = AxiomPalette.Muted;
 
-            public Cross(float width)
-            {
-                this.width = width;
-                generateVisualContent = Draw;
-            }
+            public SafeSight() => generateVisualContent = Draw;
 
             public Color Colour
             {
@@ -145,13 +142,36 @@ namespace GeometricFlight.UI
                 float w = layout.width, h = layout.height;
                 if (w <= 0f || h <= 0f) return;
                 Painter2D painter = context.painter2D;
-                painter.lineWidth = width;
+                var c = new Vector2(w * 0.5f, h * 0.5f);
+                painter.lineWidth = 1.6f;
                 painter.strokeColor = colour;
                 painter.BeginPath();
-                painter.MoveTo(new Vector2(0f, 0f));
-                painter.LineTo(new Vector2(w, h));
-                painter.MoveTo(new Vector2(w, 0f));
-                painter.LineTo(new Vector2(0f, h));
+                // The hexagon, each side broken at the corners as the sight's is, then into three dashes.
+                for (int i = 0; i < 6; i++)
+                {
+                    Vector2 a = c + HudStrokes.Corner(HexSight.Radius, 60f * i), b = c + HudStrokes.Corner(HexSight.Radius, 60f * (i + 1));
+                    for (int d = 0; d < 3; d++)
+                    {
+                        float from = 0.2f + 0.6f * d / 3f, to = from + 0.6f / 3f * 0.55f;
+                        painter.MoveTo(Vector2.Lerp(a, b, from));
+                        painter.LineTo(Vector2.Lerp(a, b, to));
+                    }
+                }
+                painter.MoveTo(c + new Vector2(-6f, 0f)); // the bar where the dot would be
+                painter.LineTo(c + new Vector2(6f, 0f));
+                painter.Stroke();
+                Color wing = colour;
+                wing.a *= 0.6f;
+                painter.strokeColor = wing;
+                painter.BeginPath();
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    painter.MoveTo(c + new Vector2(s * 66f, 0f));
+                    painter.LineTo(c + new Vector2(s * 36f, 0f));
+                    painter.LineTo(c + new Vector2(s * 36f, 8f));
+                }
+                painter.MoveTo(c + new Vector2(0f, -32f));
+                painter.LineTo(c + new Vector2(0f, -42f));
                 painter.Stroke();
             }
         }

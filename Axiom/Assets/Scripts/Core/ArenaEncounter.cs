@@ -144,6 +144,12 @@ namespace GeometricFlight.Core
             foreach (ShootableTarget target in live)
             {
                 if (target == null) continue;
+                // One broken a moment ago is still bursting (a last kill clears its wave): its shards finish, then it goes.
+                if (target.IsDestroyed && target.gameObject.activeSelf)
+                {
+                    Destroy(target.gameObject, target.ShatterSeconds);
+                    continue;
+                }
                 target.gameObject.SetActive(false);
                 Destroy(target.gameObject);
             }

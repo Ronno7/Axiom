@@ -62,7 +62,11 @@ namespace GeometricFlight.Input
         private static void SoundWavePhase(ArenaWavePhase phase)
         {
             if (phase == ArenaWavePhase.Incoming) ControllerService.Instance.PlayNotes(CockpitSounds.WaveIncoming);
-            else if (phase == ArenaWavePhase.Cleared) ControllerService.Instance.PlayNotes(CockpitSounds.WaveCleared);
+            else if (phase == ArenaWavePhase.Cleared)
+            {
+                ControllerService.Instance.PlayNotes(CockpitSounds.WaveCleared);
+                GeometricFlight.UI.CockpitLights.Play(GeometricFlight.UI.CockpitLights.Flourish.Cleared);
+            }
         }
 
         private static void OnRingScored(int ring) => Rumble.Play(Rumble.Event.RingPass);

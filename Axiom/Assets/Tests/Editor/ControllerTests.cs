@@ -150,6 +150,17 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
+        public void TheArenaLightRevealsOnceAndBeatsOnAClear()
+        {
+            Assert.That(GeometricFlight.Core.ArenaLessons.Reveal(-1f), Is.Zero, "dark before release");
+            Assert.That(GeometricFlight.Core.ArenaLessons.Reveal(GeometricFlight.Core.ArenaLessons.RevealSeconds * 0.5f), Is.InRange(0.3f, 0.7f));
+            Assert.That(GeometricFlight.Core.ArenaLessons.Reveal(99f), Is.EqualTo(1f), "then it stays lit");
+            Assert.That(GeometricFlight.Core.ArenaLessons.Beat(0f), Is.EqualTo(1f), "a clear lands at full");
+            Assert.That(GeometricFlight.Core.ArenaLessons.Beat(GeometricFlight.Core.ArenaLessons.BeatSeconds), Is.Zero, "and fades");
+            Assert.That(GeometricFlight.Core.ArenaLessons.Beat(-1f), Is.Zero);
+        }
+
+        [Test]
         public void RumbleCommandIsFramedAndClamped()
         {
             Assert.That(ControllerProtocol.FormatRumble(120, 0), Is.EqualTo(ControllerProtocol.Frame("RM,120,0")));

@@ -29,6 +29,8 @@ namespace GeometricFlight.Combat
         public int RemainingHitPoints { get; private set; }
         /// <summary>The hits it takes from whole, for the HUD's hit bars.</summary>
         public int HitPoints => hitPoints;
+        /// <summary>How long its breakup runs once it breaks (none without a shatter effect).</summary>
+        public float ShatterSeconds => destructionEffect != null ? destructionEffect.Seconds : 0f;
 
         private static readonly List<ShootableTarget> active = new List<ShootableTarget>();
         /// <summary>Enabled targets that can still be hit (for aim assist and off-screen markers).</summary>
