@@ -57,13 +57,14 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
-        public void AnIdleRunReturnsToTheTitleButTheTitleWaits()
+        public void AnIdleRunReturnsToTheTitleButTheTitleAndThePauseWait()
         {
-            Assert.That(GeometricFlight.Core.IdleReturn.ShouldReturn(false, false, true, 46f), Is.True, "results left alone");
-            Assert.That(GeometricFlight.Core.IdleReturn.ShouldReturn(false, false, false, 60f), Is.False, "a minute in flight is fine");
-            Assert.That(GeometricFlight.Core.IdleReturn.ShouldReturn(false, false, false, 91f), Is.True, "but not a minute and a half");
-            Assert.That(GeometricFlight.Core.IdleReturn.ShouldReturn(true, false, true, 999f), Is.False, "the title is already home");
-            Assert.That(GeometricFlight.Core.IdleReturn.ShouldReturn(false, true, false, 999f), Is.False, "nor during the entry");
+            Assert.That(GeometricFlight.Core.IdleReturn.ShouldReturn(false, false, false, true, 46f), Is.True, "results left alone");
+            Assert.That(GeometricFlight.Core.IdleReturn.ShouldReturn(false, false, false, false, 60f), Is.False, "a minute in flight is fine");
+            Assert.That(GeometricFlight.Core.IdleReturn.ShouldReturn(false, false, false, false, 91f), Is.True, "but not a minute and a half");
+            Assert.That(GeometricFlight.Core.IdleReturn.ShouldReturn(true, false, false, true, 999f), Is.False, "the title is already home");
+            Assert.That(GeometricFlight.Core.IdleReturn.ShouldReturn(false, true, false, false, 999f), Is.False, "nor during the entry");
+            Assert.That(GeometricFlight.Core.IdleReturn.ShouldReturn(false, false, true, true, 999f), Is.False, "a paused run waits");
         }
 
         [Test]

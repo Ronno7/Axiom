@@ -103,7 +103,9 @@ namespace GeometricFlight.Tests
             Assert.That(TutorialCaptions.Resolve(line, TutorialCaptions.Controls.Keyboard),
                 Is.EqualTo("[SPACE] [Q] [E] HOLD [E] [T] [LEFT SHIFT] [R]"));
             Assert.That(TutorialCaptions.Resolve(line, TutorialCaptions.Controls.Cockpit),
-                Is.EqualTo("[FIRE] THROTTLE BACK THROTTLE FORWARD TO THE FINAL STOP [MASTER ARM] [LOCK] [EMP]"));
+                Is.EqualTo("[FIRE] TO THE FINAL STOP [MASTER ARM] [LOCK] [EMP]"));
+            Assert.That(TutorialCaptions.Resolve("SLOW DOWN {lower}", TutorialCaptions.Controls.Cockpit), Is.EqualTo("SLOW DOWN"),
+                "the fader is the throttle: say it once");
         }
 
         // Every card line in the opening that names a panel control, and what the cockpit's LCD says for it.

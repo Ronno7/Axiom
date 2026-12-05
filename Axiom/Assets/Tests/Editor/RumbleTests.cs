@@ -63,5 +63,20 @@ namespace GeometricFlight.Tests
             Assert.That(Rumble.PadMotors(hit, 0f), Is.EqualTo(new Vector2(hit.Low, hit.High)));
             Assert.That(Rumble.PadMotors(hit, hit.Milliseconds), Is.EqualTo(Vector2.zero));
         }
+
+        [Test]
+        public void TheCockpitMotorFeelsEveryPatternInTheSameOrder()
+        {
+            Assert.That(Rumble.CockpitLevel(0), Is.Zero, "off stays off");
+            Assert.That(Rumble.CockpitLevel(255), Is.EqualTo(255));
+            int previous = 0;
+            foreach (int level in new[] { 1, 80, 130, 200, 255 })
+            {
+                int felt = Rumble.CockpitLevel(level);
+                Assert.That(felt, Is.GreaterThanOrEqualTo(Rumble.MotorFloor), "every pulse turns the motor");
+                Assert.That(felt, Is.GreaterThanOrEqualTo(previous), "stronger stays stronger");
+                previous = felt;
+            }
+        }
     }
 }

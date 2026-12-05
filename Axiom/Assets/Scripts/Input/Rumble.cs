@@ -38,6 +38,17 @@ namespace GeometricFlight.Input
         /// <summary>The extra silence between a double pattern's pulses, on top of one pulse's length.</summary>
         public const int Gap = 20;
 
+        /// <summary>The cockpit's coin motor barely turns below about 60% and needs time to spin up, and it now sits on the
+        /// back wall: each level maps onto its working range and every pulse lasts long enough to be felt.</summary>
+        public const int MotorFloor = 150, MotorMinMs = 70;
+
+        /// <summary>A pattern's cockpit level on the motor's working range: 0 stays off, 1 starts at the floor, 255 is full.</summary>
+        public static int CockpitLevel(int level) =>
+            level <= 0 ? 0 : Mathf.RoundToInt(Mathf.Lerp(MotorFloor, 255f, Mathf.Clamp01(level / 255f)));
+
+        private static void PulseCockpit(Pattern pattern) =>
+            ControllerService.Current?.PulseRumble(CockpitLevel(pattern.Cockpit), Mathf.Max(pattern.Milliseconds, MotorMinMs));
+
         // The pad's values follow the common split of a heavy low motor and a light high one; no published standard
         // exists, so they and the cockpit's are starting points to tune on the hardware.
         public static readonly IReadOnlyDictionary<Event, Pattern> Patterns = new Dictionary<Event, Pattern>
@@ -67,7 +78,7 @@ namespace GeometricFlight.Input
             if (now < runningUntil && pattern.Cockpit < running.Cockpit) return;
             running = pattern;
             runningUntil = now + pattern.Length / 1000f;
-            ControllerService.Current?.PulseRumble(pattern.Cockpit, pattern.Milliseconds);
+            PulseCockpit(pattern);
             Gamepad pad = CombinedFlightInput.GamepadInUse ? Gamepad.current : null;
             if (pad != null || pattern.Double) RumbleClock.Start(pattern, pad);
         }
@@ -114,7 +125,7 @@ namespace GeometricFlight.Input
                 if (pattern.Double && !secondSent && elapsed >= pattern.Milliseconds * 2 + Gap)
                 {
                     secondSent = true;
-                    ControllerService.Current?.PulseRumble(pattern.Cockpit, pattern.Milliseconds);
+                    PulseCockpit(pattern);
                 }
                 Vector2 motors = Time.timeScale > 0f ? PadMotors(pattern, elapsed) : Vector2.zero;
                 pad?.SetMotorSpeeds(motors.x, motors.y);
