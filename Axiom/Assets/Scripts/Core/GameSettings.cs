@@ -121,8 +121,8 @@ namespace GeometricFlight.Core
             }
         }
 
-        /// <summary>Search the serial ports for a cockpit. Off by default, because opening a port can
-        /// reset whatever else is plugged in. A PC whose cockpit has connected before starts on.</summary>
+        /// <summary>Look for a cockpit, so one plugged in is found by itself. On by default: only Arduino boards are
+        /// probed, since opening a port resets whatever is on it.</summary>
         public static bool CockpitEnabled
         {
             get { Load(); return cockpitEnabled; }
@@ -162,7 +162,7 @@ namespace GeometricFlight.Core
             screenShake = PlayerPrefs.GetInt(ScreenShakeKey, 1) == 1;
             screenFlashes = PlayerPrefs.GetInt(ScreenFlashesKey, 1) == 1;
             reducedEntryAnimation = PlayerPrefs.GetInt(ReducedEntryKey, 0) == 1;
-            cockpitEnabled = PlayerPrefs.GetInt(CockpitKey, PlayerPrefs.HasKey(ControllerPortKey) ? 1 : 0) == 1;
+            cockpitEnabled = PlayerPrefs.GetInt(CockpitKey, 1) == 1;
             musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumeKey, 0.7f));
         }
     }

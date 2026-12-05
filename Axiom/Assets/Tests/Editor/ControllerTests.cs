@@ -10,6 +10,19 @@ namespace GeometricFlight.Tests
 {
     public sealed class ControllerTests
     {
+        // ---------- Finding the cockpit ----------
+
+        [Test]
+        public void OnlyArduinoBoardsAreProbed()
+        {
+            Assert.That(ControllerLink.IsArduino("VID_2341&PID_0043"), "a genuine Uno");
+            Assert.That(ControllerLink.IsArduino("vid_2a03&pid_0043"), "arduino.org's");
+            Assert.That(ControllerLink.IsArduino("VID_2341&PID_8036&MI_00"), "a Leonardo's serial interface");
+            Assert.That(ControllerLink.IsArduino("VID_1A86&PID_7523"), Is.False, "a CH340 bridge, as printers use");
+            Assert.That(ControllerLink.IsArduino("VID_0403&PID_6001"), Is.False, "an FTDI bridge");
+            Assert.That(ControllerLink.IsArduino(null), Is.False);
+        }
+
         // ---------- Protocol ----------
 
         [Test]

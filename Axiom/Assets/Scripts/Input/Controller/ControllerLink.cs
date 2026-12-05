@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Ports;
 using System.Threading;
+using Microsoft.Win32;
 
 namespace GeometricFlight.Input
 {
@@ -184,10 +185,49 @@ namespace GeometricFlight.Input
         /// <summary>Serial ports to try, with the last known controller port first.</summary>
         public static IEnumerable<ILineTransport> SerialCandidates(string preferredPort)
         {
-            var names = new List<string>(SerialPort.GetPortNames());
+            // Only Arduino boards (and the port a cockpit last answered on): opening a port resets what's on it, so a
+            // printer or another device is never touched.
+            HashSet<string> boards = ArduinoPorts();
+            var names = new List<string>();
+            foreach (string name in SerialPort.GetPortNames())
+                if (boards.Contains(name) || string.Equals(name, preferredPort, StringComparison.OrdinalIgnoreCase))
+                    names.Add(name);
             names.Sort(StringComparer.OrdinalIgnoreCase);
             if (!string.IsNullOrEmpty(preferredPort) && names.Remove(preferredPort)) names.Insert(0, preferredPort);
             foreach (string name in names) yield return new SerialLineTransport(name);
+        }
+
+        /// <summary>Whether a USB device (its key under Windows' USB device list, as <c>VID_2341&amp;PID_0043</c>) is an
+        /// Arduino board: Arduino's own vendor IDs, 2341 and 2A03.</summary>
+        public static bool IsArduino(string usbDevice) =>
+            usbDevice != null && (usbDevice.StartsWith("VID_2341", StringComparison.OrdinalIgnoreCase)
+                || usbDevice.StartsWith("VID_2A03", StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>The serial ports of the Arduino boards Windows has seen, from its USB device list; empty elsewhere.</summary>
+        public static HashSet<string> ArduinoPorts()
+        {
+            var ports = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (Environment.OSVersion.Platform != PlatformID.Win32NT) return ports;
+            try
+            {
+                using (RegistryKey usb = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\USB"))
+                {
+                    if (usb == null) return ports;
+                    foreach (string device in usb.GetSubKeyNames())
+                    {
+                        if (!IsArduino(device)) continue;
+                        using (RegistryKey board = usb.OpenSubKey(device))
+                        {
+                            if (board == null) continue;
+                            foreach (string instance in board.GetSubKeyNames())
+                                using (RegistryKey parameters = board.OpenSubKey(instance + @"\Device Parameters"))
+                                    if (parameters?.GetValue("PortName") is string port) ports.Add(port);
+                        }
+                    }
+                }
+            }
+            catch (Exception) { } // no list to read: no board is probed
+            return ports;
         }
 
         public void Start()
