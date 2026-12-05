@@ -14,11 +14,23 @@ namespace GeometricFlight.UI
         /// notch's edge doesn't chatter.</summary>
         public const float Rearm = 0.03f;
 
+        /// <summary>The steady rumble's levels, 0 to 1: a burst, a full surge, the gun firing.</summary>
+        public const float BurstBody = 0.5f, SurgeBody = 0.45f, GunBody = 0.2f;
+
         private readonly ShipFlight flight;
+        private readonly MasterArmInput arm;
         private bool cruiseArmed;
         private bool wasBursting;
 
-        public CockpitFeel(ShipFlight flight) => this.flight = flight;
+        public CockpitFeel(ShipFlight flight)
+        {
+            this.flight = flight;
+            arm = flight.GetComponent<MasterArmInput>();
+        }
+
+        /// <summary>The steady body under the patterns: the strongest of a burst, a surge and the gun.</summary>
+        public static float Body(bool bursting, float surge, bool firing) =>
+            Mathf.Max(bursting ? BurstBody : 0f, SurgeBody * Mathf.Clamp01(surge), firing ? GunBody : 0f);
 
         /// <param name="flying">The run is playing and the player has the ship.</param>
         public void Tick(bool flying)
@@ -29,8 +41,14 @@ namespace GeometricFlight.UI
                 if (CruiseClick(ref cruiseArmed, flight.CurrentInput.Throttle, flight.Tuning.cruiseSnap))
                     Rumble.Play(Rumble.Event.CruiseNotch);
                 if (bursting && !wasBursting) Rumble.Play(Rumble.Event.BoostStart);
+                bool firing = flight.CurrentInput.FireHeld && arm != null && arm.Armed && arm.WeaponsAvailable;
+                Rumble.Hold(Body(bursting, flight.SurgeLevel, firing));
             }
-            else cruiseArmed = false;
+            else
+            {
+                cruiseArmed = false;
+                Rumble.Hold(0f);
+            }
             wasBursting = bursting;
         }
 

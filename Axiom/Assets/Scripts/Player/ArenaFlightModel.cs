@@ -68,9 +68,13 @@ namespace GeometricFlight.Player
 
         [Header("Boost")]
         public BoostTuning boost = new BoostTuning();
-        [Tooltip("Seconds a full ribbon-skim surge takes to fade once the ship leaves the ribbon. While skimming, speed "
-               + "surges toward the boost speed, as hard as the skim is close.")]
+        [Tooltip("Seconds a full ribbon-skim surge takes to fade once the ship leaves the ribbon and its hold is over. "
+               + "While skimming, speed surges past the boost speed, as hard as the skim is close.")]
         [Min(0.05f)] public float surgeFade = 1.2f;
+        [Tooltip("How far past the boost speed a full surge carries the ship, as a share of the boost speed.")]
+        [Range(0f, 1f)] public float surgeOverdrive = 0.3f;
+        [Tooltip("Seconds a surge holds its level after the skim ends, before it fades.")]
+        [Min(0f)] public float surgeHold = 0.6f;
 
         [Header("Response curves")]
         [Tooltip("1 = linear. Higher gives finer control near the centre.")]
@@ -105,9 +109,11 @@ namespace GeometricFlight.Player
         public bool Stalled;
         /// <summary>The throttle-end burst (charge, time left, armed).</summary>
         public BoostState Boost;
-        /// <summary>A ribbon skim's surge, 0–1: speed pulls toward the boost speed by this much, and it fades once the
-        /// skim ends.</summary>
+        /// <summary>A ribbon skim's surge, 0–1: speed pulls toward the surge speed (past the boost speed) by this much;
+        /// it holds a moment once the skim ends, then fades.</summary>
         public float Surge;
+        /// <summary>Seconds the surge still holds its level before it starts to fade.</summary>
+        public float SurgeHold;
         /// <summary>How fast the ship is turning about its own axes, degrees per second, as Quaternion.Euler takes
         /// them: x pitch (positive = nose down), y yaw, z roll. Turn inertia carries it on after the stick.</summary>
         public Vector3 Spin;
@@ -166,11 +172,12 @@ namespace GeometricFlight.Player
             float target = boosting ? t.boost.speed
                 : FlightMovement.TargetSpeed(throttle, t.cruiseSpeed, t.throttleMultipliers);
             float acceleration = boosting ? t.boost.acceleration : t.acceleration;
-            if (!boosting && surge > 0f)
+            surge = Mathf.Clamp01(surge);
+            if (surge > 0f)
             {
-                surge = Mathf.Clamp01(surge);
-                target = Mathf.Max(target, Mathf.Lerp(target, t.boost.speed, surge));
-                acceleration = Mathf.Lerp(acceleration, t.boost.acceleration, surge);
+                // A skim pulls past the boost speed, a burst included, as hard as it is close.
+                target = Mathf.Max(target, Mathf.Lerp(target, SurgeSpeed(t), surge));
+                acceleration = Mathf.Max(acceleration, Mathf.Lerp(acceleration, t.boost.acceleration * (1f + t.surgeOverdrive), surge));
             }
             if (t.gravity <= 0f) return FlightMovement.Accelerate(ref speed, target, acceleration, deltaTime);
             if (deltaTime <= 0f) return speed;
@@ -178,9 +185,21 @@ namespace GeometricFlight.Player
             float response = speed > target ? t.dragResponse : t.thrustResponse;
             float thrust = Mathf.Clamp((target - speed) * response, -acceleration, acceleration);
             float top = Mathf.Max(t.cruiseSpeed * Mathf.Max(1f, t.throttleMultipliers.y) * t.diveSpeedLimit,
-                boosting || surge > 0f ? t.boost.speed : 0f);
+                boosting ? t.boost.speed : 0f, surge > 0f ? Mathf.Lerp(t.boost.speed, SurgeSpeed(t), surge) : 0f);
             speed = Mathf.Clamp(speed + (thrust - t.gravity * climb) * deltaTime, t.minSpeed, top);
             return (previous + speed) * 0.5f;
+        }
+
+        /// <summary>A full surge's speed: past the boost speed by the overdrive.</summary>
+        public static float SurgeSpeed(ArenaFlightTuning t) => t.boost.speed * (1f + t.surgeOverdrive);
+
+        /// <summary>A skim this frame, 0–1 by how close: the surge rises to it and its hold starts over.</summary>
+        public static void Skim(ref ArenaFlightState s, float share, ArenaFlightTuning t)
+        {
+            share = Mathf.Clamp01(share);
+            if (share <= 0f) return;
+            s.Surge = Mathf.Max(s.Surge, share);
+            s.SurgeHold = t.surgeHold;
         }
 
         /// <summary>Stall with hysteresis: starts below Stall Speed, ends above Stall Speed × Stall Recovery.
@@ -253,7 +272,8 @@ namespace GeometricFlight.Player
             throttle = ThrottleBoost.Lever(throttle, t.boost);
             float averageSpeed = Energy(ref s.Speed, throttle, (s.Attitude * Vector3.forward).y, t, deltaTime,
                 boosting, s.Surge);
-            s.Surge = Mathf.MoveTowards(s.Surge, 0f, deltaTime / Mathf.Max(0.05f, t.surgeFade));
+            if (s.SurgeHold > 0f) s.SurgeHold = Mathf.Max(0f, s.SurgeHold - deltaTime);
+            else s.Surge = Mathf.MoveTowards(s.Surge, 0f, deltaTime / Mathf.Max(0.05f, t.surgeFade));
             float x = Shape(stick.x, t.stickExpo);
             float y = Shape(stick.y, t.stickExpo);
             float rudder = Shape(twist, t.twistExpo);

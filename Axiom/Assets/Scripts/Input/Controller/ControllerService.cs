@@ -212,6 +212,13 @@ namespace GeometricFlight.Input
             if (FliesRun) link?.Send(ControllerProtocol.FormatRumble(level, milliseconds));
         }
 
+        /// <summary>The motor's steady level, 0 to stop (a pattern's pulse rides on top of it). The firmware drops it
+        /// 1.5 s after the last one, so <see cref="Rumble.Hold"/> resends it.</summary>
+        public void HoldRumble(int level)
+        {
+            if (FliesRun) link?.Send(ControllerProtocol.FormatRumble(level, 0));
+        }
+
         private void StartLink(SimulatedLineTransport simulator)
         {
             link?.Dispose();

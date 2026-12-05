@@ -73,6 +73,36 @@ namespace GeometricFlight.Input
 
         private static Pattern running;
         private static float runningUntil = float.NegativeInfinity;
+        private static int heldLevel;
+        private static float heldSentAt = float.NegativeInfinity;
+        private static Vector2 heldPad;
+        private static float heldPadAt = float.NegativeInfinity;
+
+        /// <summary>The cockpit motor's steady level is resent this often; the firmware drops it 1.5 s after the last.</summary>
+        public const float HoldKeepAlive = 1f;
+
+        /// <summary>The steady layer under the patterns, 0 to 1: the body of a burst, a surge or the gun. Set it every
+        /// frame it should run, 0 to stop. The cockpit's motor holds the level; a pad in use feels it on the heavy motor
+        /// whenever no pattern is playing.</summary>
+        public static void Hold(float amount)
+        {
+            amount = Mathf.Clamp01(amount);
+            int level = CockpitLevel(Mathf.RoundToInt(amount * 255f));
+            float now = Time.unscaledTime;
+            if (level != heldLevel || (level > 0 && now - heldSentAt >= HoldKeepAlive))
+            {
+                ControllerService.Current?.HoldRumble(level);
+                heldLevel = level;
+                heldSentAt = now;
+            }
+            Gamepad pad = CombinedFlightInput.GamepadInUse ? Gamepad.current : null;
+            var motors = new Vector2(amount * 0.35f, amount * 0.1f);
+            // After a pattern the pad's motors were stopped: set the layer again even if it hasn't changed.
+            if (pad == null || now < runningUntil || (motors == heldPad && heldPadAt >= runningUntil)) return;
+            pad.SetMotorSpeeds(motors.x, motors.y);
+            heldPad = motors;
+            heldPadAt = now;
+        }
 
         /// <summary>Plays <paramref name="e"/> on the cockpit, if one is connected, and the pad, if it's in use. It
         /// replaces a pattern still running unless that one is stronger: the kills an EMP causes can't cut its rumble.</summary>

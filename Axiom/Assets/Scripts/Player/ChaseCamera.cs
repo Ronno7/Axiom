@@ -26,6 +26,8 @@ namespace GeometricFlight.Player
         [SerializeField, Range(30f, 100f)] private float baseFieldOfView = 62f;
         [Tooltip("Extra field of view at full throttle.")]
         [SerializeField, Range(0f, 30f)] private float speedFieldOfView = 10f;
+        [Tooltip("Extra degrees of view at a full ribbon surge, on top of the speed's.")]
+        [SerializeField, Range(0f, 20f)] private float surgeFieldOfView = 9f;
 
         [Header("Arena framing")]
         [Tooltip("Distance behind the ship once it leaves the rail, metres.")]
@@ -189,7 +191,7 @@ namespace GeometricFlight.Player
         private float FieldOfViewAt(float speed)
         {
             float boost = Mathf.InverseLerp(target.CruiseSpeed, target.MaxSpeed, speed);
-            return baseFieldOfView + speedFieldOfView * boost;
+            return baseFieldOfView + speedFieldOfView * boost + surgeFieldOfView * target.SurgeLevel;
         }
 
         private void LateUpdate()

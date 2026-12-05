@@ -12,20 +12,52 @@ namespace GeometricFlight.Tests
         private static BoostTuning Tuning() => new BoostTuning { enabled = true };
 
         [Test]
-        public void ACloseSkimSurgesToBoostSpeedAndTheSurgeFadesAfter()
+        public void ACloseSkimSurgesPastBoostSpeedHoldsAMomentThenFades()
         {
             var t = new ArenaFlightTuning();
             var limits = new ArenaLimits(Vector3.zero, 1e9f, -1e9f, 1e9f);
             var s = new ArenaFlightState { Speed = t.cruiseSpeed, Position = new Vector3(0f, 100f, 0f) };
             for (int i = 0; i < 120; i++) // 2 s of the closest skim, the throttle on cruise
             {
-                s.Surge = Mathf.Max(s.Surge, 1f);
+                ArenaFlightModel.Skim(ref s, 1f, t);
                 ArenaFlightModel.Fly(ref s, Vector2.zero, 0f, 0f, t, limits, Dt);
             }
-            Assert.That(s.Speed, Is.EqualTo(t.boost.speed).Within(0.5f), "a close skim flies at boost speed");
-            for (int i = 0; i < 120; i++) ArenaFlightModel.Fly(ref s, Vector2.zero, 0f, 0f, t, limits, Dt);
-            Assert.That(s.Surge, Is.Zero, "two seconds after the skim the surge has faded");
+            Assert.That(s.Speed, Is.EqualTo(ArenaFlightModel.SurgeSpeed(t)).Within(0.5f), "a close skim flies past boost speed");
+            Assert.That(ArenaFlightModel.SurgeSpeed(t), Is.EqualTo(t.boost.speed * 1.3f).Within(0.01f));
+            for (int i = 0; i < 30; i++) ArenaFlightModel.Fly(ref s, Vector2.zero, 0f, 0f, t, limits, Dt);
+            Assert.That(s.Surge, Is.EqualTo(1f), "half a second after the skim the surge still holds");
+            for (int i = 0; i < 150; i++) ArenaFlightModel.Fly(ref s, Vector2.zero, 0f, 0f, t, limits, Dt);
+            Assert.That(s.Surge, Is.Zero, "the surge has faded");
             Assert.That(s.Speed, Is.LessThan(t.boost.speed - 10f), "and the speed falls back toward the throttle's");
+        }
+
+        [Test]
+        public void ASurgeStreaksUpTheLightBarAndAReturnedCellSweepsTheShieldBackOn()
+        {
+            var lights = new string(GeometricFlight.Input.ControllerProtocol.LightOff,
+                GeometricFlight.Input.ControllerProtocol.PanelLights).ToCharArray();
+            Assert.That(CockpitLights.Overlay(lights, CockpitLights.Flourish.Surge, 0.2f));
+            Assert.That(new string(lights, 0, CockpitLights.BarLights),
+                Does.Contain(GeometricFlight.Input.ControllerProtocol.LightLight.ToString()), "the streak's head");
+            Assert.That(CockpitLights.Overlay(lights, CockpitLights.Flourish.Surge, 0.4f), Is.False, "one streak, then again");
+
+            lights = CockpitLights.Frame(0.5f, null, false, false, false, false, false, 2, 3).ToCharArray();
+            Assert.That(CockpitLights.RefillSweep(lights, 2, 0.1f));
+            Assert.That(lights[CockpitLights.Shield], Is.EqualTo(GeometricFlight.Input.ControllerProtocol.LightLight));
+            Assert.That(lights[CockpitLights.Shield + 1], Is.EqualTo(GeometricFlight.Input.ControllerProtocol.LightOff),
+                "the sweep hasn't reached the second cell yet");
+            Assert.That(CockpitLights.RefillSweep(lights, 2, CockpitLights.RefillSeconds), Is.False, "then the reading");
+        }
+
+        [Test]
+        public void TheSteadyRumbleIsTheStrongestOfBurstSurgeAndGun()
+        {
+            Assert.That(CockpitFeel.Body(false, 0f, false), Is.Zero, "nothing running, no body");
+            Assert.That(CockpitFeel.Body(false, 0f, true), Is.EqualTo(CockpitFeel.GunBody));
+            Assert.That(CockpitFeel.Body(false, 1f, true), Is.EqualTo(CockpitFeel.SurgeBody));
+            Assert.That(CockpitFeel.Body(true, 0.5f, true), Is.EqualTo(CockpitFeel.BurstBody));
+            Assert.That(CockpitFeel.Body(false, 0.5f, false), Is.EqualTo(CockpitFeel.SurgeBody * 0.5f).Within(1e-5f),
+                "a surge's body follows its level");
         }
 
         [Test]

@@ -23,6 +23,11 @@ namespace GeometricFlight.Presentation
         public static AudioClip TargetKill => targetKill != null ? targetKill : targetKill = MakeTargetKill();
 
         /// <summary>The EMP drawing in its charge: a whine rising over 0.45 s into the blast.</summary>
+        private static AudioClip surgeRise, surgeWind;
+        /// <summary>A ribbon surge taking hold: a gritty rush rising.</summary>
+        public static AudioClip SurgeRise => surgeRise != null ? surgeRise : surgeRise = MakeChirp("Surge rise (placeholder)", 0.55f, 260f, 1250f, 0.9f);
+        /// <summary>The wind of a surge, a seamless loop the surge's level turns up.</summary>
+        public static AudioClip SurgeWind => surgeWind != null ? surgeWind : surgeWind = MakeWind(2f);
         public static AudioClip EmpCharge => empCharge != null ? empCharge : empCharge = MakeChirp("EMP charge (placeholder)", 0.45f, 220f, 1760f, 0f);
 
         /// <summary>A tone gliding from <paramref name="from"/> to <paramref name="to"/> Hz with <paramref name="noise"/> of
@@ -43,6 +48,29 @@ namespace GeometricFlight.Presentation
                 samples[i] = 0.4f * (body + grit) * envelope;
             }
             return Clip(name, samples);
+        }
+
+        /// <summary>Rushing air: noise through two low-pass stages, its end blended into its start so it loops.</summary>
+        private static AudioClip MakeWind(float seconds)
+        {
+            int n = (int)(Rate * seconds), blend = Rate / 10;
+            var raw = new float[n + blend];
+            var random = new System.Random(7);
+            float low = 0f, lower = 0f;
+            for (int i = 0; i < raw.Length; i++)
+            {
+                float white = (float)random.NextDouble() * 2f - 1f;
+                low += 0.09f * (white - low);
+                lower += 0.02f * (white - lower);
+                raw[i] = 1.6f * low + 2.2f * lower;
+            }
+            var samples = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float into = i < blend ? i / (float)blend : 1f; // the tail past the end fades in under the start
+                samples[i] = 0.5f * (i < blend ? raw[i] * into + raw[n + i] * (1f - into) : raw[i]);
+            }
+            return Clip("Surge wind (placeholder)", samples);
         }
 
         private static AudioClip MakeTargetKill()

@@ -21,12 +21,15 @@ namespace GeometricFlight.UI
         private const float BlinkPeriod = 0.5f, MissileFlash = 0.2f;
 
         /// <summary>The big moments the throttle bar marks with a flourish over its reading.</summary>
-        public enum Flourish { None, Kill, Hit, Emp, Cleared }
+        public enum Flourish { None, Kill, Hit, Emp, Cleared, Surge }
 
         private static Flourish playing;
         private static float playedAt = float.NegativeInfinity;
 
         /// <summary>Starts <paramref name="flourish"/> on the throttle bar now (a newer one replaces one still running).</summary>
+        /// <summary>The flourish running now, if any.</summary>
+        public static bool Running => Time.unscaledTime - playedAt < Length(playing);
+
         public static void Play(Flourish flourish)
         {
             playing = flourish;
@@ -35,7 +38,7 @@ namespace GeometricFlight.UI
 
         /// <summary>How long each flourish runs, in seconds.</summary>
         public static float Length(Flourish flourish) => flourish == Flourish.Kill ? 0.3f : flourish == Flourish.Hit ? 0.2f
-            : flourish == Flourish.Emp ? 0.7f : flourish == Flourish.Cleared ? 0.9f : 0f;
+            : flourish == Flourish.Emp ? 0.7f : flourish == Flourish.Cleared ? 0.9f : flourish == Flourish.Surge ? 0.4f : 0f;
 
         /// <summary>Paints <paramref name="flourish"/>, <paramref name="t"/> seconds in, over the bar's eight lights;
         /// false once it has run its length.</summary>
@@ -57,6 +60,11 @@ namespace GeometricFlight.UI
                     case Flourish.Emp: // Cyan fills from the middle, then drains from the ends
                         if (share < 0.5f ? fromMiddle < share * 2f : fromMiddle < (1f - share) * 2f) lights[i] = ControllerProtocol.LightCyan;
                         break;
+                    case Flourish.Surge: // a fast Light streak up the bar, a Cyan tail, repeated while the surge runs
+                        float streak = share * (BarLights + 2) - 1f;
+                        if (Mathf.Abs(i - streak) < 0.5f) lights[i] = ControllerProtocol.LightLight;
+                        else if (i < streak && streak - i < 2.5f) lights[i] = ControllerProtocol.LightCyan;
+                        break;
                     case Flourish.Cleared: // a Cyan chase up the bar and back, a Light head leading
                         float head = Mathf.PingPong(share * 2f, 1f) * (BarLights - 1);
                         if (Mathf.Abs(i - head) < 0.5f) lights[i] = ControllerProtocol.LightLight;
@@ -67,10 +75,26 @@ namespace GeometricFlight.UI
             return true;
         }
 
+        /// <summary>Seconds a returned shield cell's sweep takes along the shield lights.</summary>
+        public const float RefillSeconds = 0.6f;
+
+        /// <summary>A returned cell: a Light sweep runs along the shield's lit cells, <paramref name="t"/> seconds in,
+        /// so the lights fill back on rather than just reappearing. False once it's over.</summary>
+        public static bool RefillSweep(char[] lights, int shield, float t)
+        {
+            if (t < 0f || t >= RefillSeconds) return false;
+            float head = t / RefillSeconds * ShieldLights;
+            for (int i = 0; i < Mathf.Min(shield, ShieldLights); i++)
+                lights[Shield + i] = i <= head ? ControllerProtocol.LightLight : ControllerProtocol.LightOff;
+            return true;
+        }
+
         private readonly LevelFlow flow;
         private readonly ShipFlight flight;
         private readonly MasterArmInput master;
         private readonly LockOnWeapon locks;
+        private int lastShield = -1;
+        private float refilledAt = float.NegativeInfinity;
 
         public CockpitLights(LevelFlow flow, ShipFlight flight)
         {
@@ -94,6 +118,9 @@ namespace GeometricFlight.UI
                 MissileLit(ProgramMissiles.Threat(flight.transform), now), proximity.Active && proximity.Pulse, emp,
                 flow.ShieldRemaining, flow.ShieldMax);
             char[] lights = frame.ToCharArray();
+            if (lastShield >= 0 && flow.ShieldRemaining > lastShield) refilledAt = now;
+            lastShield = flow.ShieldRemaining;
+            RefillSweep(lights, flow.ShieldRemaining, now - refilledAt);
             if (!Overlay(lights, playing, now - playedAt)) playing = Flourish.None;
             cockpit.SetLights(new string(lights));
         }
