@@ -14,9 +14,7 @@ The jet materializes at entry and again after each crash.
 
 ## Original studio study
 
-- [Ship study](../reviews/v13/presentation/ship-sheet.jpg), with 4K [front](../reviews/v13/presentation/ship-front.png),
-  [rear](../reviews/v13/presentation/ship-rear.png) and [underside](../reviews/v13/presentation/ship-underside.png)
-- [Sequence stages](../reviews/v13/presentation/sequence-sheet.jpg), [full speed](../reviews/v13/presentation/sequence-normal.mp4)
-  and [quarter speed](../reviews/v13/presentation/sequence-slow.mp4)
+- [Ship study](../reviews/v13/presentation/ship-sheet.jpg)
+- [Sequence stages](../reviews/v13/presentation/sequence-sheet.jpg)
 
-Blender sources stay local.
+Blender sources, the study's 4K stills and its films stay local.

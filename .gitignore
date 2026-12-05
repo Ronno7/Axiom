@@ -110,17 +110,16 @@ __pycache__/
 # Historical art is kept locally
 /Axiom/ArtSource/Archive/
 
-# Ship: only the current import package and the showcase are public. Blender sources stay local.
+# Ship: only the current import package and the original study's two sheets are public. Blender sources,
+# the study's 4K stills and films stay local.
 /AxiomPlayerShip.blend
 /Axiom/ArtSource/Ships/PlayerLightJet/archive/
 /Axiom/ArtSource/Ships/PlayerLightJet/references/
 /Axiom/ArtSource/Ships/PlayerLightJet/reviews/v13/*
 !/Axiom/ArtSource/Ships/PlayerLightJet/reviews/v13/presentation/
 /Axiom/ArtSource/Ships/PlayerLightJet/reviews/v13/presentation/*
-!/Axiom/ArtSource/Ships/PlayerLightJet/reviews/v13/presentation/ship-*.png
 !/Axiom/ArtSource/Ships/PlayerLightJet/reviews/v13/presentation/ship-sheet.jpg
 !/Axiom/ArtSource/Ships/PlayerLightJet/reviews/v13/presentation/sequence-sheet.jpg
-!/Axiom/ArtSource/Ships/PlayerLightJet/reviews/v13/presentation/sequence-*.mp4
 /Axiom/ArtSource/Ships/PlayerLightJet/reviews/v16/*
 !/Axiom/ArtSource/Ships/PlayerLightJet/reviews/v16/export/
 /Axiom/ArtSource/Ships/PlayerLightJet/reviews/v16/export/*.blend
