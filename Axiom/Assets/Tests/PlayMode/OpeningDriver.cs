@@ -231,6 +231,7 @@ namespace GeometricFlight.Tests
         public bool HudShows(string name) => IsShown(HudRoot.Q(name));
         public bool MenuShows(string name) => IsShown(MenuRoot.Q(name));
         public string HudText(string name) => HudRoot.Q<Label>(name).text;
+        public T HudFind<T>() where T : VisualElement => HudRoot.Q<T>();
         public Toggle HudToggle(string name) => HudRoot.Q<Toggle>(name);
         public Toggle MenuToggle(string name) => MenuRoot.Q<Toggle>(name);
         public void ClickHud(string name) => Click(HudRoot.Q(name));

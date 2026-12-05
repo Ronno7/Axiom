@@ -50,6 +50,8 @@
 
         <ui:VisualElement name="results-panel" class="panel">
             <ui:Label name="results-title" text="LEVEL COMPLETE" class="panel-title" />
+            <ui:VisualElement class="results-body">
+            <ui:VisualElement class="results-stats">
             <ui:VisualElement class="stat-row">
                 <ui:Label text="TIME" class="stat-name" />
                 <ui:Label name="result-time" class="stat-value" />
@@ -69,6 +71,15 @@
             <ui:VisualElement name="best-row" class="stat-row">
                 <ui:Label text="BEST" class="stat-name" />
                 <ui:Label name="result-best" class="stat-value" />
+            </ui:VisualElement>
+            </ui:VisualElement>
+            <!-- The arena mode's board: the top ten on this machine; a new place takes the pilot's initials. -->
+            <ui:VisualElement name="results-board" class="results-board">
+                <ui:Label text="TOP PILOTS" class="section-title" />
+                <ui:Label name="board-prompt" text="NEW RECORD · ENTER YOUR INITIALS" class="board-prompt" />
+                <ui:VisualElement name="board-list" class="board-list" />
+                <ui:Label name="board-hint" text="UP / DOWN: LETTER  ·  FIRE OR ENTER: NEXT" class="board-hint" />
+            </ui:VisualElement>
             </ui:VisualElement>
             <ui:Label name="results-thanks" text="THANKS FOR FLYING" class="results-thanks" />
             <ui:VisualElement class="results-buttons">

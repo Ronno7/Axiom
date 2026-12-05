@@ -22,6 +22,11 @@
             <GeometricFlight.UI.SlantButton name="quit-button" style="margin-left: 0px;" text="QUIT" class="menu-button">
                 <ui:VisualElement class="focus-marker" picking-mode="Ignore" />
             </GeometricFlight.UI.SlantButton>
+            <!-- Inside the title, so it leaves with it. Shown once the arena mode has a run on its board. -->
+            <ui:VisualElement name="title-board" class="title-board" picking-mode="Ignore">
+                <ui:Label text="ARENA · TOP PILOTS" class="section-title" picking-mode="Ignore" />
+                <ui:VisualElement name="title-board-list" class="board-list" picking-mode="Ignore" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:Instance template="Options" />
         <ui:Instance template="Help" />

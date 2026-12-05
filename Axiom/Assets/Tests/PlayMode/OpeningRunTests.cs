@@ -689,6 +689,8 @@ namespace GeometricFlight.Tests
         public IEnumerator TheArenaModeRunsRoundsUntilTheShipIsLost()
         {
             int savedBest = PlayerPrefs.GetInt(RunMode.BestArenaKey, 0);
+            string savedBoard = PlayerPrefs.HasKey(ArenaBoard.Key) ? PlayerPrefs.GetString(ArenaBoard.Key) : null;
+            PlayerPrefs.DeleteKey(ArenaBoard.Key);
             try
             {
                 GameSettings.ReducedEntryAnimation = true;
@@ -715,10 +717,22 @@ namespace GeometricFlight.Tests
                 yield return game.Until("the results", () => game.HudShows("results-panel"), 8f);
                 Assert.That(game.HudText("results-title"), Is.EqualTo("ROUND 2"));
                 Assert.That(game.HudText("result-targets"), Does.Not.Contain("/"), "just the kills: the skipped rail isn't counted");
+                Assert.That(game.HudShows("results-board"), "the arena's board beside the results");
+                var initials = game.HudFind<InitialsField>();
+                Assert.That(initials, Is.Not.Null, "a run that makes the board takes the pilot's initials");
+                Assert.That(ArenaBoard.Load()[initials.Place - 1].Round, Is.EqualTo(2), "saved the moment the run ended");
                 yield return game.Capture("arena-results");
+                initials.Turn(1);
+                initials.Next();
+                initials.Next();
+                initials.Next();
+                Assert.That(ArenaBoard.Load()[initials.Place - 1].Initials, Is.EqualTo("BAA"));
+                Assert.That(game.HudShows("board-prompt"), Is.False, "named: the buttons come back");
             }
             finally
             {
+                if (savedBoard == null) PlayerPrefs.DeleteKey(ArenaBoard.Key);
+                else PlayerPrefs.SetString(ArenaBoard.Key, savedBoard);
                 PlayerPrefs.SetInt(RunMode.BestArenaKey, savedBest);
                 RunMode.Arena = false;
             }

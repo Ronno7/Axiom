@@ -10,6 +10,8 @@ namespace GeometricFlight.UI
     {
         private readonly LevelFlow flow;
         private readonly VisualElement root, screen, hud, pausePanel, resultsPanel, helpPanel, bestRow;
+        private readonly VisualElement resultsBoard, boardList, boardPrompt, boardHint, resultsButtons;
+        private InitialsField initials;
         /// <summary>The best completed time on this machine, for the end card.</summary>
         public const string BestKey = "axiom.bestTime";
         private readonly Button resumeButton, nextButton, resultsMenuButton, helpBack;
@@ -33,6 +35,11 @@ namespace GeometricFlight.UI
             resultsPanel = root.Q("results-panel");
             helpPanel = root.Q("help-panel");
             bestRow = root.Q("best-row");
+            resultsBoard = root.Q("results-board");
+            boardList = root.Q("board-list");
+            boardPrompt = root.Q("board-prompt");
+            boardHint = root.Q("board-hint");
+            resultsButtons = root.Q(className: "results-buttons");
             resultsTitle = root.Q<Label>("results-title");
             options = new OptionsPanel(root.Q("options-panel"), ShowPause);
             resumeButton = root.Q<Button>("resume-button");
@@ -53,6 +60,9 @@ namespace GeometricFlight.UI
             root.RegisterCallback<NavigationCancelEvent>(OnCancel);
             ShowOverlay(null, null);
         }
+
+        /// <summary>The initials being entered on the results' board, or null (the cockpit's LCD mirrors them).</summary>
+        public InitialsField Entering => initials != null && !initials.Done ? initials : null;
 
         public void Detach()
         {
@@ -114,8 +124,35 @@ namespace GeometricFlight.UI
             bool canContinue = completed && flow.HasNextLevel;
             nextButton.style.display = canContinue ? DisplayStyle.Flex : DisplayStyle.None;
             hud.style.display = DisplayStyle.None;
+            resultsPanel.EnableInClassList("panel--wide", RunMode.Arena);
+            resultsBoard.style.display = RunMode.Arena ? DisplayStyle.Flex : DisplayStyle.None;
+            VisualElement naming = RunMode.Arena ? ShowBoard(results) : null;
             // The last completed level (or a finished tutorial) offers the menu first, not a replay.
-            ShowOverlay(resultsPanel, canContinue ? nextButton : resultsMenuButton);
+            ShowOverlay(resultsPanel, naming ?? (canContinue ? nextButton : resultsMenuButton));
+        }
+
+        /// <summary>The arena's board beside the results. A run that makes it is saved now, and its row takes the
+        /// pilot's initials before the buttons come back; returns the initials to focus, or null.</summary>
+        private VisualElement ShowBoard(in RunResults results)
+        {
+            int place = ArenaBoard.Add(new ArenaBoard.Entry(ArenaBoard.Unnamed, RunMode.ArenaRound,
+                results.TargetsDestroyed, results.Time));
+            initials = place >= 0 ? new InitialsField(place + 1) : null;
+            boardPrompt.style.display = initials != null ? DisplayStyle.Flex : DisplayStyle.None;
+            boardHint.style.display = boardPrompt.style.display;
+            resultsButtons.style.display = initials != null ? DisplayStyle.None : DisplayStyle.Flex;
+            BoardView.Fill(boardList, ArenaBoard.Load(), place, initials);
+            if (initials == null) return null;
+            initials.Confirmed += name =>
+            {
+                ArenaBoard.Name(place, name);
+                BoardView.Fill(boardList, ArenaBoard.Load(), place);
+                boardPrompt.style.display = DisplayStyle.None;
+                boardHint.style.display = DisplayStyle.None;
+                resultsButtons.style.display = DisplayStyle.Flex;
+                resultsMenuButton.schedule.Execute(resultsMenuButton.Focus);
+            };
+            return initials;
         }
 
         /// <summary>The best completed time on this machine; a faster completed run is the new best.</summary>

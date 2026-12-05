@@ -269,6 +269,7 @@ namespace GeometricFlight.UI
             UpdateMissileWarning();
             if (CockpitEnabled)
             {
+                cockpit.Initials = menus.Entering;
                 cockpit.Show(throttle.Zone, throttle.Band, throttle.Guidance, proximity, UiScreens.FocusedLabel(screen),
                     guidance != null ? guidance.CardPrompt : null);
                 panelLights.Show(throttle.Zone, throttle.Band, proximity);

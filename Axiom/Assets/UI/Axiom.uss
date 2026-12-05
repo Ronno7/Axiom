@@ -878,6 +878,133 @@
     -unity-font-style: bold;
 }
 
+/* ---------- The arena board (results and title) ---------- */
+
+.results-body {
+    flex-direction: row;
+}
+
+.results-stats {
+    flex-grow: 1;
+}
+
+.results-board {
+    width: 560px;
+    margin-left: 56px;
+}
+
+.screen .board-prompt {
+    font-size: 20px;
+    letter-spacing: 4px;
+    color: var(--axiom-cyan);
+    margin: 8px 0 6px 0;
+    padding: 0;
+}
+
+.screen .board-hint {
+    font-size: 16px;
+    letter-spacing: 3px;
+    color: var(--axiom-muted);
+    margin-top: 12px;
+    padding: 0;
+}
+
+.board-row {
+    flex-direction: row;
+    align-items: center;
+    height: 40px;
+    border-bottom-width: 1px;
+    border-color: var(--axiom-edge);
+}
+
+.board-row--header {
+    height: 34px;
+}
+
+.board-row--lit {
+    background-color: var(--axiom-panel);
+}
+
+.screen .board-cell {
+    font-size: 24px;
+    -unity-font-style: bold;
+    padding: 0;
+}
+
+.screen .board-row--header .board-cell {
+    font-size: 16px;
+    letter-spacing: 3px;
+    color: var(--axiom-muted);
+    -unity-font-style: normal;
+}
+
+.screen .board-row--lit .board-cell {
+    color: var(--axiom-cyan);
+}
+
+.screen .board-place {
+    width: 48px;
+    padding-left: 8px;
+    color: var(--axiom-muted);
+}
+
+.board-pilot {
+    width: 140px;
+    letter-spacing: 6px;
+}
+
+.screen .board-round,
+.screen .board-kills {
+    width: 96px;
+    -unity-text-align: middle-right;
+}
+
+.screen .board-time {
+    flex-grow: 1;
+    padding-right: 8px;
+    -unity-text-align: middle-right;
+}
+
+/* Three letters set with up and down; the current one blinks. */
+.initials {
+    flex-direction: row;
+}
+
+.screen .initials__cell {
+    width: 34px;
+    height: 34px;
+    margin-right: 6px;
+    font-size: 26px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    border-bottom-width: 3px;
+    border-color: var(--axiom-edge);
+    color: var(--axiom-light);
+    padding: 0;
+}
+
+.screen .initials__cell--current {
+    border-color: var(--axiom-cyan);
+    color: var(--axiom-cyan);
+}
+
+.screen .initials__cell--dim {
+    color: var(--axiom-edge);
+}
+
+/* On the title, right of the buttons; inside the title panel, so it leaves with it. Backed, so it reads over the
+   title's floating shapes. */
+.title-board {
+    position: absolute;
+    left: 1060px;
+    top: 250px;
+    width: 600px;
+    padding: 18px 20px 14px 20px;
+    background-color: var(--axiom-void-97);
+    border-width: 1px;
+    border-color: var(--axiom-edge);
+}
+
 /* The end card's last line. */
 .screen .results-thanks {
     font-size: 22px;

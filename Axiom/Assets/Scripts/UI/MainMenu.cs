@@ -22,6 +22,7 @@ namespace GeometricFlight.UI
         private VisualElement root;
         private VisualElement titlePanel;
         private VisualElement helpPanel;
+        private VisualElement titleBoard, titleBoardList;
         private OptionsPanel options;
         private Button playButton;
         private Button helpBack;
@@ -32,6 +33,8 @@ namespace GeometricFlight.UI
             root = GetComponent<UIDocument>().rootVisualElement;
             titlePanel = root.Q("title-panel");
             helpPanel = root.Q("help-panel");
+            titleBoard = root.Q("title-board");
+            titleBoardList = root.Q("title-board-list");
             options = new OptionsPanel(root.Q("options-panel"), ShowTitle);
             playButton = root.Q<Button>("play-button");
             helpBack = root.Q<Button>("help-back");
@@ -41,7 +44,7 @@ namespace GeometricFlight.UI
             playButton.clicked += RequestPlay;
             root.Q<Button>("arena-button").clicked += RequestArena;
             root.Q<Button>("options-button").clicked += () => { if (!Suspended) ShowOptions(); };
-            root.Q<Button>("help-button").clicked += () => { if (!Suspended) UiScreens.ShowOnly(helpPanel, helpBack, Panels); };
+            root.Q<Button>("help-button").clicked += () => { if (!Suspended) ShowPanel(helpPanel, helpBack); };
             root.Q<Button>("quit-button").clicked += () => { if (!Suspended) UiScreens.QuitGame(); };
             helpBack.clicked += ShowTitle;
             root.RegisterCallback<NavigationCancelEvent>(_ => Back());
@@ -83,10 +86,20 @@ namespace GeometricFlight.UI
         private void ShowOptions()
         {
             options.Refresh();
-            UiScreens.ShowOnly(options.Root, options.FirstFocus, Panels);
+            ShowPanel(options.Root, options.FirstFocus);
         }
 
-        private void ShowTitle() => UiScreens.ShowOnly(titlePanel, playButton, Panels);
+        private void ShowTitle() => ShowPanel(titlePanel, playButton);
+
+        /// <summary>One of the title's panels; the arena's board shows beside the title once it has a run.</summary>
+        private void ShowPanel(VisualElement panel, VisualElement focus)
+        {
+            UiScreens.ShowOnly(panel, focus, Panels);
+            var board = panel == titlePanel ? ArenaBoard.Load() : null;
+            bool shown = board != null && board.Count > 0;
+            titleBoard.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+            if (shown) BoardView.Fill(titleBoardList, board);
+        }
 
         private void Back()
         {

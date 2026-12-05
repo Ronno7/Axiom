@@ -25,6 +25,9 @@ namespace GeometricFlight.UI
         private float hitUntil;
         private List<string> resultPages;
 
+        /// <summary>The initials being entered on the results' board, shown in place of the run's pages.</summary>
+        public InitialsField Initials { get; set; }
+
         public CockpitDisplay(LevelFlow flow, ShipFlight flight)
         {
             this.flow = flow;
@@ -53,6 +56,12 @@ namespace GeometricFlight.UI
                     break;
                 case RunState.Completed:
                 case RunState.Failed:
+                    if (Initials != null)
+                    {
+                        top = LcdGlyph.Center($"NEW RECORD #{Initials.Place}");
+                        bottom = LcdGlyph.Spread("INITIALS", $"{Initials.Shown(0)}{Initials.Shown(1)}{Initials.Shown(2)}");
+                        break;
+                    }
                     bool completed = flow.Results.Completed;
                     top = completed ? $"{LcdGlyph.Target}LEVEL COMPLETE{LcdGlyph.Target}" : LcdGlyph.Center("SHIP DESTROYED");
                     resultPages ??= ResultPages(flow.Results);
