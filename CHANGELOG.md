@@ -3,66 +3,67 @@
 ## [Unreleased]
 
 ### Added
-- The tutorial's first match is in a great stadium, left by flying out through its exit gate toward a column of light.
-- The stadium's glass roof shows a kilometre-high city under clouds lit by lightning.
-- The stadium has a crowd in its galleries, hangars, a docked Recognizer and five start lamps that count down the final wave.
-- A stadium announcer calls your arrival, each cleared sector, the final round, a crash and the win.
-- Enemies rise out of the stadium floor on lifts and fight only once they reach their station.
-- Programs: orange enemy jets that fly by your rules and fire homing missiles.
+- The tutorial's first match is in a stadium you climb into through five gates, beneath a twelve-sided halo and a glass roof over a city.
+- The stadium has spectators in its galleries, two Recognizers, start lamps for the final wave and an announcer.
+- Enemies rise out of the stadium floor on lifts.
+- Programs: orange jets that fly by your rules and fire homing missiles.
+- LOCKED ON and MISSILE warnings sound and show on the HUD and the cockpit while a Program locks and fires.
 - Light ribbons: hold RIBBON to lay a wall of light that derezzes any jet or missile touching it.
-- Skimming beside a ribbon surges your speed toward boost and charges the boost meter.
-- The arena teaches the ribbon after EMP: lay it, skim it, lead a Program into it, then stop a Program's missile with it.
-- A MISSILE warning on the HUD and the cockpit holds while a Program locks on and flashes while its missile homes.
-- The rail runs through a hall, a trench, an armoury, a drum of shutters and a glazed approach.
-- Glass rest windows between lessons look out on the city.
-- Fine dashes stream along the rail's walls beside the jet.
+- Skimming close beside a ribbon surges you past boost speed.
+- The arena teaches the ribbon after the EMP.
+- ARENA on the title offers WAVES, round after round until your ship is lost, and FREE FOR ALL, you against six Programs for three minutes.
+- Each arena mode keeps a board of its ten best runs with the pilots' initials, and FLY AGAIN starts the next run at once.
+- In FREE FOR ALL the Programs dogfight, one or two hunting you at a time, and their aim tightens while you fly straight.
+- ARENA adds RIBBON BATTLE: you against six Programs with ribbons the only weapon, theirs cutting across your path.
+- A Program's gun glows before it fires, and an Ember edge mark warns of one lining up off screen.
+- The rail runs through a hall, a trench, an armoury, a drum of shutters and a glazed approach, with windows on the city.
+- Lights run along the rail's seams and the stadium's halo, a Recognizer patrols the skyline and a shuttle circles past the windows.
 - The grid floor is black glass that mirrors the world.
 - A hexagon gun sight closes on a target when your shots will hit.
-- An arena radar shows enemies, their height and ribbons.
-- Enemies off screen get an edge mark with their distance, and V or R3 turns the camera to your target.
-- A hit flashes the screen's edge on the side the shot came from.
-- A calm British voice reports shields and flight control online as the entry ends.
+- An arena radar shows enemies, their height and ribbons, and enemies off screen get an edge mark with their distance.
+- Hold V, R3 or the cockpit's MENU to look at your target, or back over your tail.
+- Shots, hits and kills are heard, and a hit flashes the screen's edge on the side it came from.
+- Shots spark where they land, and a turret's core breaks into glowing fragments.
+- A calm voice reports shields and flight control online as the entry ends.
 - Far off behind the title, two jets dogfight until you press PLAY.
-- The cockpit's lights show the throttle, the ARM, LOCK, MISSILE, PROX and EMP warnings, and the shield.
-- When it isn't flying, the cockpit plays its own light patterns (hold MENU, tap LOCK) and a showcase (hold MENU, press EMP).
+- The cockpit's lights show the throttle, the warnings and the shield, and play their own patterns when it isn't flying.
 - The cockpit's display names the control each lesson asks for.
-- Rumble on the cockpit and the Xbox controller gives each event its own feel, down to each scored ring.
+- Rumble on the cockpit and the Xbox controller gives each event its own feel.
+- Help has a page for each device, Options explains each setting, and the pause menu shows where your run stands.
+- Options has an Accessibility section, where screen shake, screen flashes and the CRT display can be turned off.
+- The title's footer names your device's controls.
+- Options sets the cockpit buzzer's volume.
 - The results show your best time.
 - A run left alone returns to the title for the next pilot.
 
 ### Changed
 - The Player Light Jet is redesigned, with a dark graphite hull and light lines along its contours.
-- The rings, targets, turrets and drones have new models, the turrets in enemy orange.
-- The HUD shows only what the pilot needs now, in larger text.
+- The rings, targets, turrets and drones have new models, and the white LOCK targets are four times larger.
+- The HUD shows only what the pilot needs, in larger text.
 - Lesson prompts are shorter, and painting targets is now called tracking.
-- On the rail, slowing down lets the jet turn more sharply.
-- The ship's turns build quickly and ease off after the stick is released.
+- The EMP charges with a rising whine and lands with a white flash and a crest of light across the world.
+- With MASTER ARM off, the sight shows switched off, with a small SAFE under it.
+- Grey wall panels give way to recessed station lights, on the rail and in the arena.
+- The ship's turns build quickly and ease off, and slowing down on the rail turns it tighter.
 - The arena camera sits further back to show more of the fight.
-- A target's distance turns white inside LOCK range.
-- Kill marks swell once, and TARGETS pulses as each kill counts.
+- The stadium runs faster: the rail out of sight behind its walls no longer draws.
 - Auto aim holds a target a little past the edge of its cone.
-- The last shield cell stays bright, so danger never looks like an enemy's orange.
-- The CRT mode no longer flickers, and its scanlines are softer.
-- The cockpit's buzzer plays short chip-style figures (an alert, a fanfare, rising and falling chirps) where it is loudest.
-- Help covers the ribbon and turning the camera to your target.
-- The lattice gates are smoked on their blocked side, so the open gap stands out.
+- The CRT display is on by default, no longer flickers, and its scanlines are softer.
+- The cockpit's buzzer plays short chip-style figures, and its rumble is strong enough to feel every pulse.
+- The entry's build front draws each piece in as it passes.
 - The controller that presses PLAY flies the run, so a gamepad works with the cockpit plugged in.
 
 ### Removed
-- The tutorial's second slow weave.
-- RETRY and RESTART LEVEL, which duplicated MAIN MENU.
-- The par time on the results.
-- Free look on the right stick.
-- The two aim diamonds ahead of the ship.
-- The Keyboard throttle option; the cockpit's lever is always its throttle.
-- The controller calibration screen; the cockpit calibrates itself.
+- The tutorial's second slow weave, RETRY and RESTART LEVEL, and the par time on the results.
+- Free look on the right stick, and the two aim diamonds ahead of the ship.
+- The Keyboard throttle option and the controller calibration screen: the cockpit's lever is always the throttle and calibrates itself.
+- Accuracy from the results, the pause menu and the cockpit's display.
 
 ### Fixed
 - A click on empty space no longer leaves the title with nothing for FIRE or A to press.
 - After a crash on the rail, the targets ahead come back and still count once.
 - LOCK targets arrive ahead of you after skipped rings or a crash.
-- The arena's flag waits at the lift while a wave rises, instead of pointing into the floor.
-- The GATE flag goes once you're in the exit, instead of pointing back at the gate behind you.
+- Lights and surfaces along the rail no longer flicker where two faces overlapped.
 
 ## [0.2.2] - 2026-11-23
 
