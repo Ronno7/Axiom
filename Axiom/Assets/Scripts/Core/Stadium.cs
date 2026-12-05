@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GeometricFlight.Player;
 using GeometricFlight.Presentation;
 using UnityEngine;
@@ -10,7 +11,8 @@ namespace GeometricFlight.Core
     /// the old arena the stadium replaces (its edge columns, the skyline standing inside the walls) are put away. The
     /// lessons take the stadium's own layout: its arrival stations, the final wave toward the gate and a retry point.
     /// Once the ship leaves the rail, the haze eases out and the view reaches further, so the far walls read across
-    /// the floor. Switch the root off and today's arena returns untouched.
+    /// the floor, and the rail behind it stops drawing: wholly before the passage's end, it's out of sight behind the
+    /// walls, yet the longer view would still draw all of it. Switch the root off and today's arena returns untouched.
     /// </summary>
     [DefaultExecutionOrder(-100)] // Before the arena draws its edge.
     [DisallowMultipleComponent]
@@ -39,10 +41,13 @@ namespace GeometricFlight.Core
         [SerializeField, Min(0.1f)] private float hazeSeconds = 4f;
         [Tooltip("How far the pilot's view reaches inside the stadium, metres: across it and up to the crown.")]
         [SerializeField, Min(100f)] private float viewDistance = 3200f;
+        [Tooltip("Roots of the rail's pieces. Those lying wholly before the passage's end stop drawing in the stadium.")]
+        [SerializeField] private Transform[] railRoots = new Transform[0];
 
         private MenuLook look;
         private ShipFlight ship;
         private float hazeFrom, releasedAt = -1f;
+        private readonly List<Renderer> railHidden = new List<Renderer>();
 
         private void Awake()
         {
@@ -57,6 +62,36 @@ namespace GeometricFlight.Core
             if (lessons != null) lessons.Relocate(stations, finalWave, encounterRetry);
             look = FindAnyObjectByType<MenuLook>();
             ship = FindAnyObjectByType<ShipFlight>();
+        }
+
+        /// <summary>Whether a piece lies wholly before the passage's end, behind the stadium's walls.</summary>
+        public static bool BehindTheStadium(Bounds bounds, float passageEnd) => bounds.max.z < passageEnd;
+
+        /// <summary>Every drawn mesh under the rail's roots that lies wholly before the passage's end stops drawing. The
+        /// objects, their colliders and their own flags stay as they are.</summary>
+        private void HideRail()
+        {
+            EnclosedPassage passage = FindAnyObjectByType<EnclosedPassage>();
+            if (passage == null) return;
+            float end = passage.EndZ;
+            foreach (Transform root in railRoots)
+            {
+                if (root == null) continue;
+                foreach (MeshRenderer piece in root.GetComponentsInChildren<MeshRenderer>())
+                {
+                    if (piece.forceRenderingOff || !BehindTheStadium(piece.bounds, end)) continue;
+                    piece.forceRenderingOff = true;
+                    railHidden.Add(piece);
+                }
+            }
+        }
+
+        private void ShowRail()
+        {
+            foreach (Renderer piece in railHidden)
+                if (piece != null) piece.forceRenderingOff = false;
+            railHidden.Clear();
+            releasedAt = -1f;
         }
 
         /// <summary>The walls' middle on the floor and the distance from it to the nearest lethal surface below
@@ -84,6 +119,7 @@ namespace GeometricFlight.Core
 
         private void Update()
         {
+            if (ship != null && !ship.RailReleased && railHidden.Count > 0) ShowRail();
             if (look == null || ship == null || !ship.RailReleased) return;
             if (releasedAt < 0f)
             {
@@ -91,6 +127,7 @@ namespace GeometricFlight.Core
                 hazeFrom = look.FogDistanceScale;
                 Camera view = Camera.main;
                 if (view != null) view.farClipPlane = Mathf.Max(view.farClipPlane, viewDistance);
+                HideRail();
             }
             float share = Mathf.SmoothStep(0f, 1f, (Time.time - releasedAt) / hazeSeconds);
             look.FogDistanceScale = Mathf.Lerp(hazeFrom, hazeScale, share);

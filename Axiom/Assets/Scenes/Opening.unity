@@ -22332,7 +22332,6 @@ MonoBehaviour:
   targetViewDistance: 24
   targetViewHeight: 8
   targetViewTurnRate: 120
-  targetViewKillHold: 0.8
   kickDistance: 0.9
   kickSettle: 2.2
 --- !u!1 &463556569
@@ -82918,6 +82917,9 @@ MonoBehaviour:
   hazeScale: 5
   hazeSeconds: 4
   viewDistance: 11500
+  railRoots:
+  - {fileID: 1058}
+  - {fileID: 856377859}
 --- !u!4 &2100789098
 Transform:
   m_ObjectHideFlags: 0

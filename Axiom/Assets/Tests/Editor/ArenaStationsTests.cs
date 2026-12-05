@@ -93,6 +93,17 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
+        public void OnlyPiecesWhollyBeforeThePassagesEndStopDrawingInTheStadium()
+        {
+            Assert.That(GeometricFlight.Core.Stadium.BehindTheStadium(new Bounds(new Vector3(0f, 0f, 4000f), new Vector3(20f, 20f, 100f)), 4512f),
+                "a rail piece well before the end");
+            Assert.That(GeometricFlight.Core.Stadium.BehindTheStadium(new Bounds(new Vector3(0f, 0f, 4500f), new Vector3(20f, 20f, 40f)), 4512f),
+                Is.False, "one reaching past the end stays drawn");
+            Assert.That(GeometricFlight.Core.Stadium.BehindTheStadium(new Bounds(new Vector3(0f, 0f, 6000f), Vector3.one), 4512f),
+                Is.False, "the stadium itself");
+        }
+
+        [Test]
         public void AConstructIsWithinReachOnlyInsideTheFlightLimitLessTheMargin()
         {
             var limits = new GeometricFlight.Player.ArenaLimits(new Vector3(0f, 0f, 7000f), 950f, 2f, 420f);
