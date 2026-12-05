@@ -64,6 +64,17 @@ namespace GeometricFlight.Combat
             pool?.Dispose();
         }
 
+        /// <summary>How hard it presses: a shot every <paramref name="interval"/> seconds at <paramref name="speed"/>
+        /// m/s, led by <paramref name="leadShare"/>, out to <paramref name="reach"/> metres (WAVES' turrets).</summary>
+        public void SetThreat(float interval, float speed, float leadShare, float reach)
+        {
+            fireInterval = Mathf.Max(0.2f, interval);
+            projectileSpeed = Mathf.Max(1f, speed);
+            lead = Mathf.Clamp01(leadShare);
+            engagementRange.y = Mathf.Max(engagementRange.x, reach);
+            projectileLifetime = Mathf.Max(projectileLifetime, reach / projectileSpeed + 0.5f);
+        }
+
         /// <summary>The enemy shot this turret fires, for other enemy weapons built at runtime (the mastery test).</summary>
         public Projectile ProjectilePrefab => projectilePrefab;
 

@@ -128,6 +128,18 @@ namespace GeometricFlight.Tests
         }
 
         [Test]
+        public void WavesBringProgramJetsEveryOtherRoundFromTheThird()
+        {
+            int[] expected = { 0, 0, 0, 1, 0, 2, 0, 3, 0, 3 }; // rounds 0 to 9
+            for (int round = 0; round < expected.Length; round++)
+                Assert.That(ProgramWing.For(round), Is.EqualTo(expected[round]), "round " + round);
+            Assert.That(ProgramWing.SkillFor(3, 0).Name, Is.EqualTo("Rookie"));
+            Assert.That(ProgramWing.SkillFor(5, 1).Name, Is.EqualTo("Veteran"));
+            Assert.That(ProgramWing.SkillFor(7, 0).Name, Is.EqualTo("Ace"), "an ace leads");
+            Assert.That(ProgramWing.SkillFor(7, 2).Name, Is.EqualTo("Veteran"));
+        }
+
+        [Test]
         public void AProgramHuntsTheNearestShipThePilotCountingNearer()
         {
             var others = new List<Vector3> { new Vector3(0f, 0f, 100f), new Vector3(0f, 0f, 60f) };

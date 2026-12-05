@@ -216,8 +216,11 @@ namespace GeometricFlight.Core
         }
 
         /// <summary>Who flies slot <paramref name="slot"/>: one ace, two veterans and three rookies.</summary>
+        /// <summary>The ace's slot: it carries missiles as well as its gun.</summary>
+        public const int AceSlot = 0;
+
         public static PilotSkill SkillOf(int slot) =>
-            slot == 0 ? PilotSkill.Ace : slot <= 2 ? PilotSkill.Veteran : PilotSkill.Rookie;
+            slot == AceSlot ? PilotSkill.Ace : slot <= 2 ? PilotSkill.Veteran : PilotSkill.Rookie;
 
         /// <summary>Where on the ring (0 to 1 round it) a rebuilt Program comes in: across the arena from the pilot,
         /// spread a little by its slot.</summary>
@@ -240,7 +243,7 @@ namespace GeometricFlight.Core
             inward.y = 0f;
             ProgramPilot pilot = builder.Build(parent, spot, Quaternion.LookRotation(inward, Vector3.up), ship.Tuning,
                 limits, ship.transform, Array.Empty<Post>(), Array.Empty<DrawFireTurret>(), ship.CruiseSpeed + SpeedGain,
-                true, guns: !RibbonsOnly, missiles: false);
+                true, guns: !RibbonsOnly, missiles: slot == AceSlot && !RibbonsOnly); // the ace carries missiles too
             pilot.name = "Program " + (slot + 1);
             pilot.Tactics = new ProgramTactics(SkillOf(slot), slot * 7919 + (int)(Time.time * 10f)) { RibbonsOnly = RibbonsOnly };
             pilot.Contacts = () => contacts;

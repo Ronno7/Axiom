@@ -31,6 +31,22 @@ namespace GeometricFlight.Core
 
         public ArenaWaveState State { get; private set; }
         public int SpawnCount => spawns == null ? 0 : spawns.Length;
+
+        /// <summary>The first of its templates that carries a <typeparamref name="T"/>, or null.</summary>
+        public ShootableTarget TemplateWith<T>() where T : Component
+        {
+            if (spawns != null)
+                foreach (Spawn spawn in spawns)
+                    if (spawn?.template != null && spawn.template.GetComponent<T>() != null) return spawn.template;
+            return null;
+        }
+
+        /// <summary>Every arrival from now on is a copy of <paramref name="template"/>.</summary>
+        public void UseTemplate(ShootableTarget template)
+        {
+            if (spawns == null || template == null) return;
+            foreach (Spawn spawn in spawns) if (spawn != null) spawn.template = template;
+        }
         public Vector3 SpawnPosition(int index) => spawns[index].point.position;
         public Transform SpawnPoint(int index) => spawns[index].point;
         /// <summary>This wave's spawned enemies, including ones already destroyed.</summary>
