@@ -169,8 +169,8 @@
 /* ---------- Options (slider, toggle) ---------- */
 
 .screen .option {
-    margin: 10px 0;
-    padding: 12px 16px;
+    margin: 3px 0;
+    padding: 8px 16px;
     border-width: 2px;
     border-color: var(--axiom-transparent);
 }
@@ -180,7 +180,7 @@
 }
 
 .screen .option .unity-base-field__label {
-    font-size: 26px;
+    font-size: 24px;
     min-width: 360px;
 }
 
@@ -213,21 +213,94 @@
     background-color: var(--axiom-light);
 }
 
-/* ---------- Help ---------- */
+/* ---------- Help: a page per device, behind tabs ---------- */
 
-.help-columns {
+.help-tabs {
     flex-direction: row;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
+    border-bottom-width: 1px;
+    border-color: var(--axiom-edge);
 }
 
-.help-column {
+.screen .help-tab {
+    margin: 0 8px -1px 0;
+    padding: 10px 22px;
+    font-size: 22px;
+    letter-spacing: 6px;
+    -unity-font-style: bold;
+    color: var(--axiom-muted);
+    background-color: var(--axiom-transparent);
+    background-image: none;
+    border-width: 0 0 3px 0;
+    border-color: var(--axiom-transparent);
+    border-radius: 0;
+}
+
+.screen .help-tab--selected {
+    color: var(--axiom-light);
+    border-color: var(--axiom-cyan);
+}
+
+.screen .help-tab:focus {
+    background-color: var(--axiom-panel);
+}
+
+.help-page {
+    min-height: 560px;
+}
+
+.screen .help-note {
+    margin-top: 10px;
+    color: var(--axiom-muted);
+}
+
+.help-footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+}
+
+.screen .help-hint {
+    font-size: 16px;
+    letter-spacing: 3px;
+    color: var(--axiom-muted);
+    padding: 0;
+}
+
+/* ---------- Options: grouped, the selected one explained ---------- */
+
+.screen .options-section {
+    font-size: 18px;
+    letter-spacing: 6px;
+    margin: 14px 0 2px 0;
+}
+
+.screen .options-hint {
+    font-size: 20px;
+    color: var(--axiom-cyan);
+    white-space: normal;
+    min-height: 56px;
+    margin: 16px 0 6px 0;
+    padding: 12px 0 0 0;
+    border-top-width: 1px;
+    border-color: var(--axiom-edge);
+}
+
+/* ---------- Pause: the buttons and where the run stands ---------- */
+
+.pause-body {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.pause-buttons {
+    margin-right: 56px;
+}
+
+.pause-card {
     flex-grow: 1;
-    flex-basis: 0;
-    margin-right: 48px;
-}
-
-.help-column--controls {
-    flex-grow: 1.3;
+    margin-top: 8px;
 }
 
 .key-row {

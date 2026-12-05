@@ -22,7 +22,9 @@ namespace GeometricFlight.UI
         private VisualElement root;
         private VisualElement titlePanel;
         private VisualElement helpPanel;
+        private HelpPanel help;
         private VisualElement titleBoard, titleBoardList;
+        private Label hintSelectKey, hintBackKey, hintBack;
         private OptionsPanel options;
         private Button playButton;
         private Button helpBack;
@@ -33,7 +35,11 @@ namespace GeometricFlight.UI
             root = GetComponent<UIDocument>().rootVisualElement;
             titlePanel = root.Q("title-panel");
             helpPanel = root.Q("help-panel");
+            help = new HelpPanel(helpPanel);
             titleBoard = root.Q("title-board");
+            hintSelectKey = root.Q<Label>("hint-select-key");
+            hintBackKey = root.Q<Label>("hint-back-key");
+            hintBack = root.Q<Label>("hint-back");
             titleBoardList = root.Q("title-board-list");
             options = new OptionsPanel(root.Q("options-panel"), ShowTitle);
             playButton = root.Q<Button>("play-button");
@@ -44,7 +50,7 @@ namespace GeometricFlight.UI
             playButton.clicked += RequestPlay;
             root.Q<Button>("arena-button").clicked += RequestArena;
             root.Q<Button>("options-button").clicked += () => { if (!Suspended) ShowOptions(); };
-            root.Q<Button>("help-button").clicked += () => { if (!Suspended) ShowPanel(helpPanel, helpBack); };
+            root.Q<Button>("help-button").clicked += () => { if (!Suspended) ShowPanel(helpPanel, help.Open()); };
             root.Q<Button>("quit-button").clicked += () => { if (!Suspended) UiScreens.QuitGame(); };
             helpBack.clicked += ShowTitle;
             root.RegisterCallback<NavigationCancelEvent>(_ => Back());
@@ -79,8 +85,25 @@ namespace GeometricFlight.UI
             ControllerState cockpit = ControllerService.Instance.State;
             bool armed = cockpit.Connected && cockpit.Armed;
             string bottom = armed ? $"{LcdGlyph.Right} ARM TO SAFE" : focused == null ? ""
-                : focused == "PLAY" || focused == "ARENA" ? $"{LcdGlyph.Right} {focused} [FIRE]" : $"{LcdGlyph.Right} {focused}";
+                : focused == "PLAY" || focused == "ARENA" ? $"{LcdGlyph.Right} {focused} [FIRE]"
+                : $"{LcdGlyph.Right} {UiScreens.FocusedLcd(root)}";
             ControllerService.Instance.Display.Show(LcdTitle, bottom);
+            ShowHints(HelpPanel.DevicePage(cockpit.Connected, CombinedFlightInput.GamepadInUse));
+        }
+
+        /// <summary>The footer's two controls in the words of a device (a <see cref="HelpPanel"/> page): the cockpit
+        /// has no back control, so it names the stick that moves instead.</summary>
+        public static (string Select, string Second, string SecondVerb) Hints(string device) =>
+            device == "cockpit" ? ("FIRE", "STICK", "MOVE") : device == "controller" ? ("A", "B", "BACK")
+                : ("ENTER", "ESC", "BACK");
+
+        private void ShowHints(string device)
+        {
+            if (hintSelectKey == null) return;
+            (string select, string second, string verb) = Hints(device);
+            if (hintSelectKey.text != select) hintSelectKey.text = select;
+            if (hintBackKey.text != second) hintBackKey.text = second;
+            if (hintBack.text != verb) hintBack.text = verb;
         }
 
         private void ShowOptions()

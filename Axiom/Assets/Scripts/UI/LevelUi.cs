@@ -270,7 +270,7 @@ namespace GeometricFlight.UI
             if (CockpitEnabled)
             {
                 cockpit.Initials = menus.Entering;
-                cockpit.Show(throttle.Zone, throttle.Band, throttle.Guidance, proximity, UiScreens.FocusedLabel(screen),
+                cockpit.Show(throttle.Zone, throttle.Band, throttle.Guidance, proximity, UiScreens.FocusedLcd(screen),
                     guidance != null ? guidance.CardPrompt : null);
                 panelLights.Show(throttle.Zone, throttle.Band, proximity);
                 feel.Tick(flow.State == RunState.Playing && flight.isActiveAndEnabled && !flight.InputLocked

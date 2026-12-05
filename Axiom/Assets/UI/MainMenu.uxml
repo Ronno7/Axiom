@@ -47,10 +47,11 @@
             <ui:Label name="status-build" text="BUILD" class="micro" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="key-hints" class="key-hints" picking-mode="Ignore">
-            <ui:Label text="ENTER" class="micro micro--ink keycap" picking-mode="Ignore" />
+            <!-- MainMenu names the controls of the device in use. -->
+            <ui:Label name="hint-select-key" text="ENTER" class="micro micro--ink keycap" picking-mode="Ignore" />
             <ui:Label text="SELECT" class="micro key-verb" picking-mode="Ignore" />
-            <ui:Label text="ESC" class="micro micro--ink keycap" picking-mode="Ignore" />
-            <ui:Label text="BACK" class="micro key-verb" picking-mode="Ignore" />
+            <ui:Label name="hint-back-key" text="ESC" class="micro micro--ink keycap" picking-mode="Ignore" />
+            <ui:Label name="hint-back" text="BACK" class="micro key-verb" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="roll-bar" class="roll-bar" picking-mode="Ignore" />

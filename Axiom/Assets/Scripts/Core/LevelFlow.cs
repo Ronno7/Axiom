@@ -51,6 +51,10 @@ namespace GeometricFlight.Core
         public int ShieldMax => shield.State.Max;
         /// <summary>The final numbers, valid once the run is Completed or Failed.</summary>
         public RunResults Results => record.Results;
+
+        /// <summary>The run's numbers so far, as the results would show them now (the pause menu's card).</summary>
+        public RunResults SoFar => new RunResults(false, ElapsedTime, record.TargetsDestroyed, TargetsTotal,
+            weapon.ShotsFired, weapon.Hits, shield.State.Current, shield.State.Max);
         public bool HasNextLevel => !string.IsNullOrEmpty(nextScene);
         public string CompletedTitle => completedTitle;
         public bool EntryHeld { get; private set; }

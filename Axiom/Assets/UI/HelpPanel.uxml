@@ -1,61 +1,65 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <!-- A page per device and one about the run. HelpPanel opens it on the device being flown; selecting a tab shows
+         its page, so left and right page through on any device. -->
     <ui:VisualElement name="help-panel" class="panel panel--wide">
         <ui:Label text="HELP" class="panel-title"/>
-        <ui:VisualElement class="help-columns">
-            <ui:VisualElement class="help-column help-column--controls">
-                <ui:Label text="CONTROLS" class="section-title"/>
-                <ui:VisualElement class="key-row">
-                    <ui:Label text="WASD / ARROWS" class="key"/>
-                    <ui:Label text="Steer" class="key-action"/>
-                </ui:VisualElement>
-                <ui:VisualElement class="key-row">
-                    <ui:Label text="Z / C" class="key"/>
-                    <ui:Label text="Twist" class="key-action"/>
-                </ui:VisualElement>
-                <ui:VisualElement class="key-row">
-                    <ui:Label text="Q / E" class="key"/>
-                    <ui:Label text="Throttle; hold E to boost" class="key-action"/>
-                </ui:VisualElement>
-                <ui:VisualElement class="key-row">
-                    <ui:Label text="T" class="key"/>
-                    <ui:Label text="MASTER ARM on or off" class="key-action"/>
-                </ui:VisualElement>
-                <ui:VisualElement class="key-row">
-                    <ui:Label text="SPACE (HOLD)" class="key"/>
-                    <ui:Label text="Fire guns" class="key-action"/>
-                </ui:VisualElement>
-                <ui:VisualElement class="key-row">
-                    <ui:Label text="SHIFT (HOLD)" class="key"/>
-                    <ui:Label text="Track, then release to fire" class="key-action"/>
-                </ui:VisualElement>
-                <ui:VisualElement class="key-row">
-                    <ui:Label text="R" class="key"/>
-                    <ui:Label text="EMP: one pulse per life" class="key-action"/>
-                </ui:VisualElement>
-                <ui:VisualElement class="key-row">
-                    <ui:Label text="F (HOLD)" class="key"/>
-                    <ui:Label text="RIBBON: lay a wall of light" class="key-action"/>
-                </ui:VisualElement>
-                <ui:VisualElement class="key-row">
-                    <ui:Label text="V" class="key"/>
-                    <ui:Label text="Camera to your target" class="key-action"/>
-                </ui:VisualElement>
-                <ui:VisualElement class="key-row">
-                    <ui:Label text="ESC" class="key"/>
-                    <ui:Label text="Pause" class="key-action"/>
-                </ui:VisualElement>
-                <ui:Label text="On an Xbox controller the left stick steers, LB and RB twist, and RT and LT set the throttle, which stays where you leave it; hold RT at full to boost. A fires, B tracks, X lays a ribbon, Y is the EMP, View arms and Menu pauses. Press the right stick to turn the camera to your target. In menus B goes back." class="body-text"/>
-            </ui:VisualElement>
-            <ui:VisualElement class="help-column">
-                <ui:Label text="THE RUN" class="section-title"/>
-                <ui:Label text="Fly the rail through its lessons into the stadium, win your first match, then fly out through its gate." class="body-text"/>
-                <ui:Label text="A light ribbon derezzes any jet or missile that touches it, you included. Skim beside one to surge your speed." class="body-text"/>
-                <ui:Label text="Your shield is the three segments above the throttle. Lose them all and you are rebuilt at the last checkpoint." class="body-text"/>
-                <ui:Label text="Weapons stay SAFE until you arm them. Flight is unaffected." class="body-text"/>
-                <ui:Label text="Cyan floor markings call for a throttle change. The throttle gauge shows the target speed." class="body-text"/>
-                <ui:Label text="Turn on Cockpit controller in Options, then press PLAY with its FIRE. The stick steers and twists and the lever sets the throttle. The MASTER ARM switch, FIRE, LOCK, RIBBON, MENU and the EMP dome do the rest." class="body-text"/>
-            </ui:VisualElement>
+        <ui:VisualElement name="help-tabs" class="help-tabs">
+            <ui:Button name="help-tab-cockpit" text="COCKPIT" class="help-tab"/>
+            <ui:Button name="help-tab-controller" text="CONTROLLER" class="help-tab"/>
+            <ui:Button name="help-tab-keyboard" text="KEYBOARD" class="help-tab"/>
+            <ui:Button name="help-tab-run" text="THE RUN" class="help-tab"/>
         </ui:VisualElement>
-        <GeometricFlight.UI.SlantButton name="help-back" text="BACK" class="menu-button"/>
+
+        <ui:VisualElement name="help-page-cockpit" class="help-page">
+            <ui:VisualElement class="key-row"><ui:Label text="STICK" class="key"/><ui:Label text="Steer; twist it to turn the nose" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="THROTTLE LEVER" class="key"/><ui:Label text="Speed; push it to the end to boost" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="ARM SWITCH" class="key"/><ui:Label text="Weapons SAFE or ARMED" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="FIRE" class="key"/><ui:Label text="Guns" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="LOCK (HOLD)" class="key"/><ui:Label text="Track targets, release to launch missiles" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="RIBBON (HOLD)" class="key"/><ui:Label text="Lay a wall of light behind you" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="EMP DOME" class="key"/><ui:Label text="One pulse per life" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="MENU" class="key"/><ui:Label text="Pause; hold it to look back" class="key-action"/></ui:VisualElement>
+            <ui:Label text="Turn on Cockpit controller in Options, then press PLAY or ARENA with its FIRE. The panel's lights, buzzer and rumble call out what the screen shows." class="body-text help-note"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="help-page-controller" class="help-page">
+            <ui:VisualElement class="key-row"><ui:Label text="LEFT STICK" class="key"/><ui:Label text="Steer" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="LB / RB" class="key"/><ui:Label text="Turn the nose" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="RT / LT" class="key"/><ui:Label text="Throttle up and down; hold RT at full to boost" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="VIEW" class="key"/><ui:Label text="Weapons SAFE or ARMED" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="A" class="key"/><ui:Label text="Guns" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="B (HOLD)" class="key"/><ui:Label text="Track targets, release to launch missiles" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="X (HOLD)" class="key"/><ui:Label text="Lay a wall of light behind you" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="Y" class="key"/><ui:Label text="EMP: one pulse per life" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="RIGHT STICK" class="key"/><ui:Label text="Press to turn the camera to your target" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="MENU" class="key"/><ui:Label text="Pause; in menus B goes back" class="key-action"/></ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="help-page-keyboard" class="help-page">
+            <ui:VisualElement class="key-row"><ui:Label text="WASD / ARROWS" class="key"/><ui:Label text="Steer" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="Z / C" class="key"/><ui:Label text="Turn the nose" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="Q / E" class="key"/><ui:Label text="Throttle down and up; hold E to boost" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="T" class="key"/><ui:Label text="Weapons SAFE or ARMED" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="SPACE (HOLD)" class="key"/><ui:Label text="Guns" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="SHIFT (HOLD)" class="key"/><ui:Label text="Track targets, release to launch missiles" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="F (HOLD)" class="key"/><ui:Label text="Lay a wall of light behind you" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="R" class="key"/><ui:Label text="EMP: one pulse per life" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="V" class="key"/><ui:Label text="Turn the camera to your target" class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="ESC" class="key"/><ui:Label text="Pause; in menus, back" class="key-action"/></ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="help-page-run" class="help-page">
+            <ui:VisualElement class="key-row"><ui:Label text="PLAY" class="key"/><ui:Label text="Fly the rail's lessons into the stadium, win your first match, then leave through its gate." class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="ARENA" class="key"/><ui:Label text="Round after round, each harder, until your ship is lost. The best runs go on the board of top pilots." class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="SHIELD" class="key"/><ui:Label text="Three cells. Lose them all and you're rebuilt at the last checkpoint; in the arena a cleared round gives one back." class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="WEAPONS" class="key"/><ui:Label text="SAFE until you arm them; flying is never affected." class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="RIBBON" class="key"/><ui:Label text="Derezzes any jet or missile that touches it, you included. Skim close beside one to surge past boost speed." class="key-action"/></ui:VisualElement>
+            <ui:VisualElement class="key-row"><ui:Label text="FLOOR LINES" class="key"/><ui:Label text="Cyan markings call for a new speed; the throttle gauge shows the band." class="key-action"/></ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="help-footer">
+            <GeometricFlight.UI.SlantButton name="help-back" text="BACK" class="menu-button"/>
+            <ui:Label text="LEFT / RIGHT: PAGES" class="help-hint"/>
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

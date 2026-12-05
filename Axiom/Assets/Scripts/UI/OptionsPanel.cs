@@ -15,6 +15,20 @@ namespace GeometricFlight.UI
         public VisualElement Root { get; }
         public VisualElement FirstFocus => sensitivity;
 
+        /// <summary>The line under the settings for each one, shown while it is selected.</summary>
+        public static readonly (string Name, string Line)[] Hints =
+        {
+            ("steering-sensitivity", "How fast the ship turns for the same push of the stick."),
+            ("invert-vertical", "Pull back to dive and push forward to climb."),
+            ("cockpit-controller", "Looks for the cockpit on USB. A PC it has connected to before starts with this on."),
+            ("controller-buzzer", "The cockpit's buzzer. Everything it says also shows on screen; 0% turns it off."),
+            ("music-volume", "The music's level."),
+            ("arcade-mode", "An old arcade monitor's look: scanlines, glow and a curved screen."),
+            ("reduced-entry", "Skips the build sequence and starts in the finished passage."),
+            ("options-back", ""),
+        };
+
+        private readonly Label hint;
         private readonly Slider sensitivity;
         private readonly Action back;
         private readonly List<Action> refreshes = new List<Action>();
@@ -48,7 +62,7 @@ namespace GeometricFlight.UI
                 GameSettings.CockpitEnabled = v;
                 ControllerService.Instance.RefreshLink();
             });
-            BindLevel(root.Q<Slider>("controller-buzzer"), "Cockpit buzzer volume", () => GameSettings.BuzzerVolume, v =>
+            BindLevel(root.Q<Slider>("controller-buzzer"), "Buzzer volume", () => GameSettings.BuzzerVolume, v =>
             {
                 GameSettings.BuzzerVolume = v;
                 ControllerService.Instance.SendBuzzerVolume();
@@ -57,8 +71,16 @@ namespace GeometricFlight.UI
             Bind("arcade-mode", () => GameSettings.ArcadeMode, v => GameSettings.ArcadeMode = v);
             Bind("reduced-entry", () => GameSettings.ReducedEntryAnimation, v => GameSettings.ReducedEntryAnimation = v);
             Slider music = root.Q<Slider>("music-volume");
+            // Music only plays from a local folder beside the game; without one there is nothing to set.
             music.style.display = LocalMusic.Available ? DisplayStyle.Flex : DisplayStyle.None;
+            root.Q("options-sound").style.display = music.style.display;
             BindLevel(music, "Music volume", () => GameSettings.MusicVolume, v => GameSettings.MusicVolume = v);
+            hint = root.Q<Label>("options-hint");
+            foreach (var (name, line) in Hints)
+            {
+                VisualElement field = root.Q(name);
+                field?.RegisterCallback<FocusInEvent>(_ => hint.text = line);
+            }
             Refresh();
 
             root.Q<Button>("options-back").clicked += Close;
@@ -67,6 +89,7 @@ namespace GeometricFlight.UI
         /// <summary>Shows the current settings.</summary>
         public void Refresh()
         {
+            if (hint != null) hint.text = Hints[0].Line;
             foreach (Action refresh in refreshes) refresh();
         }
 

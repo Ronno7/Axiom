@@ -12,6 +12,8 @@ namespace GeometricFlight.UI
         private readonly VisualElement root, screen, hud, pausePanel, resultsPanel, helpPanel, bestRow;
         private readonly VisualElement resultsBoard, boardList, boardPrompt, boardHint, resultsButtons;
         private InitialsField initials;
+        private readonly HelpPanel help;
+        private readonly VisualElement pauseCard;
         /// <summary>The best completed time on this machine, for the end card.</summary>
         public const string BestKey = "axiom.bestTime";
         private readonly Button resumeButton, nextButton, resultsMenuButton, helpBack;
@@ -34,6 +36,8 @@ namespace GeometricFlight.UI
             pausePanel = root.Q("pause-panel");
             resultsPanel = root.Q("results-panel");
             helpPanel = root.Q("help-panel");
+            help = new HelpPanel(helpPanel);
+            pauseCard = root.Q("pause-card");
             bestRow = root.Q("best-row");
             resultsBoard = root.Q("results-board");
             boardList = root.Q("board-list");
@@ -49,7 +53,7 @@ namespace GeometricFlight.UI
 
             resumeButton.clicked += flow.Resume;
             root.Q<Button>("pause-options-button").clicked += ShowOptions;
-            root.Q<Button>("pause-help-button").clicked += () => ShowOverlay(helpPanel, helpBack);
+            root.Q<Button>("pause-help-button").clicked += () => ShowOverlay(helpPanel, help.Open());
             root.Q<Button>("pause-menu-button").clicked += flow.ExitToMenu;
             helpBack.clicked += ShowPause;
             nextButton.clicked += flow.Continue;
@@ -96,7 +100,26 @@ namespace GeometricFlight.UI
             }
         }
 
-        private void ShowPause() => ShowOverlay(pausePanel, resumeButton);
+        private void ShowPause()
+        {
+            ShowRunCard();
+            ShowOverlay(pausePanel, resumeButton);
+        }
+
+        /// <summary>Where the run stands, beside the pause menu's buttons, in the results' terms.</summary>
+        private void ShowRunCard()
+        {
+            if (pauseCard == null) return;
+            RunResults run = flow.SoFar;
+            pauseCard.Q<Label>("pause-time").text = UiScreens.FormatTime(run.Time);
+            pauseCard.Q("pause-round-row").style.display = RunMode.Arena ? DisplayStyle.Flex : DisplayStyle.None;
+            pauseCard.Q<Label>("pause-round").text = Mathf.Max(1, RunMode.ArenaRound).ToString();
+            pauseCard.Q<Label>("pause-targets").text = RunMode.Arena ? run.TargetsDestroyed.ToString()
+                : $"{run.TargetsDestroyed} / {run.TargetsTotal}";
+            pauseCard.Q<Label>("pause-shield").text = $"{run.ShieldRemaining} / {run.ShieldMax}";
+            pauseCard.Q<Label>("pause-accuracy").text = run.ShotsFired == 0 ? "-"
+                : $"{Mathf.RoundToInt(run.Accuracy * 100f)}%";
+        }
 
         /// <summary>A step back leaves a submenu, as on the title screen.</summary>
         private bool LeaveSubmenu()

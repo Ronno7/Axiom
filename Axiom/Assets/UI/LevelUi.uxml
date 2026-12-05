@@ -39,13 +39,25 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="pause-panel" class="panel">
+        <ui:VisualElement name="pause-panel" class="panel panel--wide">
             <ui:Label text="PAUSED" class="panel-title" />
             <ui:Label name="pause-notice" class="body-text pause-notice" />
-            <GeometricFlight.UI.SlantButton name="resume-button" text="RESUME" class="menu-button" />
-            <GeometricFlight.UI.SlantButton name="pause-options-button" text="OPTIONS" class="menu-button" />
-            <GeometricFlight.UI.SlantButton name="pause-help-button" text="HELP" class="menu-button" />
-            <GeometricFlight.UI.SlantButton name="pause-menu-button" text="MAIN MENU" class="menu-button" />
+            <ui:VisualElement class="pause-body">
+                <ui:VisualElement class="pause-buttons">
+                    <GeometricFlight.UI.SlantButton name="resume-button" text="RESUME" class="menu-button" />
+                    <GeometricFlight.UI.SlantButton name="pause-options-button" text="OPTIONS" class="menu-button" />
+                    <GeometricFlight.UI.SlantButton name="pause-help-button" text="HELP" class="menu-button" />
+                    <GeometricFlight.UI.SlantButton name="pause-menu-button" text="MAIN MENU" class="menu-button" />
+                </ui:VisualElement>
+                <!-- Where the run stands (RunMenus), in the results' terms. -->
+                <ui:VisualElement name="pause-card" class="pause-card">
+                    <ui:VisualElement class="stat-row"><ui:Label text="TIME" class="stat-name" /><ui:Label name="pause-time" class="stat-value" /></ui:VisualElement>
+                    <ui:VisualElement name="pause-round-row" class="stat-row"><ui:Label text="ROUND" class="stat-name" /><ui:Label name="pause-round" class="stat-value" /></ui:VisualElement>
+                    <ui:VisualElement class="stat-row"><ui:Label text="TARGETS" class="stat-name" /><ui:Label name="pause-targets" class="stat-value" /></ui:VisualElement>
+                    <ui:VisualElement class="stat-row"><ui:Label text="SHIELD" class="stat-name" /><ui:Label name="pause-shield" class="stat-value" /></ui:VisualElement>
+                    <ui:VisualElement class="stat-row"><ui:Label text="ACCURACY" class="stat-name" /><ui:Label name="pause-accuracy" class="stat-value" /></ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <ui:VisualElement name="results-panel" class="panel">

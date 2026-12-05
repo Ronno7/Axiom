@@ -35,6 +35,31 @@ namespace GeometricFlight.UI
             return null;
         }
 
+        /// <summary>The settings' names on the cockpit's 16-column LCD, short enough to leave room for the value.</summary>
+        public static readonly (string Field, string Lcd)[] LcdNames =
+        {
+            ("steering-sensitivity", "STEER"), ("invert-vertical", "INVERT"), ("cockpit-controller", "COCKPIT"),
+            ("controller-buzzer", "BUZZER"), ("music-volume", "MUSIC"), ("arcade-mode", "CRT"),
+            ("reduced-entry", "FAST ENTRY"),
+        };
+
+        /// <summary>The focused control as the cockpit's LCD mirrors it: a button's caption, or a setting's short name
+        /// with its value (STEER 100%, INVERT OFF), or null.</summary>
+        public static string FocusedLcd(VisualElement root)
+        {
+            for (var e = root.panel?.focusController?.focusedElement as VisualElement; e != null; e = e.parent)
+            {
+                if (e is Button button) return button.text.ToUpperInvariant();
+                if (!(e is Toggle) && !(e is Slider)) continue;
+                string name = null;
+                foreach ((string field, string lcd) in LcdNames) if (field == e.name) name = lcd;
+                name ??= (e is Toggle t ? t.label : ((Slider)e).label).ToUpperInvariant();
+                return e is Toggle toggle ? $"{name} {(toggle.value ? "ON" : "OFF")}"
+                    : $"{name} {Mathf.RoundToInt(((Slider)e).value * 100f)}%";
+            }
+            return null;
+        }
+
         /// <summary>Quits a desktop build. In the editor this exits Play Mode instead.</summary>
         public static void QuitGame()
         {

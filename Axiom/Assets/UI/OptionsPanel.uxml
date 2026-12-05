@@ -1,13 +1,19 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- Grouped by what they change; the line at the bottom explains the selected setting (OptionsPanel). -->
     <ui:VisualElement name="options-panel" class="panel">
         <ui:Label text="OPTIONS" class="panel-title" />
+        <ui:Label text="FLIGHT" class="section-title options-section" />
         <ui:Slider name="steering-sensitivity" label="Steering sensitivity" low-value="0.5" high-value="1.5" value="1" class="option" />
         <ui:Toggle name="invert-vertical" label="Invert vertical steering" class="option" />
+        <ui:Label text="COCKPIT" class="section-title options-section" />
         <ui:Toggle name="cockpit-controller" label="Cockpit controller (USB)" class="option" />
-        <ui:Slider name="controller-buzzer" label="Cockpit buzzer volume" low-value="0" high-value="1" value="0.6" class="option" />
+        <ui:Slider name="controller-buzzer" label="Buzzer volume" low-value="0" high-value="1" value="0.6" class="option" />
+        <ui:Label name="options-sound" text="SOUND" class="section-title options-section" />
         <ui:Slider name="music-volume" label="Music volume" low-value="0" high-value="1" value="0.7" class="option" />
+        <ui:Label text="DISPLAY" class="section-title options-section" />
         <ui:Toggle name="arcade-mode" label="CRT display" class="option" />
         <ui:Toggle name="reduced-entry" label="Reduced entry animation" class="option" />
+        <ui:Label name="options-hint" class="options-hint" />
         <GeometricFlight.UI.SlantButton name="options-back" text="BACK" class="menu-button" />
     </ui:VisualElement>
 </ui:UXML>
