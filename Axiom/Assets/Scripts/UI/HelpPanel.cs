@@ -10,7 +10,7 @@ namespace GeometricFlight.UI
     /// </summary>
     public sealed class HelpPanel
     {
-        public static readonly string[] Pages = { "cockpit", "controller", "keyboard", "run" };
+        public static readonly string[] Pages = { "cockpit", "controller", "keyboard" };
 
         public VisualElement Root { get; }
 
