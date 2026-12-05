@@ -157,6 +157,7 @@ namespace GeometricFlight.Core
                 if (wave != null) arenaTotal += wave.SpawnCount;
             ribbon = new RibbonLesson(ship, transform, skimLaneMaterial, programJet, programMissile);
             match = new FreeForAllMatch(ship, transform, programJet, programMissile);
+            wing = new ProgramWing(ship, transform, programJet, programMissile);
             match.Killed += () => flow?.CountTargets(1, 1);
             Shader.SetGlobalFloat(RevealId, 0f);
             Shader.SetGlobalFloat(BeatId, 0f);
@@ -176,6 +177,37 @@ namespace GeometricFlight.Core
         {
             ribbon?.Dispose();
             match?.Dispose();
+            wing?.Dispose();
+        }
+
+        /// <summary>WAVES' Program jets, every other round from the third.</summary>
+        private ProgramWing wing;
+
+        /// <summary>WAVES' turrets: a shot every 1.4 s at 55 m/s, led 80%, out to 260 m (the tutorial's: 2.2 s, 40 m/s,
+        /// half, 180 m).</summary>
+        private const float WaveTurretInterval = 1.4f, WaveTurretShotSpeed = 55f, WaveTurretLead = 0.8f, WaveTurretReach = 260f;
+
+        /// <summary>The arena modes' climb: two of the tutorial's rings, the second and the fourth, so the nearest stands
+        /// about 200 m from the start rather than 44 m. The others stand down for the run.</summary>
+        private void TrimTheClimb()
+        {
+            if (arc.Length < 4) return;
+            var kept = new[] { arc[1], arc[3] };
+            foreach (RingGate ring in arc)
+                if (ring != null && Array.IndexOf(kept, ring) < 0) ring.gameObject.SetActive(false);
+            arc = kept;
+        }
+
+        /// <summary>WAVES' machinery: the LOCK waves come as orange turrets that fire back, and every turret presses
+        /// harder than the tutorial's.</summary>
+        private void ArmTheWaves()
+        {
+            ShootableTarget turret = encounter != null ? encounter.TemplateWith<EnemyTurret>() : null;
+            if (turret == null) return;
+            turret.GetComponent<EnemyTurret>().SetThreat(WaveTurretInterval, WaveTurretShotSpeed, WaveTurretLead,
+                WaveTurretReach);
+            lockSingleWave?.UseTemplate(turret);
+            lockPairWave?.UseTemplate(turret);
         }
 
         /// <summary>FREE FOR ALL (<see cref="Step.FreeForAll"/>), run after the climb.</summary>
@@ -288,6 +320,8 @@ namespace GeometricFlight.Core
                     killed += wave.State.Total - wave.State.Remaining;
                     total += wave.State.Total;
                 }
+                killed += wing.Total - wing.Remaining;
+                total += wing.Total;
                 levelUi.SetTargetCount(arenaDestroyed + killed, arenaDestroyed + total);
                 return;
             }
@@ -406,6 +440,7 @@ namespace GeometricFlight.Core
                     Card("MISSILE LOCK · READY {ribbon}");
                     break;
                 case Step.FreeForAll:
+                    TrimTheClimb();
                     ribbon.Issue();
                     // RIBBON BATTLE: the ribbon is the only weapon; the gun, LOCK and the EMP hold.
                     if (RunMode.RibbonsOnly && authority != null) authority.WeaponsAvailable = false;
@@ -416,7 +451,9 @@ namespace GeometricFlight.Core
                     Say(RunMode.Name(RunMode.Mode), FirstRoundDelay);
                     break;
                 case Step.Endless:
+                    TrimTheClimb();
                     ribbon.Issue();
+                    ArmTheWaves();
                     endlessRound = 0;
                     RunMode.ArenaRound = 0;
                     roundWaves.Clear();
@@ -564,10 +601,17 @@ namespace GeometricFlight.Core
                 flow?.CountTargets(wave.SpawnCount, wave.SpawnCount);
                 arenaDestroyed += wave.SpawnCount;
             }
-            if (roundWaves.Count == 0 || roundCleared.Count < roundWaves.Count)
+            wing.Tick();
+            if (roundWaves.Count == 0 || roundCleared.Count < roundWaves.Count || wing.Remaining > 0)
             {
                 GuideEndless();
                 return;
+            }
+            if (wing.Total > 0)
+            {
+                flow?.CountTargets(wing.Total, wing.Total);
+                arenaDestroyed += wing.Total;
+                wing.Clear();
             }
             if (shield != null) shield.Refill(Mathf.Min(shield.State.Max, shield.State.Current + 1));
             Say("ROUND " + endlessRound + " CLEAR", RoundBreak);
@@ -590,6 +634,7 @@ namespace GeometricFlight.Core
             }
             PlaceRound();
             foreach (ArenaEncounter wave in roundWaves) wave.Restart();
+            wing.Launch(endlessRound);
             Say("ROUND " + endlessRound, 3f);
         }
 

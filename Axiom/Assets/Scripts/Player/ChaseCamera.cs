@@ -49,6 +49,10 @@ namespace GeometricFlight.Player
         /// <summary>The camera stays exactly where it is: it holds on a crash, and still over a rebuild.</summary>
         public bool Held { get; set; }
 
+        /// <summary>The rail's close framing even off the rail (an arena run's ship building at the stadium's start); let
+        /// go, the view eases out to the arena framing.</summary>
+        public bool CloseFraming { get; set; }
+
         [Tooltip("The farthest a full kick throws the view, metres.")]
         [SerializeField, Min(0f)] private float kickDistance = 0.9f;
         [Tooltip("How fast a kick settles, its share a second.")]
@@ -130,7 +134,7 @@ namespace GeometricFlight.Player
             view.fieldOfView = fieldOfView;
             chase = position;
             springVelocity = target.Velocity;
-            framing = target.RailReleased ? 1f : 0f;
+            framing = target.RailReleased && !CloseFraming ? 1f : 0f;
             chaseRotation = rotation;
             targetBlend = 0f;
             trackDirection = Vector3.zero;
@@ -193,7 +197,7 @@ namespace GeometricFlight.Player
         {
             if (Held) return;
             ArenaFlightState s = target.State;
-            framing = Mathf.MoveTowards(framing, target.RailReleased ? 1f : 0f, Time.deltaTime / framingTime);
+            framing = Mathf.MoveTowards(framing, target.RailReleased && !CloseFraming ? 1f : 0f, Time.deltaTime / framingTime);
             Vector3 ideal = s.Position + s.Attitude * Offset();
             if (!placed || Time.deltaTime <= 0f || Time.frameCount == resetFrame)
             {

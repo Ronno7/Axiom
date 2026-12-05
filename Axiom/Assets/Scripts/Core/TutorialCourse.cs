@@ -167,7 +167,7 @@ namespace GeometricFlight.Core
                 ClearLesson();
                 return;
             }
-            if (RunMode.Arena && SkipToArena()) return; // the arena mode flies straight from the entry into the stadium
+            if (RunMode.Arena && ArriveInArena()) return; // an arena run arrives in the stadium, not on the rail
 
             float z = flight.transform.position.z;
             while (reached + 1 < checkpoints.Length && z >= checkpoints[reached + 1].z)
@@ -354,12 +354,26 @@ namespace GeometricFlight.Core
 
         /// <summary>Developer skip: the ship jumps from the rail to the arena's retry point, which releases it there and
         /// starts the arena's lessons. The rail seals behind as usual.</summary>
+        /// <summary>Straight to the stadium's start, at once (the dev panel and the mastery range).</summary>
         public bool SkipToArena()
         {
             if (!CanSkip || arena == null) return false;
             Teleport(arena.RetryPosition);
             return true;
         }
+
+        /// <summary>An arena run arrives in the stadium: the ship builds standing still at its start while the view
+        /// fades in (the entry's cover), rather than flying the rail.</summary>
+        private bool ArriveInArena()
+        {
+            if (!CanSkip || arena == null) return false;
+            rebuild.Arrive(arena.RetryPosition, ArrivalSeconds, FlyInSeconds);
+            return true;
+        }
+
+        /// <summary>Seconds an arena run's ship takes to build at the stadium's start, then to fly in at its slowest
+        /// while the view eases out, before control.</summary>
+        public const float ArrivalSeconds = 4.5f, FlyInSeconds = 1.5f;
 
         private bool CanSkip => flow.State == RunState.Playing && OnRail && !Rebuilding;
 
