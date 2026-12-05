@@ -22324,6 +22324,7 @@ MonoBehaviour:
   rotationLag: 0.06
   baseFieldOfView: 62
   speedFieldOfView: 10
+  surgeFieldOfView: 9
   arenaDistance: 24
   arenaHeight: 5
   framingTime: 1.2
@@ -22646,6 +22647,7 @@ MonoBehaviour:
   - {fileID: 319856789}
   - {fileID: 1945999531}
   - {fileID: 427777154}
+  constructionMaterial: {fileID: 2100000, guid: be066a1542ade4d4ba52b48bbcd4652e, type: 2}
   codeFont: {fileID: 12800000, guid: ef8aa2520fcff864d93526080dc42a35, type: 3}
   returning: 0
 --- !u!4 &463723347
@@ -33152,6 +33154,7 @@ MonoBehaviour:
   stationDistance: 520
   stationNearest: 480
   empStationNearest: 300
+  firstLockDistance: {x: 680, y: 600}
   stationAngle: 110
   stationWaitSeconds: 4
   clearCallSeconds: 3
@@ -37439,6 +37442,7 @@ MonoBehaviour:
   edgeMaterial: {fileID: 2100000, guid: aaab85130ea83e646b300980bee56099, type: 2}
   markingMaterial: {fileID: 2100000, guid: 27f14f38a22589c4cb7a18b5ad1e1414, type: 2}
   glassMaterial: {fileID: 2100000, guid: 550d42e72715df54788da7cc5c8915d7, type: 2}
+  constructionMaterial: {fileID: 2100000, guid: be066a1542ade4d4ba52b48bbcd4652e, type: 2}
 --- !u!4 &856377859
 Transform:
   m_ObjectHideFlags: 0
@@ -53850,6 +53854,8 @@ MonoBehaviour:
       rechargeDelay: 1
       rechargeTime: 6
     surgeFade: 1.2
+    surgeOverdrive: 0.3
+    surgeHold: 0.6
     stickExpo: 1.7
     twistExpo: 2
   pushToDive: 1

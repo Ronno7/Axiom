@@ -101,6 +101,9 @@ namespace GeometricFlight.Presentation
         [SerializeField] private Material surfaceMaterial, ribMaterial, edgeMaterial, markingMaterial;
         [Tooltip("For a section's glass surfaces: transparent, so it shows when the walls around it are built.")]
         [SerializeField] private Material glassMaterial;
+        [Tooltip("Optional: what the kit and the glass are drawn in while the surfaces' front crosses them, cut off at "
+                 + "the front (_BuildFront, world Z). Empty: each appears whole once the front has passed it.")]
+        [SerializeField] private Material constructionMaterial;
 
         private static readonly int FrontId = Shader.PropertyToID("_BuildFront");
         private static readonly int DrawLengthId = Shader.PropertyToID("_DrawLength");
@@ -109,8 +112,8 @@ namespace GeometricFlight.Presentation
         private readonly List<Object> generated = new List<Object>();
         private readonly List<Renderer> surfaces = new List<Renderer>(), ribs = new List<Renderer>();
         private readonly List<Renderer> edges = new List<Renderer>(), markings = new List<Renderer>();
-        private readonly List<(GameObject Piece, float WorldZ)> pieces = new List<(GameObject, float)>();
-        private readonly List<(Renderer Glass, float WorldZ)> panes = new List<(Renderer, float)>();
+        /// <summary>The kit standing in the passage and its glass, drawn in by the surfaces' front.</summary>
+        private BuildCrossing kit;
         private readonly List<float> allRibs = new List<float>();
         private MaterialPropertyBlock block;
         private bool rebuildRequested;
@@ -210,6 +213,7 @@ namespace GeometricFlight.Presentation
             Release();
             if (surfaceMaterial == null || ribMaterial == null || edgeMaterial == null || markingMaterial == null) return;
             block ??= new MaterialPropertyBlock();
+            kit = new BuildCrossing(constructionMaterial);
 
             List<(Section Shape, float From, float To)> spans = Spans();
             for (int i = 0; i < spans.Count; i++)
@@ -228,8 +232,7 @@ namespace GeometricFlight.Presentation
                     surfaces.Add(Part("Roof " + label, BuildSurfaces(outline, chunk, shape, true, false), surfaceMaterial));
                     if (glassMaterial != null && (shape.glassCeiling || shape.glassLeftWall || shape.glassRightWall
                             || WindowOverlaps(chunk[0], chunk[chunk.Count - 1])))
-                        panes.Add((Part("Glass " + label, BuildSurfaces(outline, chunk, shape, false, true), glassMaterial),
-                            transform.TransformPoint(0f, 0f, chunk[0]).z));
+                        kit.Add(Part("Glass " + label, BuildSurfaces(outline, chunk, shape, false, true), glassMaterial));
                     ribs.Add(Part("Ribs " + label, BuildRibs(outline, path, chunk), ribMaterial));
                     edges.Add(Part("Edges " + label, BuildEdges(outline, chunk, shape), edgeMaterial));
                 }
@@ -281,11 +284,8 @@ namespace GeometricFlight.Presentation
             // Edge and marking lines draw along Z; the draw length sets their glowing tip (8% of it).
             foreach (Renderer r in edges) Apply(r, edgeFront, 100f);
             foreach (Renderer r in markings) Apply(r, markingFront, 60f);
-            foreach ((Renderer pane, float worldZ) in panes)
-                if (pane != null) pane.enabled = surfaceFront >= worldZ;
-            // Kit pieces stand once the walls around them are built.
-            foreach ((GameObject piece, float worldZ) in pieces)
-                if (piece != null && piece.activeSelf != surfaceFront >= worldZ) piece.SetActive(surfaceFront >= worldZ);
+            // The kit and the glass build with the walls around them.
+            kit?.Sample(surfaceFront);
         }
 
         private void Apply(Renderer target, float front, float drawLength)
@@ -508,7 +508,7 @@ namespace GeometricFlight.Presentation
             piece.transform.localPosition = localPosition;
             piece.transform.localRotation = localRotation;
             generated.Add(piece);
-            pieces.Add((piece, transform.TransformPoint(0f, 0f, localPosition.z).z));
+            kit.Add(piece);
         }
 
         private void Collider(string colliderName, Vector3 localPosition, Quaternion localRotation, Vector3 size)
@@ -547,8 +547,7 @@ namespace GeometricFlight.Presentation
             ribs.Clear();
             edges.Clear();
             markings.Clear();
-            pieces.Clear();
-            panes.Clear();
+            kit = null;
             allRibs.Clear();
         }
 

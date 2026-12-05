@@ -199,11 +199,22 @@ namespace GeometricFlight.Tests
         }
 
         private string Status => Flow == null ? "No scene yet."
-            : $"Step {Lessons.Current}, state {Flow.State}, line '{Header}'.";
+            : $"Step {Lessons.Current}, state {Flow.State}, line '{Header}'; entry held {Flow.EntryHeld}, started "
+              + $"{Flow.EntryStarted}; cockpit connected {ControllerService.Instance.State.Connected}, FIRE "
+              + $"{ControllerService.Instance.State.Fire}; menu focus "
+              + $"'{(MenuRoot.focusController?.focusedElement as VisualElement)?.name}' (trail {focusTrail}).";
+
+        private string focusTrail = "", lastFocus;
 
         private void Tick()
         {
             if (Flow == null) return;
+            string focus = (MenuRoot.focusController?.focusedElement as VisualElement)?.name ?? "none";
+            if (focus != lastFocus)
+            {
+                focusTrail += $" {Time.realtimeSinceStartup:0.00}:{focus}";
+                lastFocus = focus;
+            }
             if (hull.enabled && !Flow.EntryHeld) hull.enabled = false;
             // Someone switching windows during a run mustn't stop it. LosingFocusPauses checks this directly.
             if (Flow.State == RunState.Paused && Flow.PauseReason == PauseReason.FocusLost) Flow.Resume();

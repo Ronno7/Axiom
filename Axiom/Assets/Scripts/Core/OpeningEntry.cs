@@ -43,6 +43,9 @@ namespace GeometricFlight.Core
         [Tooltip("Course pieces inside the passage. Each appears once the walls around it are built, so "
                + "nothing floats outside unfinished walls.")]
         [SerializeField] private GameObject[] buildWithPassage;
+        [Tooltip("Optional: what a course piece is drawn in while the surfaces' front crosses it, cut off at the front "
+                 + "(_BuildFront, world Z). Empty: a piece appears whole once the front has passed it.")]
+        [SerializeField] private Material constructionMaterial;
         [Tooltip("Monospace font for the pop-up code windows.")]
         [SerializeField] private Font codeFont;
         [Tooltip("Both destinations use the same entry. Actual progression routing belongs to the later journey work.")]
@@ -67,7 +70,7 @@ namespace GeometricFlight.Core
         private EntryTerminal terminal;
         private EntryCodeTerminals codeWindows;
         private readonly List<Renderer> hiddenOutside = new List<Renderer>();
-        private readonly List<Renderer> awaitingWalls = new List<Renderer>();
+        private BuildCrossing awaitingWalls;
         private bool previousFire = true, previousConnection;
         private int coveredFrame = -1;
         private readonly List<DepartureElement> departure = new List<DepartureElement>();
@@ -129,11 +132,13 @@ namespace GeometricFlight.Core
                     if (group != null)
                         foreach (Renderer part in group.GetComponentsInChildren<Renderer>())
                             if (part.enabled) { part.enabled = false; hiddenOutside.Add(part); }
+            awaitingWalls = new BuildCrossing(constructionMaterial);
             if (buildWithPassage != null)
                 foreach (GameObject piece in buildWithPassage)
                     if (piece != null)
                         foreach (Renderer part in piece.GetComponentsInChildren<Renderer>())
-                            if (part.enabled) { part.enabled = false; awaitingWalls.Add(part); }
+                            if (part.enabled) awaitingWalls.Add(part);
+            awaitingWalls.Sample(float.NegativeInfinity);
             menu.PlayRequested += Begin;
             flow.StateChanged += OnRunState;
             shield.Hit += OnShieldHit;
@@ -149,9 +154,11 @@ namespace GeometricFlight.Core
             ControllerState device = ControllerService.Instance.State;
             bool cockpit = device.Connected && device.Fire;
             ControllerService.Instance.BeginRun(cockpit);
-            foreach (string name in new[] { "game-title", "play-button", "options-button", "help-button", "quit-button" })
+            foreach (string name in new[] { "game-title", "play-button", "arena-button", "options-button", "help-button",
+                         "quit-button", "title-board" })
             {
                 VisualElement element = root.Q(name);
+                if (element == null) continue;
                 Translate t = element.resolvedStyle.translate;
                 departure.Add(new DepartureElement { Element = element,
                     Translation = new Vector2(t.x.value, t.y.value),
@@ -275,6 +282,7 @@ namespace GeometricFlight.Core
                 presentation.Sample(clock, Duration);
                 SampleBuild();
                 tailComplete = clock >= Duration + presentation.TraceSeconds && passage.IsComplete;
+                if (tailComplete) RevealBuilt(float.PositiveInfinity); // anything past the passage's end stands too
             }
             if (controlReportAt >= 0f && clock >= controlReportAt)
             {
@@ -403,18 +411,9 @@ namespace GeometricFlight.Core
             return from + speed * (clock - start);
         }
 
-        /// <summary>Shows course pieces whose walls now exist around them.</summary>
-        private void RevealBuilt(float surfaceFront)
-        {
-            for (int i = awaitingWalls.Count - 1; i >= 0; i--)
-            {
-                Renderer part = awaitingWalls[i];
-                if (part == null) { awaitingWalls.RemoveAt(i); continue; }
-                if (part.bounds.max.z > surfaceFront) continue;
-                part.enabled = true;
-                awaitingWalls.RemoveAt(i);
-            }
-        }
+        /// <summary>Course pieces build with the walls around them: drawn in along their length as the surfaces' front
+        /// crosses them, whole once it has passed.</summary>
+        private void RevealBuilt(float surfaceFront) => awaitingWalls.Sample(surfaceFront);
 
         private void RevealInside()
         {
