@@ -10,7 +10,58 @@ namespace GeometricFlight.Presentation
     public static class PlaceholderSounds
     {
         private const int Rate = 24000;
-        private static AudioClip impact, build, ribbonDerez, sightClose;
+        private static AudioClip impact, build, ribbonDerez, sightClose, lockWarning, missileInbound, gunShot, shotHit,
+            targetKill, empCharge;
+
+        /// <summary>One shot of the gun: a soft falling chirp, 50 ms, quiet enough for eight a second.</summary>
+        public static AudioClip GunShot => gunShot != null ? gunShot : gunShot = MakeChirp("Gun shot (placeholder)", 0.05f, 1500f, 650f, 0.25f);
+
+        /// <summary>A shot landing on a target: a bright metallic tick, 45 ms.</summary>
+        public static AudioClip ShotHit => shotHit != null ? shotHit : shotHit = MakeChirp("Shot hit (placeholder)", 0.045f, 3400f, 2800f, 0.5f);
+
+        /// <summary>A target derezzed by your fire: a low thump under a falling crystalline zing, 0.55 s.</summary>
+        public static AudioClip TargetKill => targetKill != null ? targetKill : targetKill = MakeTargetKill();
+
+        /// <summary>The EMP drawing in its charge: a whine rising over 0.45 s into the blast.</summary>
+        public static AudioClip EmpCharge => empCharge != null ? empCharge : empCharge = MakeChirp("EMP charge (placeholder)", 0.45f, 220f, 1760f, 0f);
+
+        /// <summary>A tone gliding from <paramref name="from"/> to <paramref name="to"/> Hz with <paramref name="noise"/> of
+        /// grit, fading out; short ones are clicks, long ones whines.</summary>
+        private static AudioClip MakeChirp(string name, float seconds, float from, float to, float noise)
+        {
+            var samples = new float[(int)(Rate * seconds)];
+            var random = new System.Random(name.Length);
+            float phase = 0f;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float t = i / (float)Rate, share = t / seconds;
+                phase += 2f * Mathf.PI * Mathf.Lerp(from, to, share) / Rate;
+                float body = Mathf.Sin(phase) + 0.3f * Mathf.Sin(2f * phase);
+                float grit = ((float)random.NextDouble() * 2f - 1f) * noise;
+                float envelope = Mathf.Clamp01(t / 0.003f) * (seconds > 0.2f ? Mathf.SmoothStep(0f, 1f, share) * Mathf.Clamp01((seconds - t) / 0.03f)
+                    : Mathf.Exp(-share * 4f));
+                samples[i] = 0.4f * (body + grit) * envelope;
+            }
+            return Clip(name, samples);
+        }
+
+        private static AudioClip MakeTargetKill()
+        {
+            const float Seconds = 0.55f;
+            var samples = new float[(int)(Rate * Seconds)];
+            var random = new System.Random(41);
+            float zing = 0f;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float t = i / (float)Rate;
+                float thump = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(140f, 55f, Mathf.Clamp01(t / 0.25f)) * t) * Mathf.Exp(-t * 9f);
+                zing += 2f * Mathf.PI * Mathf.Lerp(2600f, 900f, Mathf.Clamp01(t / 0.4f)) / Rate;
+                float fall = Mathf.Sin(zing) * Mathf.Exp(-t * 7f);
+                float burst = ((float)random.NextDouble() * 2f - 1f) * Mathf.Exp(-t * 28f);
+                samples[i] = Mathf.Clamp01(t / 0.003f) * (0.55f * thump + 0.25f * fall + 0.3f * burst);
+            }
+            return Clip("Target kill (placeholder)", samples);
+        }
 
         /// <summary>A low thump under a short burst of noise, about 0.45 s.</summary>
         public static AudioClip ShipImpact => impact != null ? impact : impact = MakeImpact();
@@ -22,6 +73,29 @@ namespace GeometricFlight.Presentation
         public static AudioClip RibbonDerez => ribbonDerez != null ? ribbonDerez : ribbonDerez = MakeRibbonDerez();
         /// <summary>The gun sight closing on a target: a short, dry two-tone click, 60 ms.</summary>
         public static AudioClip SightClose => sightClose != null ? sightClose : sightClose = MakeSightClose();
+
+        /// <summary>A Program building its lock on the ship: a soft two-tone warble, low then high, 0.2 s.</summary>
+        public static AudioClip LockWarning => lockWarning != null ? lockWarning : lockWarning = MakeWarning(0.2f, 1046.5f, 1396.9f);
+
+        /// <summary>A Program's missile homing on the ship: one hard, bright beep, 80 ms, repeated fast.</summary>
+        public static AudioClip MissileInbound => missileInbound != null ? missileInbound : missileInbound = MakeWarning(0.08f, 1975.5f, 1975.5f);
+
+        /// <summary>A beep that holds <paramref name="first"/> for its first half and <paramref name="second"/> for the
+        /// rest, square-ish (odd harmonics) for an alarm's edge, with short fades so it never clicks.</summary>
+        private static AudioClip MakeWarning(float seconds, float first, float second)
+        {
+            var samples = new float[(int)(Rate * seconds)];
+            float phase = 0f;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float t = i / (float)Rate;
+                phase += 2f * Mathf.PI * (t < seconds * 0.5f ? first : second) / Rate;
+                float tone = Mathf.Sin(phase) + Mathf.Sin(3f * phase) / 3f + Mathf.Sin(5f * phase) / 5f;
+                float edge = Mathf.Clamp01(t / 0.005f) * Mathf.Clamp01((seconds - t) / 0.01f);
+                samples[i] = 0.35f * tone * edge;
+            }
+            return Clip("Missile warning (placeholder)", samples);
+        }
 
         private static AudioClip MakeSightClose()
         {

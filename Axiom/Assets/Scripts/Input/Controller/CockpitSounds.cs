@@ -34,6 +34,15 @@ namespace GeometricFlight.Input
         /// <summary>The EMP's blast: a fast fall, the rumble motor carrying the low end.</summary>
         public static readonly (int hz, int ms)[] EmpBlast = { (3136, 50), (2349, 50), (1568, 60), (1047, 320) };
 
+        /// <summary>A target derezzed by your fire: G7 down to D7 and back up, bright and quick.</summary>
+        public static readonly (int hz, int ms)[] Kill = { (3136, 40), (2349, 40), (3136, 110) };
+
+        /// <summary>A Program building its lock on the ship: C7 then G7, a warble repeated slowly.</summary>
+        public static readonly (int hz, int ms)[] LockWarning = { (2093, 70), (1, 30), (3136, 70) };
+
+        /// <summary>A Program's missile homing on the ship: one sharp G7, repeated fast.</summary>
+        public static readonly (int hz, int ms)[] MissileInbound = { (3136, 60) };
+
         /// <summary>The throttle lever's signal is lost: A6 falling to D6.</summary>
         public static readonly (int hz, int ms)[] ThrottleLost = { (1760, 120), (1175, 220) };
 

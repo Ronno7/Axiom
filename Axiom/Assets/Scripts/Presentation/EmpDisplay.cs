@@ -1,5 +1,6 @@
 using GeometricFlight.Combat;
 using GeometricFlight.Input;
+using GeometricFlight.Player;
 using UnityEngine;
 
 namespace GeometricFlight.Presentation
@@ -20,6 +21,7 @@ namespace GeometricFlight.Presentation
         private AudioSource sound;
         private AudioClip impact;
         private bool impactPlayed;
+        private ChaseCamera chase;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         private void Awake()
@@ -73,6 +75,8 @@ namespace GeometricFlight.Presentation
             shell.SetPositionAndRotation(weapon.Origin, weapon.Orientation);
             impactPlayed = false;
             sound.Stop();
+            sound.PlayOneShot(PlaceholderSounds.EmpCharge, 0.7f); // the charge draws in before the blast
+            Rumble.Play(Rumble.Event.EmpCharge);
             ControllerService.Current?.Display.Flash(LcdGlyph.Center("EMP DISCHARGED"),
                 LcdGlyph.Center("CHARGE SPENT"), Time.unscaledTimeAsDouble + 3.5);
         }
@@ -110,7 +114,9 @@ namespace GeometricFlight.Presentation
             if (!weapon.Compressing && !impactPlayed && Time.timeScale > 0f)
             {
                 impactPlayed = true;
-                sound.PlayOneShot(impact);
+                sound.PlayOneShot(impact, 1.3f);
+                if (chase == null) chase = FindAnyObjectByType<ChaseCamera>();
+                chase?.Kick(1f);
                 ControllerService.Current?.PlayNotes(CockpitSounds.EmpBlast);
                 Rumble.Play(Rumble.Event.Emp);
             }

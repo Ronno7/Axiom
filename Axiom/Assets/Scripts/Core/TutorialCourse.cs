@@ -132,6 +132,7 @@ namespace GeometricFlight.Core
 
         private bool TakeOverDestroyedShip()
         {
+            if (RunMode.Arena) return false; // in the arena mode a lost ship ends the run
             if (!OnRail && !InArenaLessons) return false;
             if (OnRail) rebuild.Begin(new Vector3(0f, flightLineY, RetryZ), RestoreRailBehind);
             else
@@ -166,6 +167,7 @@ namespace GeometricFlight.Core
                 ClearLesson();
                 return;
             }
+            if (RunMode.Arena && SkipToArena()) return; // the arena mode flies straight from the entry into the stadium
 
             float z = flight.transform.position.z;
             while (reached + 1 < checkpoints.Length && z >= checkpoints[reached + 1].z)

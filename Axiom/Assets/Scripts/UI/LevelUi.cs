@@ -303,12 +303,13 @@ namespace GeometricFlight.UI
                     : "Controller disconnected. Reconnect it, or resume with the keyboard.";
         }
 
-        /// <summary>MISSILE while a Program holds a lock on the ship, flashing while its missile homes on it: the panel's
-        /// MISSILE light, on screen.</summary>
+        /// <summary>LOCKED ON while a Program builds a lock on the ship, then MISSILE, flashing, while its missile homes on
+        /// it: the panel's MISSILE light, on screen (MissileAlarm sounds it).</summary>
         private void UpdateMissileWarning()
         {
             MissileThreat threat = flow.State == RunState.Playing ? ProgramMissiles.Threat(flight.transform) : MissileThreat.None;
             missileLabel.style.display = threat != MissileThreat.None ? DisplayStyle.Flex : DisplayStyle.None;
+            missileLabel.text = threat == MissileThreat.Locked ? "LOCKED ON" : "MISSILE";
             missileLabel.EnableInClassList("hud-missile--flash",
                 threat == MissileThreat.Launched && CockpitLights.MissileLit(threat, Time.unscaledTime));
         }

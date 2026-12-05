@@ -81,6 +81,10 @@ namespace GeometricFlight.UI
         private ShootableTarget flashTarget;
         private int flashHits;
         private float flashAt = -1f;
+        private int shotsHeard, hitsHeard;
+        private float hitHeardAt = float.NegativeInfinity;
+        /// <summary>The fewest seconds between two hit ticks, so a stream of hits stays a rattle, not a drone.</summary>
+        private const float HitTickGap = 0.07f;
 
         [Tooltip("The player's jet the HUD flies with.")]
         [SerializeField] private ShipFlight player;
@@ -134,9 +138,26 @@ namespace GeometricFlight.UI
             meta?.RemoveFromHierarchy();
         }
 
-        /// <summary>The meta beat: the shield down to its last segment tears the screen once.</summary>
+        /// <summary>The gun heard as it fires, and every shot that lands heard and felt as a tick.</summary>
+        private void SoundTheGun()
+        {
+            if (gun == null) return;
+            if (gun.ShotsFired < shotsHeard || gun.Hits < hitsHeard) shotsHeard = hitsHeard = 0; // a new run
+            if (gun.ShotsFired > shotsHeard && Time.timeScale > 0f) sound.PlayOneShot(PlaceholderSounds.GunShot, 0.22f);
+            shotsHeard = gun.ShotsFired;
+            if (gun.Hits > hitsHeard && Time.unscaledTime - hitHeardAt >= HitTickGap && Time.timeScale > 0f)
+            {
+                hitHeardAt = Time.unscaledTime;
+                sound.PlayOneShot(PlaceholderSounds.ShotHit, 0.5f);
+                Rumble.Play(Rumble.Event.ShotHit);
+            }
+            hitsHeard = gun.Hits;
+        }
+
+        /// <summary>A hit on the ship jolts the view; the shield down to its last segment also tears the screen once.</summary>
         private void OnHit(int remaining)
         {
+            chase?.Kick(remaining == 0 ? 1f : 0.6f);
             if (remaining != 1) return;
             glitchUntil = Time.unscaledTime + GlitchSeconds;
             glitchSeed = Time.frameCount;
@@ -161,6 +182,9 @@ namespace GeometricFlight.UI
             if (target.transform == ribbonStruck && Time.time - ribbonStruckAt < 0.2f) return;
             AddKill(target.transform.position, Light);
             Rumble.Play(Rumble.Event.Kill);
+            sound.PlayOneShot(PlaceholderSounds.TargetKill, 0.8f);
+            ControllerService.Current?.PlayNotes(CockpitSounds.Kill);
+            chase?.Kick(0.35f);
         }
 
         private void AddKill(Vector3 point, Color colour)
@@ -173,6 +197,7 @@ namespace GeometricFlight.UI
         private void LateUpdate()
         {
             if (root == null || flight == null) return;
+            SoundTheGun();
             Camera view = Camera.main;
             // The sight and SAFE mark whenever you fly (the rail has targets too); Programs, the target view and the radar
             // in the arena.

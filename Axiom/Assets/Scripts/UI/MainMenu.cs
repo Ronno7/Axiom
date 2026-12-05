@@ -1,3 +1,4 @@
+using GeometricFlight.Core;
 using GeometricFlight.Input;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -38,6 +39,7 @@ namespace GeometricFlight.UI
                 root.Q("game-title").style.backgroundImage = Background.FromRenderTexture(titleTexture);
 
             playButton.clicked += RequestPlay;
+            root.Q<Button>("arena-button").clicked += RequestArena;
             root.Q<Button>("options-button").clicked += () => { if (!Suspended) ShowOptions(); };
             root.Q<Button>("help-button").clicked += () => { if (!Suspended) UiScreens.ShowOnly(helpPanel, helpBack, Panels); };
             root.Q<Button>("quit-button").clicked += () => { if (!Suspended) UiScreens.QuitGame(); };
@@ -48,10 +50,17 @@ namespace GeometricFlight.UI
 
         private VisualElement[] Panels => new[] { titlePanel, options.Root, helpPanel };
 
-        /// <summary>PLAY, as the button presses it (the dev flight range presses it too).</summary>
-        public void RequestPlay()
+        /// <summary>PLAY, as the button presses it (the dev flight range presses it too): the tutorial.</summary>
+        public void RequestPlay() => Request(false);
+
+        /// <summary>ARENA: the entry, then straight into the stadium for endless rounds.</summary>
+        public void RequestArena() => Request(true);
+
+        private void Request(bool arena)
         {
-            if (!Suspended) PlayRequested?.Invoke();
+            if (Suspended) return;
+            RunMode.Arena = arena;
+            PlayRequested?.Invoke();
         }
 
         // The LCD mirrors the selected item.
@@ -67,7 +76,7 @@ namespace GeometricFlight.UI
             ControllerState cockpit = ControllerService.Instance.State;
             bool armed = cockpit.Connected && cockpit.Armed;
             string bottom = armed ? $"{LcdGlyph.Right} ARM TO SAFE" : focused == null ? ""
-                : focused == "PLAY" ? $"{LcdGlyph.Right} PLAY [FIRE]" : $"{LcdGlyph.Right} {focused}";
+                : focused == "PLAY" || focused == "ARENA" ? $"{LcdGlyph.Right} {focused} [FIRE]" : $"{LcdGlyph.Right} {focused}";
             ControllerService.Instance.Display.Show(LcdTitle, bottom);
         }
 

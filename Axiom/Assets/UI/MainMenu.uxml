@@ -7,7 +7,10 @@
     <ui:VisualElement name="screen" class="screen screen--menu">
         <ui:VisualElement name="title-panel" class="panel panel--bare">
             <ui:VisualElement name="game-title" class="game-title" />
-            <GeometricFlight.UI.SlantButton name="play-button" style="margin-left: 67px;" text="PLAY" class="menu-button menu-button--primary">
+            <GeometricFlight.UI.SlantButton name="play-button" style="margin-left: 89px;" text="PLAY" class="menu-button menu-button--primary">
+                <ui:VisualElement class="focus-marker" picking-mode="Ignore" />
+            </GeometricFlight.UI.SlantButton>
+            <GeometricFlight.UI.SlantButton name="arena-button" style="margin-left: 67px;" text="ARENA" class="menu-button">
                 <ui:VisualElement class="focus-marker" picking-mode="Ignore" />
             </GeometricFlight.UI.SlantButton>
             <GeometricFlight.UI.SlantButton name="options-button" style="margin-left: 45px;" text="OPTIONS" class="menu-button">

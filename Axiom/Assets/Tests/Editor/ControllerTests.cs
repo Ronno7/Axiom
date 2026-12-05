@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
+using GeometricFlight.Combat;
 using GeometricFlight.Input;
 using NUnit.Framework;
 using UnityEngine;
@@ -104,7 +105,8 @@ namespace GeometricFlight.Tests
             foreach (var figure in new[] { CockpitSounds.WaveIncoming, CockpitSounds.WaveCleared, CockpitSounds.ShieldHit,
                          CockpitSounds.ShieldGone, CockpitSounds.SlowZone, CockpitSounds.FastZone, CockpitSounds.Armed,
                          CockpitSounds.Safe, CockpitSounds.Refused, CockpitSounds.MissileAway, CockpitSounds.EmpBlast,
-                         CockpitSounds.ThrottleLost, CockpitSounds.PaintStep(19) })
+                         CockpitSounds.ThrottleLost, CockpitSounds.PaintStep(19), CockpitSounds.LockWarning,
+                         CockpitSounds.MissileInbound, CockpitSounds.Kill })
             {
                 Assert.That(figure.Length, Is.InRange(1, 4), "up to four notes");
                 foreach (var (hz, ms) in figure)
@@ -113,6 +115,38 @@ namespace GeometricFlight.Tests
                     Assert.That(ms, Is.InRange(1, 2000));
                 }
             }
+        }
+
+        [Test]
+        public void TheMissileAlarmBeatsFasterOnceTheMissileIsAway()
+        {
+            Assert.That(GeometricFlight.Presentation.MissileAlarm.Beat(MissileThreat.None), Is.Zero, "silent with no threat");
+            Assert.That(GeometricFlight.Presentation.MissileAlarm.Beat(MissileThreat.Locked), Is.GreaterThan(0f));
+            Assert.That(GeometricFlight.Presentation.MissileAlarm.Beat(MissileThreat.Launched),
+                Is.LessThan(GeometricFlight.Presentation.MissileAlarm.Beat(MissileThreat.Locked)), "the missile is the urgent one");
+        }
+
+        [Test]
+        public void ATapOnMenuPausesAndAHoldLooks()
+        {
+            Assert.That(MenuButton.Tapped(false, true, 0.15f), Is.True, "a tap pauses on release");
+            Assert.That(MenuButton.Tapped(true, true, 0.15f), Is.False, "not while still held");
+            Assert.That(MenuButton.Tapped(false, true, 0.6f), Is.False, "a hold never pauses");
+            Assert.That(MenuButton.Looking(true, 0.1f), Is.False, "a tap doesn't look");
+            Assert.That(MenuButton.Looking(true, MenuButton.HoldSeconds), Is.True, "a hold looks");
+            Assert.That(MenuButton.Looking(false, 2f), Is.False, "released, it stops");
+        }
+
+        [Test]
+        public void TheSkimRibbonStandsAheadOnTheWayToTheMiddle()
+        {
+            GeometricFlight.Core.RibbonLesson.SkimLine(new Vector3(600f, 124f, 0f), Vector3.zero, 1000f,
+                out Vector3 near, out Vector3 ahead, out float length);
+            Assert.That(ahead.x, Is.EqualTo(-1f).Within(1e-4f), "toward the centre");
+            Assert.That(near.x, Is.EqualTo(540f).Within(1e-3f), "its near end just ahead");
+            Assert.That(near.y, Is.InRange(25f, 60f), "at a flying height, even from high up");
+            Assert.That(near.x - length, Is.GreaterThan(-1000f + 100f), "clear of the far wall");
+            Assert.That(length, Is.GreaterThan(400f), "long enough to skim");
         }
 
         [Test]

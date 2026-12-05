@@ -102,29 +102,52 @@ namespace GeometricFlight.UI
             // The numbers captured when the run ended (the cockpit LCD shows the same ones).
             RunResults results = flow.Results;
             bool completed = results.Completed;
-            resultsTitle.text = completed ? flow.CompletedTitle : "SHIP DESTROYED";
+            resultsTitle.text = RunMode.Arena ? "ROUND " + RunMode.ArenaRound : completed ? flow.CompletedTitle : "SHIP DESTROYED";
             SetStat("result-time", UiScreens.FormatTime(results.Time));
-            SetStat("result-targets", $"{results.TargetsDestroyed} / {results.TargetsTotal}");
+            // The arena mode has no fixed total (the rail it skips isn't counted): just the kills.
+            SetStat("result-targets", RunMode.Arena ? results.TargetsDestroyed.ToString()
+                : $"{results.TargetsDestroyed} / {results.TargetsTotal}");
             SetStat("result-accuracy", results.ShotsFired == 0 ? "-" : $"{Mathf.RoundToInt(results.Accuracy * 100f)}%");
             SetStat("result-shield", $"{results.ShieldRemaining} / {results.ShieldMax}");
-            float best = PlayerPrefs.GetFloat(BestKey, 0f);
-            bool newBest = completed && (best <= 0f || results.Time < best);
-            if (newBest)
-            {
-                best = results.Time;
-                PlayerPrefs.SetFloat(BestKey, best);
-                PlayerPrefs.Save();
-            }
-            if (bestRow != null)
-            {
-                bestRow.style.display = best > 0f ? DisplayStyle.Flex : DisplayStyle.None;
-                if (best > 0f) SetStat("result-best", UiScreens.FormatTime(best) + (newBest ? "  NEW" : ""));
-            }
+            if (RunMode.Arena) ShowBestRound();
+            else ShowBestTime(completed, results.Time);
             bool canContinue = completed && flow.HasNextLevel;
             nextButton.style.display = canContinue ? DisplayStyle.Flex : DisplayStyle.None;
             hud.style.display = DisplayStyle.None;
             // The last completed level (or a finished tutorial) offers the menu first, not a replay.
             ShowOverlay(resultsPanel, canContinue ? nextButton : resultsMenuButton);
+        }
+
+        /// <summary>The best completed time on this machine; a faster completed run is the new best.</summary>
+        private void ShowBestTime(bool completed, float time)
+        {
+            float best = PlayerPrefs.GetFloat(BestKey, 0f);
+            bool newBest = completed && (best <= 0f || time < best);
+            if (newBest)
+            {
+                best = time;
+                PlayerPrefs.SetFloat(BestKey, best);
+                PlayerPrefs.Save();
+            }
+            if (bestRow == null) return;
+            bestRow.style.display = best > 0f ? DisplayStyle.Flex : DisplayStyle.None;
+            if (best > 0f) SetStat("result-best", UiScreens.FormatTime(best) + (newBest ? "  NEW" : ""));
+        }
+
+        /// <summary>The arena mode: the furthest round reached on this machine; a later one is the new best.</summary>
+        private void ShowBestRound()
+        {
+            int round = RunMode.ArenaRound, best = PlayerPrefs.GetInt(RunMode.BestArenaKey, 0);
+            bool newBest = round > best;
+            if (newBest)
+            {
+                best = round;
+                PlayerPrefs.SetInt(RunMode.BestArenaKey, best);
+                PlayerPrefs.Save();
+            }
+            if (bestRow == null) return;
+            bestRow.style.display = best > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            if (best > 0) SetStat("result-best", "ROUND " + best + (newBest ? "  NEW" : ""));
         }
 
         private void SetStat(string name, string value) => resultsPanel.Q<Label>(name).text = value;

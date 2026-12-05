@@ -33,7 +33,8 @@ namespace GeometricFlight.Core
     [DisallowMultipleComponent]
     public sealed class ArenaLessons : MonoBehaviour
     {
-        public enum Step { Waiting, FreeFlight, LockSingle, LockPair, EmpGroup, RibbonLay, RibbonSkim, RibbonDuel, RibbonMissile, Breather, Encounter, Ending, Done }
+        public enum Step { Waiting, FreeFlight, LockSingle, LockPair, EmpGroup, RibbonLay, RibbonSkim, RibbonDuel, RibbonMissile, Breather, Encounter, Ending, Done,
+            Endless }
 
         [SerializeField] private LockOnWeapon missiles;
         [SerializeField] private OpeningEntry entry;
@@ -90,6 +91,9 @@ namespace GeometricFlight.Core
         [SerializeField, Min(1f)] private float stationNearest = 480f;
         [Tooltip("The same for the EMP step, in metres. It is taught up close, so it can start nearer.")]
         [SerializeField, Min(1f)] private float empStationNearest = 300f;
+        [Tooltip("The first LOCK target prefers this distance and never arrives nearer than its nearest while a farther "
+                 + "station exists, in metres: a first-timer learns the paint with room to spare.")]
+        [SerializeField] private Vector2 firstLockDistance = new Vector2(680f, 600f);
         [Tooltip("An arrival waits until a station lies within this many degrees of the nose...")]
         [SerializeField, Range(10f, 180f)] private float stationAngle = 110f;
         [Tooltip("...or for this many seconds, then takes the best there is.")]
@@ -110,6 +114,14 @@ namespace GeometricFlight.Core
         private int lastStation = -1;
         /// <summary>The ribbon lesson's steps (<see cref="RibbonLesson"/>): what they place and when each is done.</summary>
         private RibbonLesson ribbon;
+        /// <summary>The arena mode (<see cref="Step.Endless"/>): this round's waves, those cleared, the round, and when the
+        /// next begins (negative while a round is on).</summary>
+        private readonly List<ArenaEncounter> roundWaves = new List<ArenaEncounter>();
+        private readonly HashSet<ArenaEncounter> roundCleared = new HashSet<ArenaEncounter>();
+        private int endlessRound;
+        private float nextRoundAt = -1f;
+        /// <summary>Seconds before the first round, and between rounds.</summary>
+        private const float FirstRoundDelay = 3f, RoundBreak = 4f;
 
         public Step Current { get; private set; } = Step.Waiting;
         /// <summary>A step has begun, or begun again on a retry.</summary>
@@ -154,15 +166,14 @@ namespace GeometricFlight.Core
             if (ship == null || entry == null) return;
             if (Current == Step.Waiting)
             {
-                if (ship.RailReleased) Begin(Step.FreeFlight);
+                if (ship.RailReleased) Begin(RunMode.Arena ? Step.Endless : Step.FreeFlight);
                 return;
             }
             if (awaitingStation) TryPlaceWave();
             switch (Current)
             {
                 case Step.FreeFlight:
-                    bool arcDone = arc.Length > 0 && arc[arc.Length - 1] != null && arc[arc.Length - 1].WasPassed;
-                    if (arcDone || Time.time - stepStarted >= freeFlightSeconds) Begin(Step.LockSingle);
+                    if (RouteDone()) Begin(Step.LockSingle);
                     else GuideArc();
                     break;
                 case Step.LockSingle:
@@ -193,6 +204,9 @@ namespace GeometricFlight.Core
                     if (Cleared(encounter)) Begin(Step.Ending);
                     else GuideWave();
                     break;
+                case Step.Endless:
+                    TickEndless();
+                    break;
                 case Step.Ending:
                     if (ExitGate != null)
                     {
@@ -219,6 +233,18 @@ namespace GeometricFlight.Core
         private void ShowTargets()
         {
             if (levelUi == null) return;
+            if (Current == Step.Endless)
+            {
+                int killed = 0, total = 0;
+                foreach (ArenaEncounter wave in roundWaves)
+                {
+                    if (roundCleared.Contains(wave) || wave.State == null) continue;
+                    killed += wave.State.Total - wave.State.Remaining;
+                    total += wave.State.Total;
+                }
+                levelUi.SetTargetCount(arenaDestroyed + killed, arenaDestroyed + total);
+                return;
+            }
             ArenaWaveState state = !awaitingStation && CurrentWave != null ? CurrentWave.State : null;
             levelUi.SetTargetCount(arenaDestroyed + (state != null ? state.Total - state.Remaining : 0), arenaTotal);
         }
@@ -321,6 +347,16 @@ namespace GeometricFlight.Core
                     ribbon.Begin(step);
                     Card("MISSILE LOCK · READY {ribbon}");
                     break;
+                case Step.Endless:
+                    ribbon.Issue();
+                    endlessRound = 0;
+                    RunMode.ArenaRound = 0;
+                    roundWaves.Clear();
+                    roundCleared.Clear();
+                    nextRoundAt = -1f; // the entrance's route first
+                    foreach (RingGate ring in arc) if (ring != null) ring.ResetPass();
+                    Say("ARENA", FirstRoundDelay);
+                    break;
                 case Step.Ending:
                     Say("TRAINING COMPLETE", endingSeconds);
                     if (ExitGate != null)
@@ -363,8 +399,9 @@ namespace GeometricFlight.Core
                 for (int i = 0; i < points.Length; i++) points[i] = stations[i].position;
                 Vector3 from = missiles.transform.position, nose = missiles.transform.forward;
                 LayerMask scenery = missiles.GetComponent<PlayerWeapon>().HitLayers;
-                int pick = ArenaStations.Pick(from, nose, points, stationDistance,
-                    Current == Step.EmpGroup ? empStationNearest : stationNearest,
+                bool first = Current == Step.LockSingle;
+                int pick = ArenaStations.Pick(from, nose, points, first ? firstLockDistance.x : stationDistance,
+                    first ? firstLockDistance.y : Current == Step.EmpGroup ? empStationNearest : stationNearest,
                     i => Physics.Linecast(from, points[i], scenery, QueryTriggerInteraction.Ignore), lastStation);
                 if (ArenaStations.AngleOff(from, nose, points[pick]) > stationAngle
                     && Time.time - stepStarted < stationWaitSeconds) return;
@@ -373,6 +410,138 @@ namespace GeometricFlight.Core
             }
             awaitingStation = false;
             wave?.Restart();
+        }
+
+        /// <summary>The entrance's route is flown: its last hoop passed (missed ones don't hold the pilot back), or the
+        /// free flight's time is up, or there is no route.</summary>
+        private bool RouteDone()
+        {
+            bool lastPassed = arc.Length > 0 && arc[arc.Length - 1] != null && arc[arc.Length - 1].WasPassed;
+            return arc.Length == 0 || lastPassed || Time.time - stepStarted >= freeFlightSeconds;
+        }
+
+        /// <summary>The waves of arena round <paramref name="round"/>: targets, then drones, then the Programs, then the
+        /// Programs with company, until every wave comes at once.</summary>
+        public static Step[] EndlessRound(int round)
+        {
+            switch (round)
+            {
+                case 1: return new[] { Step.LockSingle, Step.LockPair };
+                case 2: return new[] { Step.EmpGroup };
+                case 3: return new[] { Step.Encounter };
+                case 4: return new[] { Step.Encounter, Step.LockPair };
+                case 5: return new[] { Step.Encounter, Step.EmpGroup };
+                default: return new[] { Step.Encounter, Step.EmpGroup, Step.LockPair, Step.LockSingle };
+            }
+        }
+
+        /// <summary>One frame of the arena mode: a break, then a round's waves come in; each that's cleared stands down and
+        /// counts; when all are, the ship regains a shield cell and the next round follows the break.</summary>
+        private void TickEndless()
+        {
+            if (endlessRound == 0 && nextRoundAt < 0f)
+            {
+                // The arena mode flies the entrance's climb as the tutorial does; the rounds begin at the top.
+                if (!RouteDone())
+                {
+                    GuideArc();
+                    return;
+                }
+                ClearGuidance();
+                nextRoundAt = Time.time + FirstRoundDelay;
+            }
+            if (nextRoundAt >= 0f)
+            {
+                if (Time.time >= nextRoundAt) StartRound();
+                return;
+            }
+            foreach (ArenaEncounter wave in roundWaves)
+            {
+                if (roundCleared.Contains(wave) || wave.State == null || wave.State.Phase != ArenaWavePhase.Cleared) continue;
+                roundCleared.Add(wave);
+                wave.Stop();
+                flow?.CountTargets(wave.SpawnCount, wave.SpawnCount);
+                arenaDestroyed += wave.SpawnCount;
+            }
+            if (roundWaves.Count == 0 || roundCleared.Count < roundWaves.Count)
+            {
+                GuideEndless();
+                return;
+            }
+            if (shield != null) shield.Refill(Mathf.Min(shield.State.Max, shield.State.Current + 1));
+            Say("ROUND " + endlessRound + " CLEAR", RoundBreak);
+            WaveCleared?.Invoke();
+            ClearGuidance();
+            nextRoundAt = Time.time + RoundBreak;
+        }
+
+        private void StartRound()
+        {
+            endlessRound++;
+            RunMode.ArenaRound = endlessRound;
+            nextRoundAt = -1f;
+            roundWaves.Clear();
+            roundCleared.Clear();
+            foreach (Step step in EndlessRound(endlessRound))
+            {
+                ArenaEncounter wave = WaveFor(step);
+                if (wave != null && !roundWaves.Contains(wave)) roundWaves.Add(wave);
+            }
+            PlaceRound();
+            foreach (ArenaEncounter wave in roundWaves) wave.Restart();
+            Say("ROUND " + endlessRound, 3f);
+        }
+
+        /// <summary>Spreads the round's waves over the stations: the first where a lesson step would arrive, the rest
+        /// evenly round the arena from it.</summary>
+        private void PlaceRound()
+        {
+            if (stations.Length == 0 || roundWaves.Count == 0) return;
+            var points = new Vector3[stations.Length];
+            for (int i = 0; i < points.Length; i++) points[i] = stations[i].position;
+            Vector3 from = missiles.transform.position, nose = missiles.transform.forward;
+            LayerMask scenery = missiles.GetComponent<PlayerWeapon>().HitLayers;
+            int first = ArenaStations.Pick(from, nose, points, stationDistance, stationNearest,
+                i => Physics.Linecast(from, points[i], scenery, QueryTriggerInteraction.Ignore), lastStation);
+            int spacing = Mathf.Max(1, points.Length / roundWaves.Count);
+            for (int k = 0; k < roundWaves.Count; k++) roundWaves[k].PlaceAt(points[(first + k * spacing) % points.Length]);
+            lastStation = first;
+        }
+
+        /// <summary>The arena mode's line and flag: arm first; while a wave arrives, INCOMING and its arrival point;
+        /// then the flag on the nearest enemy that's up.</summary>
+        private void GuideEndless()
+        {
+            if (!Guiding)
+            {
+                ClearGuidance();
+                return;
+            }
+            ArenaEncounter arriving = null;
+            ShootableTarget nearest = null;
+            float best = float.MaxValue;
+            foreach (ArenaEncounter wave in roundWaves)
+            {
+                if (roundCleared.Contains(wave)) continue;
+                if (Arriving(wave))
+                {
+                    if (arriving == null) arriving = wave;
+                    continue;
+                }
+                ShootableTarget target = NearestLive(wave);
+                if (target == null) continue;
+                float distance = (target.transform.position - missiles.transform.position).sqrMagnitude;
+                if (distance < best)
+                {
+                    best = distance;
+                    nearest = target;
+                }
+            }
+            if (Safe) Card(ArmLine);
+            else Card(nearest == null && arriving != null ? "INCOMING" : null, arrival: nearest == null && arriving != null);
+            if (nearest != null) guidance.ShowObjective(nearest.transform, "SHOOT");
+            else if (arriving != null) FlagArrival(arriving, "INBOUND");
+            else guidance.ClearObjective();
         }
 
         /// <summary>Whether the wave has just been cleared. If so it is stopped (no next round), the ship recovers

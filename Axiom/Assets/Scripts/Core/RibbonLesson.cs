@@ -9,9 +9,10 @@ namespace GeometricFlight.Core
     /// The arena's ribbon lesson, after EMP:
     /// <list type="number">
     /// <item>Lay it: RIBBON is issued; hold it for a few seconds of ribbon.</item>
-    /// <item>Skim it: the boost is spent and a long standing ribbon lies alongside, ahead, with a lane of light dashes
-    /// beside it at skimming distance, the next dash flagged SKIM. Fly the lane: the speed surges (SURGE) and the boost
-    /// charges. Done after a few seconds of close skimming; if it's missed, a new one lies ahead again.</item>
+    /// <item>Skim it: the boost is spent and a long grey ribbon stands across the arena's middle, its near end just
+    /// ahead, with a lane of light dashes beside it at skimming distance, the next dash flagged SKIM. Fly the lane: the
+    /// speed surges (SURGE) and the boost charges. Done after a few seconds of close skimming; if it's missed, a new one
+    /// stands ahead again. Only then does the duel's Program arrive.</item>
     /// <item>The duel: one Program launches behind and follows you; it doesn't fire, lay a ribbon or steer round yours.
     /// Turn across its nose while laying and it flies into your ribbon. A gun kill sends another; the step lets you
     /// through after a minute regardless.</item>
@@ -26,6 +27,9 @@ namespace GeometricFlight.Core
     {
         private const float LaySeconds = 2.5f, SkimSeconds = 2.5f, WallMissedSeconds = 30f, DuelSeconds = 60f;
         private const float WallFrom = 60f, WallTo = 700f, WallBeside = 14f, ProgramBehind = 75f, ProgramGain = 6f;
+        /// <summary>The skim ribbon's height band (it stands where a pilot flies, whatever height you're at) and the room
+        /// it keeps from the arena's far wall.</summary>
+        private const float SkimLow = 25f, SkimHigh = 60f, FarWallRoom = 150f;
         /// <summary>The missile step: where its Program launches behind you, the gap it keeps, how long the step runs.</summary>
         private const float LauncherBehind = 300f, LauncherKeep = 220f, MissileSeconds = 80f, RelaunchDelay = 3f;
         /// <summary>How far inside the computer pilots' circle the missile step's Program must start, metres.</summary>
@@ -66,6 +70,9 @@ namespace GeometricFlight.Core
             gear = ship != null ? ship.GetComponent<PlayerRibbon>() : null;
             arena = UnityEngine.Object.FindAnyObjectByType<ArenaBounds>();
         }
+
+        /// <summary>Gives the jet its ribbon without the lesson (the arena mode).</summary>
+        public void Issue() => gear?.Issue();
 
         /// <summary>The jet carries a ribbon, so the lesson can run.</summary>
         public bool Available => gear != null && arena != null;
@@ -208,20 +215,23 @@ namespace GeometricFlight.Core
             programs?.Dispose();
         }
 
-        /// <summary>A standing ribbon on the level, alongside and ahead, on your right, and the skim lane beside it: light
-        /// dashes at skimming distance on your side. The lane lives under the ribbon, so it goes with it.</summary>
+        /// <summary>A standing ribbon on the level across the arena's middle: it runs from just ahead of you toward and past
+        /// the centre, a little to your right, at a comfortable height, and the skim lane lies beside it, light dashes at
+        /// skimming distance on your side. The lane lives under the ribbon, so it goes with it.</summary>
         private void PlaceWall()
         {
             if (wall != null) UnityEngine.Object.Destroy(wall);
             lane.Clear();
-            Flat(out Vector3 ahead, out Vector3 right);
-            Vector3 start = ship.transform.position + right * WallBeside;
-            CourseRibbon standing = CourseRibbon.Place(start + ahead * WallFrom, start + ahead * WallTo, parent);
+            SkimLine(ship.transform.position, arena.transform.position, arena.Radius, out Vector3 near, out Vector3 ahead,
+                out float length);
+            Vector3 right = new Vector3(ahead.z, 0f, -ahead.x);
+            Vector3 start = near + right * WallBeside - ahead * WallFrom;
+            CourseRibbon standing = CourseRibbon.Place(start + ahead * WallFrom, start + ahead * (WallFrom + length), parent);
             wall = standing.gameObject;
             placedAt = Time.time;
             if (laneMaterial == null) return;
             Vector3 lineStart = start - right * LaneOff;
-            for (float d = WallFrom; d + DashLength <= WallTo; d += DashEvery)
+            for (float d = WallFrom; d + DashLength <= WallFrom + length; d += DashEvery)
             {
                 var dash = new GameObject("Skim lane dash").transform;
                 dash.SetParent(wall.transform, true);
@@ -305,6 +315,22 @@ namespace GeometricFlight.Core
                 if (clear) return candidate;
             }
             return point;
+        }
+
+        /// <summary>Where the skim ribbon stands for a ship at <paramref name="ship"/> in an arena centred on
+        /// <paramref name="centre"/>: its near end <see cref="WallFrom"/> ahead on the way to the centre, at a flying
+        /// height, running on past the centre as far as the far wall allows (at most the full length).</summary>
+        public static void SkimLine(Vector3 ship, Vector3 centre, float radius, out Vector3 near, out Vector3 ahead,
+            out float length)
+        {
+            ahead = centre - ship;
+            ahead.y = 0f;
+            ahead = ahead.sqrMagnitude > 1f ? ahead.normalized : Vector3.forward;
+            near = ship + ahead * WallFrom;
+            near.y = Mathf.Clamp(ship.y, SkimLow, SkimHigh);
+            Vector3 flatNear = new Vector3(near.x, centre.y, near.z);
+            float toFarWall = Vector3.Dot(centre - flatNear, ahead) + radius - FarWallRoom;
+            length = Mathf.Clamp(toFarWall, 120f, WallTo - WallFrom);
         }
 
         private void Flat(out Vector3 ahead, out Vector3 right)

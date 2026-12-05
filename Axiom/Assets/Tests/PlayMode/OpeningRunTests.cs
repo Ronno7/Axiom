@@ -683,6 +683,56 @@ namespace GeometricFlight.Tests
             game.SkipStepWait();
         }
 
+        /// <summary>ARENA on the title: the entry, then straight into the stadium for rounds. Clearing a round brings the
+        /// next; losing the ship ends the run on results that name the round reached.</summary>
+        [UnityTest]
+        public IEnumerator TheArenaModeRunsRoundsUntilTheShipIsLost()
+        {
+            int savedBest = PlayerPrefs.GetInt(RunMode.BestArenaKey, 0);
+            try
+            {
+                GameSettings.ReducedEntryAnimation = true;
+                yield return game.Wait(0.5f);
+                game.ClickMenu("arena-button");
+                Assert.That(RunMode.Arena, "ARENA chooses the arena mode");
+                yield return game.Until("the arena", () => game.Lessons.Current == ArenaLessons.Step.Endless, 25f);
+                Assert.That(RunMode.ArenaRound, Is.Zero, "the entrance's route comes before the first round");
+                game.SkipStepWait(); // the route's time is up, as if flown
+                yield return game.Until("round 1", () => RunMode.ArenaRound == 1, 6f);
+                yield return game.Until("round 1's targets, up out of the floor", () =>
+                {
+                    List<ShootableTarget> up = ArenaTargets();
+                    return up.Count > 0 && up.All(t => !t.BelowFloor);
+                }, 20f);
+                Assert.That(game.Course.Rebuilding, Is.False);
+                foreach (ShootableTarget target in ArenaTargets()) target.ApplyHit(999);
+                yield return game.Until("round 2", () => RunMode.ArenaRound == 2, 12f);
+                Assert.That(game.Lessons.Current, Is.EqualTo(ArenaLessons.Step.Endless), "the rounds go on");
+
+                game.Shield.Destroy();
+                yield return game.Until("the run to end", () => game.Flow.State == RunState.Failed, 5f);
+                Assert.That(game.Course.Rebuilding, Is.False, "a lost ship isn't rebuilt in the arena mode");
+                yield return game.Until("the results", () => game.HudShows("results-panel"), 8f);
+                Assert.That(game.HudText("results-title"), Is.EqualTo("ROUND 2"));
+                Assert.That(game.HudText("result-targets"), Does.Not.Contain("/"), "just the kills: the skipped rail isn't counted");
+                yield return game.Capture("arena-results");
+            }
+            finally
+            {
+                PlayerPrefs.SetInt(RunMode.BestArenaKey, savedBest);
+                RunMode.Arena = false;
+            }
+        }
+
+        private static List<ShootableTarget> ArenaTargets()
+        {
+            var live = new List<ShootableTarget>();
+            foreach (ArenaEncounter wave in Object.FindObjectsByType<ArenaEncounter>(FindObjectsSortMode.None))
+                foreach (ShootableTarget target in wave.Live)
+                    if (target != null && !target.IsDestroyed && target.isActiveAndEnabled) live.Add(target);
+            return live;
+        }
+
         private IEnumerator LockLessons()
         {
             yield return game.Until("the LOCK step", () => game.Lessons.Current == ArenaLessons.Step.LockSingle, 3f);

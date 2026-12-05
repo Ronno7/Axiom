@@ -20,11 +20,14 @@ namespace GeometricFlight.Input
         public readonly bool RibbonHeld;
         /// <summary>The target view button is down: each press swings the view to frame the jet and its target, or back.</summary>
         public readonly bool TargetViewHeld;
+        /// <summary>The look is held (the cockpit's MENU held): the view frames the target, or looks back, until released.</summary>
+        public readonly bool LookHeld;
 
         public FlightInput(Vector2 steering, float throttle, bool fireHeld, bool pausePressed, float twist = 0f,
             bool lockHeld = false, bool lockCancelled = false, bool empHeld = false, bool ribbonHeld = false,
-            bool targetViewHeld = false)
+            bool targetViewHeld = false, bool lookHeld = false)
         {
+            LookHeld = lookHeld;
             RibbonHeld = ribbonHeld;
             TargetViewHeld = targetViewHeld;
             LockHeld = lockHeld;

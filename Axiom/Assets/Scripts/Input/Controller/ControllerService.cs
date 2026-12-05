@@ -5,6 +5,19 @@ using UnityEngine;
 namespace GeometricFlight.Input
 {
     /// <summary>The cockpit's calibrated state for the current frame.</summary>
+    /// <summary>The cockpit's MENU button: a tap (released within <see cref="HoldSeconds"/>) pauses; held longer, it looks.
+    /// The pause comes on release, so a hold never pauses.</summary>
+    public static class MenuButton
+    {
+        public const float HoldSeconds = 0.3f;
+
+        /// <summary>Released this frame after a press shorter than a hold.</summary>
+        public static bool Tapped(bool down, bool wasDown, float heldFor) => !down && wasDown && heldFor < HoldSeconds;
+
+        /// <summary>Held for a hold or longer.</summary>
+        public static bool Looking(bool down, float heldFor) => down && heldFor >= HoldSeconds;
+    }
+
     public readonly struct ControllerState
     {
         public readonly bool Connected;
@@ -15,6 +28,8 @@ namespace GeometricFlight.Input
         public readonly bool Fire;
         /// <summary>MENU press edge (used as pause).</summary>
         public readonly bool MenuPressed;
+        /// <summary>MENU held past a tap: the view looks at the target, or back over the tail, until it's let go.</summary>
+        public readonly bool MenuLook;
         /// <summary>Stick twist, -1 to +1.</summary>
         public readonly float Twist;
         public readonly bool LockHeld, EmpHeld, RibbonHeld;
@@ -25,8 +40,9 @@ namespace GeometricFlight.Input
 
         public ControllerState(bool connected, Vector2 stick, float throttle, bool throttleValid, bool fire,
             bool menuPressed, float twist = 0f, bool lockHeld = false, bool lockCancelled = false,
-            bool empHeld = false, bool armed = false, bool ribbonHeld = false)
+            bool empHeld = false, bool armed = false, bool ribbonHeld = false, bool menuLook = false)
         {
+            MenuLook = menuLook;
             RibbonHeld = ribbonHeld;
             Twist = twist;
             Connected = connected;
@@ -118,6 +134,7 @@ namespace GeometricFlight.Input
         private bool wasConnected;
         private bool wasThrottleLost;
         private bool previousMenu;
+        private float menuDownAt;
         private ControllerProtocol.Lamp? empLamp;
         private bool empNeedsRelease = true;
         private string lights;
@@ -223,16 +240,20 @@ namespace GeometricFlight.Input
             if (!connected || !wasConnected) empNeedsRelease = true;
             if (connected && !p.Emp) empNeedsRelease = false;
             bool menu = connected && p.Menu;
+            float now = Time.unscaledTime;
+            if (menu && !previousMenu) menuDownAt = now;
+            bool menuTap = MenuButton.Tapped(menu, previousMenu, now - menuDownAt);
+            bool menuLook = MenuButton.Looking(menu, now - menuDownAt);
             bool lockCancelled = State.LockHeld && !connected;
             State = new ControllerState(connected,
                 connected ? Calibration.NormalizeStick(p.StickX, p.StickY) : Vector2.zero,
                 Throttle.Setpoint, connected && !Throttle.SignalLost, connected && p.Fire,
-                menu && !previousMenu,
+                menuTap,
                 connected ? Calibration.NormalizeTwist(p.Twist) : 0f,
                 connected && p.LockHeld, lockCancelled,
                 connected && p.Emp && !empNeedsRelease,
                 connected && p.Armed,
-                connected && p.RibbonHeld);
+                connected && p.RibbonHeld, menuLook);
             previousMenu = menu;
 
             if (connected != wasConnected)

@@ -48,6 +48,18 @@ namespace GeometricFlight.Player
         /// <summary>The camera stays exactly where it is: it holds on a crash, and still over a rebuild.</summary>
         public bool Held { get; set; }
 
+        [Tooltip("The farthest a full kick throws the view, metres.")]
+        [SerializeField, Min(0f)] private float kickDistance = 0.9f;
+        [Tooltip("How fast a kick settles, its share a second.")]
+        [SerializeField, Min(0.1f)] private float kickSettle = 2.2f;
+        private float kick;
+        private bool lookWasHeld;
+
+        /// <summary>Jolts the view by <paramref name="strength"/> (0 to 1); it shakes and settles within about half a second.
+        /// A kill is a small kick, a hit on the ship a bigger one, the EMP's blast the full one. Position only, so the
+        /// chase's own rotation is never disturbed.</summary>
+        public void Kick(float strength) => kick = Mathf.Clamp01(Mathf.Max(kick, strength));
+
         /// <summary>What the target view frames, set by whoever selects targets; null for none.</summary>
         public Transform Tracked { get; set; }
 
@@ -210,7 +222,12 @@ namespace GeometricFlight.Player
             bool down = allowed && target.CurrentInput.TargetViewHeld, pressed = down && !buttonWasDown;
             buttonWasDown = down;
             bool wasOn = targetViewOn;
-            targetViewOn = TargetViewOn(targetViewOn, pressed, allowed, heldGoneFor, targetViewKillHold);
+            // A held look (the cockpit's MENU) holds the view while it's held and ends it on release.
+            bool looking = allowed && target.CurrentInput.LookHeld;
+            if (looking) targetViewOn = true;
+            else if (lookWasHeld) targetViewOn = false;
+            else targetViewOn = TargetViewOn(targetViewOn, pressed, allowed, heldGoneFor, targetViewKillHold);
+            lookWasHeld = looking;
             if (targetViewOn && !wasOn)
             {
                 heldTarget = Tracked;
@@ -240,6 +257,13 @@ namespace GeometricFlight.Player
             }
 
             view.fieldOfView = FieldOfViewAt(s.Speed);
+            if (kick > 0f && Time.deltaTime > 0f)
+            {
+                float t = Time.time * 23f, amount = kick * kick * kickDistance;
+                var jolt = new Vector3(Mathf.PerlinNoise(t, 0.37f) * 2f - 1f, Mathf.PerlinNoise(0.71f, t) * 2f - 1f, 0f);
+                transform.position += transform.rotation * jolt * amount;
+                kick = Mathf.Max(0f, kick - Time.deltaTime * kickSettle);
+            }
         }
     }
 }

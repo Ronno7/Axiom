@@ -4,7 +4,7 @@ using UnityEngine;
 namespace GeometricFlight.Combat
 {
     /// <summary>
-    /// A standing ribbon laid along the course, for the ribbon lesson's skim: Light glass from <see cref="from"/> to
+    /// A standing ribbon laid along the course, for the ribbon lesson's skim: grey glass (no one's colour) from <see cref="from"/> to
     /// <see cref="to"/> (local to this object), laid at once as the run starts and lasting for good. Like any ribbon it
     /// derezzes a jet that touches it and charges boost for one that skims beside it.
     /// </summary>
@@ -31,7 +31,7 @@ namespace GeometricFlight.Combat
 
         private void Start()
         {
-            look = RibbonLooks.Create(AxiomPalette.Light, AxiomPalette.White, "Light Ribbon (course)");
+            look = RibbonLooks.Create(AxiomPalette.Muted, AxiomPalette.Text, "Grey Ribbon (course)");
             var layer = new GameObject("Laid by").transform;
             layer.SetParent(transform, false);
             Ribbon ribbon = gameObject.AddComponent<Ribbon>();

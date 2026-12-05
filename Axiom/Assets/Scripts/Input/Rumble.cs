@@ -13,7 +13,7 @@ namespace GeometricFlight.Input
     public static class Rumble
     {
         public enum Event { SightClose, LockComplete, Kill, ShieldHit, LastShieldCell, Armed, CruiseNotch, BoostStart, Emp, Crash,
-            RingPass }
+            RingPass, MissileLocked, MissileInbound, MissileTick, ShotHit, EmpCharge }
 
         public readonly struct Pattern
         {
@@ -61,9 +61,14 @@ namespace GeometricFlight.Input
             [Event.Armed] = new Pattern(200, 100, 0.5f, 0f),
             [Event.CruiseNotch] = new Pattern(200, 40, 0f, 0.25f),
             [Event.BoostStart] = new Pattern(255, 220, 0.4f, 0f),
-            [Event.Emp] = new Pattern(230, 900, 0.6f, 0.3f),
+            [Event.Emp] = new Pattern(255, 1100, 0.9f, 0.5f),
+            [Event.EmpCharge] = new Pattern(150, 400, 0.3f, 0f), // building under the charge, before the blast
             [Event.Crash] = new Pattern(255, 300, 1f, 0.6f),
             [Event.RingPass] = new Pattern(80, 30, 0f, 0.2f), // the lightest: a tick as a ring is scored
+            [Event.MissileLocked] = new Pattern(140, 90, 0.2f, 0.3f), // a Program has started its lock
+            [Event.MissileInbound] = new Pattern(220, 200, 0.6f, 0.4f), // its missile is in the air
+            [Event.MissileTick] = new Pattern(160, 60, 0.35f, 0.2f), // while it homes, every other beat
+            [Event.ShotHit] = new Pattern(60, 40, 0f, 0.15f), // a shot landing: a light tick, success
         };
 
         private static Pattern running;
